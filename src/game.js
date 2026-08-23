@@ -118,10 +118,9 @@ const traitDiscovery = document.querySelector("#trait-discovery");
 const traitDiscoveryTitle = document.querySelector("#trait-discovery-title");
 const traitDiscoveryDescription = document.querySelector("#trait-discovery-description");
 const closeTraitDiscoveryButton = document.querySelector("#close-trait-discovery");
+const objectiveTitle = document.querySelector("#objective-title");
 const objectiveText = document.querySelector("#objective-text");
-const tutorialElement = document.querySelector("#tutorial");
 const tutorialStep = document.querySelector("#tutorial-step");
-const tutorialText = document.querySelector("#tutorial-text");
 const openEquipmentRecordsButton = document.querySelector("#open-equipment-records");
 const closeEquipmentRecordsButton = document.querySelector("#close-equipment-records");
 const equipmentRecords = document.querySelector("#equipment-records");
@@ -372,7 +371,14 @@ let expeditionReportOpen = true;
 let expeditionReportUnread = false;
 let tutorialState = savedGame?.tutorialState ?? { active: !savedGame, moved: false };
 
-function renderTutorial() {
+function renderGuidance(nextObjective = currentObjective({
+  talkedToThomas,
+  ironSword,
+  ironDagger,
+  huntingSpear,
+  fangSword,
+  npc: visitorState
+})) {
   const primaryWeapon = ironSword ?? ironDagger ?? huntingSpear;
   const progress = tutorialProgress({
     ...tutorialState,
@@ -380,13 +386,20 @@ function renderTutorial() {
     crafted: Boolean(primaryWeapon || visitorState?.equipment),
     expeditionStarted: Boolean(visitorState?.expedition)
   });
-  tutorialElement.hidden = !progress;
-  if (!progress) {
+  if (progress) {
+    objectiveTitle.textContent = "초보 대장장이 안내";
+    tutorialStep.hidden = false;
+    tutorialStep.textContent = `${progress.current} / ${progress.total}`;
+  } else {
     if (tutorialState.active) tutorialState = { ...tutorialState, active: false };
-    return;
+    objectiveTitle.textContent = "현재 목표";
+    tutorialStep.hidden = true;
+    tutorialStep.textContent = "";
   }
-  tutorialStep.textContent = `${progress.current} / ${progress.total}`;
-  tutorialText.textContent = progress.instruction;
+  const nextGuidance = progress?.instruction ?? nextObjective;
+  const changed = objectiveText.textContent && objectiveText.textContent !== nextGuidance;
+  objectiveText.textContent = nextGuidance;
+  if (changed) playStateFeedback(objectiveText);
 }
 
 function renderGuildStatus() {
@@ -834,10 +847,7 @@ function renderObjective() {
     fangSword,
     npc: visitorState
   });
-  const changed = objectiveText.textContent && objectiveText.textContent !== nextObjective;
-  objectiveText.textContent = nextObjective;
-  if (changed) playStateFeedback(objectiveText);
-  renderTutorial();
+  renderGuidance(nextObjective);
 }
 
 function renderExpeditionReport() {
@@ -1234,7 +1244,7 @@ function frame(currentTime) {
     position = movePlayer(position, pressedKeys, deltaSeconds);
     if (tutorialState.active && !tutorialState.moved && (position.x !== previousPosition.x || position.y !== previousPosition.y)) {
       tutorialState = { ...tutorialState, moved: true };
-      renderTutorial();
+      renderGuidance();
     }
     renderNeeded = true;
   }

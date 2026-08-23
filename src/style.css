@@ -167,12 +167,8 @@ header p { margin: 0; color: #aa9275; }
 .visitor-notice { position: absolute; top: 12px; left: 50%; translate: -50% 0; margin: 0; padding: 6px 10px; color: #dfe6bd; border: 1px solid #71805c; border-radius: 4px; background: #192015d9; font: 700 12px system-ui; }
 .objective { position: absolute; z-index: 1; left: 18px; top: 18px; width: 245px; padding: 11px 12px; border: 1px solid #b9894d; border-radius: 5px; background: #201711ed; font: 12px/1.45 system-ui; }
 .objective strong { display: block; margin-bottom: 5px; color: #f1c46f; font-size: 11px; letter-spacing: .08em; }
+.objective span { display: block; margin: -2px 0 4px; color: #bda47f; font-size: 10px; }
 .objective output { display: block; color: #f5e8d1; }
-.tutorial { position: absolute; z-index: 2; right: 18px; top: 18px; width: 250px; padding: 12px 13px; border: 1px solid #71805c; border-radius: 5px; background: #192015f2; box-shadow: 0 8px 20px #0008; font: 12px/1.45 system-ui; }
-.tutorial[hidden] { display: none; }
-.tutorial strong { display: block; color: #dfe6bd; font-size: 11px; letter-spacing: .08em; }
-.tutorial span { display: block; margin: 4px 0; color: #9fab88; font-size: 10px; }
-.tutorial output { display: block; color: #f5e8d1; }
 .materials { position: absolute; z-index: 1; left: 18px; bottom: 18px; width: 170px; padding: 11px 12px; border: 1px solid #8b6845; border-radius: 5px; background: #201711e8; font: 12px system-ui; }
 .materials > strong { color: #dca96f; }
 .materials ul { display: grid; gap: 7px; margin: 9px 0 0; padding: 0; list-style: none; }

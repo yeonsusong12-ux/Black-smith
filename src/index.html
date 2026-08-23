@@ -44,14 +44,10 @@
       </header>
       <div class="workshop-viewport" aria-label="대장간 지도 스크롤 영역">
       <section id="workshop" aria-label="대장간 내부 게임 화면" tabindex="-1">
-        <aside class="objective" aria-labelledby="objective-title">
+        <aside id="guidance" class="objective" aria-labelledby="objective-title">
           <strong id="objective-title">현재 목표</strong>
+          <span id="tutorial-step" hidden></span>
           <output id="objective-text" aria-live="polite"></output>
-        </aside>
-        <aside id="tutorial" class="tutorial" aria-labelledby="tutorial-title" hidden>
-          <strong id="tutorial-title">초보 대장장이 안내</strong>
-          <span id="tutorial-step"></span>
-          <output id="tutorial-text" aria-live="polite"></output>
         </aside>
         <aside class="materials" aria-labelledby="materials-title">
           <strong id="materials-title">재료 보관함</strong>

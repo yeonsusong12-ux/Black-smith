@@ -8,7 +8,7 @@ const game = readFileSync(new URL("../src/game.js", import.meta.url), "utf8");
 test("목표·재료·시간 값이 바뀔 때만 짧은 상태 피드백을 재생한다", () => {
   assert.match(game, /function playStateFeedback\(element, className = "is-updated"\)/);
   assert.match(game, /renderedInventory\[material\.id\] !== inventory\[material\.id\]/);
-  assert.match(game, /objectiveText\.textContent !== nextObjective/);
+  assert.match(game, /objectiveText\.textContent !== nextGuidance/);
   assert.match(game, /previousStatus !== nextStatus/);
   assert.match(css, /\.objective output\.is-updated, \.materials li\.is-updated, #time-status\.is-updated[^}]*animation: status-value-feedback/);
 });
