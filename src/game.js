@@ -98,6 +98,9 @@ const visitorNotice = document.querySelector(".visitor-notice");
 const advanceTimeButton = document.querySelector("#advance-time");
 const timeStatus = document.querySelector("#time-status");
 const expeditionReport = document.querySelector("#expedition-report");
+const openExpeditionReportButton = document.querySelector("#open-expedition-report");
+const closeExpeditionReportButton = document.querySelector("#close-expedition-report");
+const newExpeditionReportBadge = document.querySelector("#new-expedition-report-badge");
 const reportSummary = document.querySelector("#report-summary");
 const reportEquipmentImpact = document.querySelector("#report-equipment-impact");
 const reportWeaponComparison = document.querySelector("#report-weapon-comparison");
@@ -310,6 +313,8 @@ let selectedQuest = savedGame?.selectedQuest ?? null;
 let questProgress = normalizeQuestProgress(QUESTS, savedGame?.questProgress);
 let guildState = savedGame?.guildState ?? { ...INITIAL_GUILD_STATE };
 let latestReportNpcId = lukeState?.expedition?.report ? "luke" : "thomas";
+let expeditionReportOpen = true;
+let expeditionReportUnread = false;
 let tutorialState = savedGame?.tutorialState ?? { active: !savedGame, moved: false };
 
 function renderTutorial() {
@@ -729,7 +734,9 @@ function renderExpeditionReport() {
   const report = reportingNpc?.expedition?.report;
   const reportEquipment = reportingNpc?.equipment ?? reportingNpc?.lostEquipment;
   const latestRecord = reportEquipment?.history?.at(-1);
-  expeditionReport.hidden = !report;
+  expeditionReport.hidden = !report || !expeditionReportOpen;
+  openExpeditionReportButton.hidden = !report || expeditionReportOpen;
+  newExpeditionReportBadge.hidden = !expeditionReportUnread;
   if (!report) return;
 
   reportSummary.textContent = report.summary;
@@ -756,6 +763,19 @@ function renderExpeditionReport() {
     ? `${reportEquipment.name} 기록 · ${latestRecord.description}`
     : "장비 없이 수행한 보급 의뢰입니다.";
 }
+
+closeExpeditionReportButton.addEventListener("click", () => {
+  expeditionReportOpen = false;
+  renderExpeditionReport();
+  openExpeditionReportButton.focus();
+});
+
+openExpeditionReportButton.addEventListener("click", () => {
+  expeditionReportOpen = true;
+  expeditionReportUnread = false;
+  renderExpeditionReport();
+  closeExpeditionReportButton.focus();
+});
 
 function playExpeditionReportReveal() {
   expeditionReport.classList.remove("is-revealing");
@@ -796,6 +816,8 @@ advanceTimeButton.addEventListener("click", () => {
   interactionMessage.textContent = result.message;
   if (result.returned) {
     latestReportNpcId = result.npc.id;
+    expeditionReportOpen = true;
+    expeditionReportUnread = true;
     const completedQuestId = result.npc.expedition.questId;
     const reward = claimQuestReport({
       quests: QUESTS,

@@ -183,8 +183,14 @@
           <output id="craft-result" class="craft-result" aria-live="polite"></output>
           <small><kbd>E</kbd> 또는 <kbd>Esc</kbd> · 닫기 / <kbd>Tab</kbd> · 선택 이동</small>
         </section>
+        <button id="open-expedition-report" class="expedition-report-notice" type="button" aria-controls="expedition-report" hidden>
+          원정 결과 다시 열기 <span id="new-expedition-report-badge" class="new-report-badge" hidden>새 결과</span>
+        </button>
         <section id="expedition-report" class="expedition-report" aria-labelledby="report-title" hidden>
-          <strong id="report-title">숲 원정 결과</strong>
+          <header class="report-header">
+            <strong id="report-title">숲 원정 결과</strong>
+            <button id="close-expedition-report" type="button" aria-label="원정 결과 닫기">닫기</button>
+          </header>
           <p id="report-summary"></p>
           <details class="report-details">
             <summary>상세 결과 펼쳐 보기</summary>
