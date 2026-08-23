@@ -1132,6 +1132,7 @@ function toggleWorkbench() {
 
 function advanceDialogue(npc) {
   activeDialogueNpc = npc;
+  dialogueElement.dataset.npcId = npc.id;
   const step = dialogueStep(npc.dialogue, dialogueIndex);
   dialogueIndex = step.index;
   if (!step.open) {
@@ -1151,7 +1152,10 @@ function advanceDialogue(npc) {
   interactionMessage.textContent = step.open ? `${npc.name}와 대화 중입니다.` : `${npc.name}와 대화를 마쳤습니다.`;
   visitorElement?.classList.toggle("is-talking", step.open && npc.id === "thomas");
   lukeElement?.classList.toggle("is-talking", step.open && npc.id === "luke");
-  if (!step.open) activeDialogueNpc = null;
+  if (!step.open) {
+    activeDialogueNpc = null;
+    delete dialogueElement.dataset.npcId;
+  }
   pressedKeys.clear();
   renderObjective();
 }

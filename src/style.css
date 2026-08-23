@@ -201,12 +201,14 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 }
 #player span { position: absolute; top: 38px; white-space: nowrap; color: #f5e8d1; font: 700 11px system-ui; text-shadow: 0 2px 3px #000; }
 #interaction-prompt { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 8px 12px; color: #fff2d2; border: 1px solid #d29a52; border-radius: 5px; background: #17100de8; font: 700 13px system-ui; }
-.dialogue { position: absolute; z-index: 2; left: 50%; bottom: 18px; width: min(620px, calc(100% - 36px)); translate: -50% 0; padding: 16px 18px; border: 2px solid #a77946; border-radius: 7px; background: #17100df2; box-shadow: 0 10px 30px #000b; font-family: system-ui; }
+.dialogue { position: absolute; z-index: 2; left: 294px; top: 164px; width: max-content; max-width: 34ch; padding: 13px 15px 11px; border: 2px solid #a77946; border-radius: 12px; background: #17100df2; box-shadow: 0 8px 24px #000a; font-family: system-ui; }
+.dialogue[data-npc-id="luke"] { left: 410px; top: 168px; }
+.dialogue::before { content: ""; position: absolute; left: 75px; top: -11px; width: 18px; height: 18px; border-top: 2px solid #a77946; border-left: 2px solid #a77946; background: #17100d; transform: rotate(45deg); }
 .dialogue[hidden], .workbench-panel[hidden] { display: none; }
 .dialogue.is-opening { animation: panel-enter-from-bottom 220ms cubic-bezier(.2, .8, .2, 1) both; }
 .dialogue.is-closing { pointer-events: none; animation: panel-exit-to-bottom 180ms ease-in both; }
 .dialogue strong { color: #f1c46f; }
-.dialogue p { min-height: 2.6em; margin: 8px 0 5px; color: #f5e8d1; line-height: 1.45; }
+.dialogue p { max-width: 30ch; min-height: 2.6em; margin: 7px 0 5px; color: #f5e8d1; line-height: 1.6; overflow-wrap: anywhere; word-break: keep-all; }
 .dialogue small { display: block; color: #aa9275; text-align: right; }
 .workbench-panel { position: absolute; z-index: 3; left: 50%; top: 50%; width: min(430px, calc(100% - 36px)); max-height: calc(100% - 36px); overflow-y: auto; translate: -50% -50%; padding: 20px; border: 2px solid #c28a4b; border-radius: 7px; background: #1d140ff5; box-shadow: 0 14px 40px #000c; font-family: system-ui; }
 .workbench-panel.is-opening, .equipment-records.is-opening, .equipment-management.is-opening, .quest-board.is-opening, .adventurer-status.is-opening, .material-ledger.is-opening, .settings-panel.is-opening { animation: panel-enter 220ms cubic-bezier(.2, .8, .2, 1) both; }
@@ -533,7 +535,6 @@ kbd { min-width: 28px; padding: 5px 7px; text-align: center; color: #ead8b7; bor
     translate: none;
     padding: 14px;
   }
-  .dialogue { position: fixed; left: 12px; right: 12px; bottom: 12px; width: auto; translate: none; }
   .equipment-records > header, .equipment-management > header, .quest-board > header, .adventurer-status > header, .material-ledger > header, .guild-records > header, .settings-panel > header { gap: 12px; }
   .equipment-records > header button, .equipment-management > header button, .quest-board > header button, .adventurer-status > header button, .material-ledger > header button, .guild-records > header button, .settings-panel > header button { min-height: 44px; }
   .material-ledger-day > ol > li { grid-template-columns: 1fr; gap: 4px; }
