@@ -5,9 +5,68 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/env.sh"
 
 if [[ "$LOOP_ENABLED" != "true" ]]; then
-  echo "자동 개발 루프가 비활성화되어 있습니다. 8단계 이후에 활성화하세요."
+  echo "자동 개발 루프가 비활성화되어 있습니다."
   exit 0
 fi
 
-echo "자동 실행은 아직 구현하지 않았습니다. 먼저 수동 루프를 검증하세요."
-exit 1
+PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+LOG_DIR="$PROJECT_DIR/logs"
+PROMPT='loop/PROMPT.md를 읽고 자율 개발 루프 한 바퀴만 수행해. STATUS.md의 다음 작업 하나만 구현하고, 테스트와 실제 실행 검증을 마친 뒤 STATUS.md 갱신을 포함한 모든 변경을 Git commit으로 남겨. 작업이 끝나면 종료해.'
+
+mkdir -p "$LOG_DIR"
+cd "$PROJECT_DIR"
+
+if ! command -v codex >/dev/null 2>&1; then
+  echo "codex CLI를 찾을 수 없습니다."
+  exit 1
+fi
+
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "작업 트리가 깨끗하지 않습니다. 기존 변경을 먼저 처리하세요."
+  git status --short
+  exit 1
+fi
+
+for ((loop_number = 1; loop_number <= MAX_LOOPS; loop_number++)); do
+  if grep -q '^자율 개발 루프 종료: 예$' docs/STATUS.md; then
+    echo "핵심 검증 흐름이 완료되어 루프를 종료합니다."
+    exit 0
+  fi
+
+  timestamp="$(date +'%Y%m%d-%H%M%S')"
+  log_file="$LOG_DIR/loop-${timestamp}-${loop_number}.log"
+  before_commit="$(git rev-parse HEAD)"
+
+  echo "[$loop_number/$MAX_LOOPS] 새 Codex 세션 시작"
+  set +e
+  codex exec --ephemeral --cd "$PROJECT_DIR" --sandbox "$CODEX_SANDBOX" \
+    --ask-for-approval "$CODEX_APPROVAL_POLICY" --color never "$PROMPT" 2>&1 | tee "$log_file"
+  codex_status=${PIPESTATUS[0]}
+  set -e
+
+  if ((codex_status != 0)); then
+    echo "Codex 세션이 실패했습니다. 로그: $log_file"
+    exit "$codex_status"
+  fi
+
+  if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
+    echo "세션이 추적 파일의 변경을 커밋하지 않았습니다. 연쇄 실행을 중단합니다."
+    git status --short
+    exit 1
+  fi
+
+  after_commit="$(git rev-parse HEAD)"
+  if [[ "$before_commit" == "$after_commit" ]]; then
+    echo "새 커밋이 없어 진행 여부를 확인할 수 없습니다. 연쇄 실행을 중단합니다."
+    exit 1
+  fi
+
+  npm.cmd test
+  echo "[$loop_number/$MAX_LOOPS] 완료: $(git log -1 --pretty=%s)"
+
+  if ((loop_number < MAX_LOOPS)); then
+    sleep "$LOOP_DELAY"
+  fi
+done
+
+echo "최대 루프 횟수 $MAX_LOOPS회에 도달했습니다."

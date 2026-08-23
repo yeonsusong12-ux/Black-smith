@@ -33,3 +33,13 @@ WASD 키로 대장장이를 움직인다.
 ```text
 npm test
 ```
+
+## 자동 개발 루프
+
+수동 루프 검증 후 Git Bash에서 다음 명령으로 새 Codex 세션을 최대 20회 실행한다. 핵심 검증 흐름이 완료되거나 세션·테스트·커밋 검사가 실패하면 즉시 멈춘다.
+
+```text
+"C:\Program Files\Git\bin\bash.exe" loop/loop.sh
+```
+
+설정은 `loop/env.sh`, 세션별 출력은 `logs/`에서 확인한다.
