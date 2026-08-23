@@ -2,6 +2,7 @@ import { movePlayer, PLAYER } from "./player.js";
 import { nearestInteractable } from "./interaction.js";
 import { NPCS } from "./data/npcs.js";
 import { createVisitorElement, findVisitor } from "./visitor.js";
+import { dialogueStep } from "./dialogue.js";
 
 const workshopElement = document.querySelector("#workshop");
 const visitor = findVisitor(NPCS, "thomas");
@@ -13,12 +14,25 @@ const player = document.querySelector("#player");
 const positionLabel = document.querySelector("#position");
 const interactionPrompt = document.querySelector("#interaction-prompt");
 const interactionMessage = document.querySelector("#interaction-message");
+const dialogueElement = document.querySelector("#dialogue");
+const dialogueSpeaker = document.querySelector("#dialogue-speaker");
+const dialogueLine = document.querySelector("#dialogue-line");
 const interactableElements = [...document.querySelectorAll("[data-interaction]")];
 const pressedKeys = new Set();
 const movementKeys = new Set(["w", "a", "s", "d"]);
 let position = { x: 385, y: 350 };
 let previousTime = performance.now();
 let nearbyTarget = null;
+let dialogueIndex = -1;
+
+function advanceDialogue(npc) {
+  const step = dialogueStep(npc.dialogue, dialogueIndex);
+  dialogueIndex = step.index;
+  dialogueElement.hidden = !step.open;
+  dialogueSpeaker.textContent = step.open ? npc.name : "";
+  dialogueLine.textContent = step.line ?? "";
+  interactionMessage.textContent = step.open ? `${npc.name}와 대화 중입니다.` : `${npc.name}와 대화를 마쳤습니다.`;
+}
 
 function interactionTargets() {
   const workshop = workshopElement.getBoundingClientRect();
@@ -46,7 +60,9 @@ function render() {
     interactionTargets()
   );
   interactionPrompt.hidden = !nearbyTarget;
-  interactionPrompt.textContent = nearbyTarget ? `E · ${nearbyTarget.name} 살펴보기` : "";
+  interactionPrompt.textContent = nearbyTarget
+    ? `E · ${nearbyTarget.element.dataset.npcId ? `${nearbyTarget.name}와 대화` : `${nearbyTarget.name} 살펴보기`}`
+    : "";
   for (const element of interactableElements) {
     element.classList.toggle("is-nearby", element === nearbyTarget?.element);
   }
@@ -68,7 +84,16 @@ window.addEventListener("keydown", (event) => {
   }
   if (key === "e" && !event.repeat) {
     event.preventDefault();
-    interactionMessage.textContent = nearbyTarget?.message ?? "상호작용할 대상이 가까이에 없습니다.";
+    const npc = nearbyTarget?.element.dataset.npcId
+      ? findVisitor(NPCS, nearbyTarget.element.dataset.npcId)
+      : null;
+    if (npc) {
+      advanceDialogue(npc);
+    } else {
+      dialogueIndex = -1;
+      dialogueElement.hidden = true;
+      interactionMessage.textContent = nearbyTarget?.message ?? "상호작용할 대상이 가까이에 없습니다.";
+    }
   }
 });
 
