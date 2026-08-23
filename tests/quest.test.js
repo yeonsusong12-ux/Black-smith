@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { NPCS } from "../src/data/npcs.js";
 import { QUESTS } from "../src/data/quests.js";
-import { availableQuests, completeQuest, initialQuestProgress, normalizeQuestProgress, questBoardEntries, reRegisterCompletedQuest, selectQuest } from "../src/quest.js";
+import { availableQuests, completeQuest, initialQuestProgress, normalizeQuestProgress, questAvailability, questBoardEntries, reRegisterCompletedQuest, selectQuest } from "../src/quest.js";
 
 test("이야기 의뢰와 반복 의뢰는 종류와 반복 가능 여부가 명시되어 있다", () => {
   assert.equal(QUESTS.wolfSurvey.type, "story");
@@ -46,9 +46,27 @@ test("현재 NPC가 제안하는 의뢰를 비교 목록으로 만든다", () =>
   const lumberQuest = quests.find(({ id }) => id === "lumberSupply");
   const wolfQuest = quests.find(({ id }) => id === "wolfSurvey");
 
-  assert.deepEqual(quests.map(({ id }) => id), ["lumberSupply", "oreSupply", "wolfSurvey", "boarTracking", "goblinScoutTracking"]);
+  assert.deepEqual(quests.map(({ id }) => id), ["emergencySupply", "lumberSupply", "oreSupply", "wolfSurvey", "boarTracking", "goblinScoutTracking"]);
   assert.notEqual(lumberQuest.risk.level, wolfQuest.risk.level);
   assert.notEqual(lumberQuest.reward.description, wolfQuest.reward.description);
+});
+
+test("긴급 보급 의뢰는 철과 나무가 모두 없을 때만 선택할 수 있다", () => {
+  const emptyInventory = { iron: 0, wood: 0 };
+  const hasIron = { iron: 1, wood: 0 };
+  const hasWood = { iron: 0, wood: 1 };
+
+  assert.equal(questAvailability(QUESTS.emergencySupply, emptyInventory).available, true);
+  assert.equal(questAvailability(QUESTS.emergencySupply, hasIron).available, false);
+  assert.equal(questAvailability(QUESTS.emergencySupply, hasWood).available, false);
+  assert.equal(selectQuest(QUESTS, "emergencySupply", "apprentice", emptyInventory).selectedQuest.id, "emergencySupply");
+  assert.equal(selectQuest(QUESTS, "emergencySupply", "apprentice", hasIron).selectedQuest, null);
+
+  const unavailableEntry = questBoardEntries(QUESTS, NPCS, "apprentice", hasWood)
+    .find(({ quest }) => quest.id === "emergencySupply");
+  assert.equal(unavailableEntry.unlocked, true);
+  assert.equal(unavailableEntry.available, false);
+  assert.match(unavailableEntry.availabilityReason, /철과 나무가 모두 없을 때/);
 });
 
 test("의뢰판은 잠긴 의뢰와 실제 해금에 필요한 등급을 함께 보여준다", () => {

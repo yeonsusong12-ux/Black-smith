@@ -117,7 +117,20 @@ const ORE_REPORT = Object.freeze({
   event: "ore-supplied"
 });
 
+const EMERGENCY_SUPPLY_REPORT = Object.freeze({
+  summary: "전투를 피해 대장간 근처의 폐자재에서 철과 나무를 긴급 회수했습니다.",
+  battles: 0,
+  kills: Object.freeze({}),
+  injuries: 0,
+  durabilityLoss: 0,
+  durabilityAfter: 0,
+  maxDurability: 0,
+  loot: Object.freeze({ iron: 2, wood: 2 }),
+  event: "emergency-supplied"
+});
+
 const SUPPLY_REPORTS = Object.freeze({
+  emergencySupply: EMERGENCY_SUPPLY_REPORT,
   lumberSupply: LUMBER_REPORT,
   oreSupply: ORE_REPORT
 });
@@ -153,6 +166,17 @@ function recordExpeditionResult(npc, expedition) {
       lostEquipment: null,
       expedition: { ...expedition, report }
     };
+  }
+
+  if (expedition.questId === "emergencySupply" && !npc.equipment) {
+    const report = {
+      ...EMERGENCY_SUPPLY_REPORT,
+      kills: {},
+      loot: { ...EMERGENCY_SUPPLY_REPORT.loot }
+    };
+    const trustResult = trustAfterExpedition(npc, report);
+    report.trustChange = trustResult.trustChange;
+    return { ...trustResult.npc, expedition: { ...expedition, report } };
   }
 
   const weaponType = npc.equipment.weaponType ?? WEAPON_TYPES_BY_ID[npc.equipment.id] ?? "sword";
@@ -237,8 +261,8 @@ function recordExpeditionResult(npc, expedition) {
   };
 }
 
-export function startExpedition(npc, destination = "숲", questId = npc.questId) {
-  if (!npc.equipment && !npc.lostEquipment) {
+export function startExpedition(npc, destination = "숲", questId = npc.questId, { requiresEquipment = true } = {}) {
+  if (requiresEquipment && !npc.equipment && !npc.lostEquipment) {
     return {
       departed: false,
       npc,

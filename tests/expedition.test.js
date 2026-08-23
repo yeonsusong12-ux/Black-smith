@@ -234,6 +234,18 @@ test("반복 광석 운송 의뢰는 매번 철을 보상하고 장비를 잃지
   assert.equal(luke.equipment.durability, 92);
 });
 
+test("긴급 보급 의뢰는 장비 없이 출발해 철과 나무를 함께 회수한다", () => {
+  const thomas = { id: "thomas", name: "토마스", trust: 0, equipment: null };
+  const departure = startExpedition(thomas, "숲", "emergencySupply", { requiresEquipment: false });
+
+  assert.equal(departure.departed, true);
+  const returned = advanceExpedition(departure.npc, EXPEDITION_DURATION_HOURS).npc;
+  assert.equal(returned.equipment, null);
+  assert.equal(returned.expedition.report.event, "emergency-supplied");
+  assert.equal(returned.expedition.report.battles, 0);
+  assert.deepEqual(returned.expedition.report.loot, { iron: 2, wood: 2 });
+});
+
 test("두 번째 원정에서 장비를 잃고 후속 원정에서 같은 장비를 회수한다", () => {
   const equipment = {
     id: "iron-sword",

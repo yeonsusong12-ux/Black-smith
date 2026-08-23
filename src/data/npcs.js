@@ -7,6 +7,7 @@ export const NPCS = Object.freeze({
     trust: 0,
     status: "장비 의뢰 대기",
     questId: "wolfSurvey",
+    questIds: Object.freeze(["emergencySupply", "wolfSurvey"]),
     appearance: "낡은 망토를 두른 젊은 모험가",
     dialogue: Object.freeze([
       "대장장이님, 숲으로 떠나기 전에 부탁드릴 게 있어요.",

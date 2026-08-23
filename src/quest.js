@@ -31,6 +31,18 @@ export function reRegisterCompletedQuest(quests, selectedQuest, completedQuestId
   return null;
 }
 
+export function questAvailability(quest, inventory = {}) {
+  if (quest?.availability === "emptyCoreMaterials") {
+    const available = (inventory.iron ?? 0) < 1 && (inventory.wood ?? 0) < 1;
+    return {
+      available,
+      reason: available ? "긴급 보급 가능" : "철과 나무가 모두 없을 때 이용 가능"
+    };
+  }
+
+  return { available: true, reason: "선택 가능" };
+}
+
 export function availableQuests(quests, npcs, rankId = "gold") {
   return Object.values(quests).filter((quest) => {
     const npc = npcs[quest.npcId];
@@ -41,7 +53,7 @@ export function availableQuests(quests, npcs, rankId = "gold") {
   });
 }
 
-export function questBoardEntries(quests, npcs, rankId = "apprentice") {
+export function questBoardEntries(quests, npcs, rankId = "apprentice", inventory = {}) {
   return Object.values(quests).flatMap((quest) => {
     const npc = npcs[quest.npcId];
     if (!npc) return [];
@@ -50,18 +62,21 @@ export function questBoardEntries(quests, npcs, rankId = "apprentice") {
       rank.id === quest.requiredGuildRank || rank.id === npc.requiredGuildRank
     ) ?? GUILD_RANKS[0];
 
+    const availability = questAvailability(quest, inventory);
     return [{
       quest,
       npc,
       requiredRank,
-      unlocked: rankMeetsRequirement(rankId, requiredRank.id)
+      unlocked: rankMeetsRequirement(rankId, requiredRank.id),
+      available: availability.available,
+      availabilityReason: availability.reason
     }];
   });
 }
 
-export function selectQuest(quests, questId, rankId = "gold") {
+export function selectQuest(quests, questId, rankId = "gold", inventory = {}) {
   const quest = quests[questId];
-  if (!quest || !rankMeetsRequirement(rankId, quest.requiredGuildRank)) {
+  if (!quest || !rankMeetsRequirement(rankId, quest.requiredGuildRank) || !questAvailability(quest, inventory).available) {
     return { selectedQuest: null, message: "선택할 수 없는 의뢰입니다." };
   }
 

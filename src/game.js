@@ -237,16 +237,17 @@ function restoreGameView() {
 function renderQuestBoard() {
   questList.replaceChildren();
   const rankId = guildOverview(guildState).rank.id;
-  for (const { quest, npc, requiredRank, unlocked } of questBoardEntries(QUESTS, NPCS, rankId)) {
+  for (const { quest, npc, requiredRank, unlocked, available, availabilityReason } of questBoardEntries(QUESTS, NPCS, rankId, inventory)) {
     const article = document.createElement("article");
     article.classList.toggle("is-selected", selectedQuest?.id === quest.id);
     article.classList.toggle("is-locked", !unlocked);
     const questKind = quest.type === "repeatable" ? "반복 의뢰" : "이야기 의뢰";
     const completedCount = questProgress[quest.id]?.completedCount ?? 0;
-    const availability = unlocked ? "선택 가능" : `${requiredRank.name}에서 해금`;
-    article.innerHTML = `<h3>${quest.title}</h3><p class="quest-npc">${npc.name} · ${npc.role}</p><p>${questKind} · 완료 ${completedCount}회</p><p class="quest-unlock">${availability}</p><dl><div><dt>목적</dt><dd>${quest.purpose}</dd></div><div><dt>위험도</dt><dd><strong>${quest.risk.level}</strong> · ${quest.risk.description}</dd></div><div><dt>보상</dt><dd>${quest.reward.description}</dd></div></dl><button type="button" data-quest-id="${quest.id}" ${unlocked ? "" : "disabled"}>${unlocked ? (selectedQuest?.id === quest.id ? "선택됨" : "이 의뢰 선택") : "아직 잠김"}</button>`;
+    const selectable = unlocked && available;
+    const availability = unlocked ? availabilityReason : `${requiredRank.name}에서 해금`;
+    article.innerHTML = `<h3>${quest.title}</h3><p class="quest-npc">${npc.name} · ${npc.role}</p><p>${questKind} · 완료 ${completedCount}회</p><p class="quest-unlock">${availability}</p><dl><div><dt>목적</dt><dd>${quest.purpose}</dd></div><div><dt>위험도</dt><dd><strong>${quest.risk.level}</strong> · ${quest.risk.description}</dd></div><div><dt>보상</dt><dd>${quest.reward.description}</dd></div></dl><button type="button" data-quest-id="${quest.id}" ${selectable ? "" : "disabled"}>${selectable ? (selectedQuest?.id === quest.id ? "선택됨" : "이 의뢰 선택") : (unlocked ? "조건 미충족" : "아직 잠김")}</button>`;
     article.querySelector("button").addEventListener("click", () => {
-      const result = selectQuest(QUESTS, quest.id, rankId);
+      const result = selectQuest(QUESTS, quest.id, rankId, inventory);
       selectedQuest = result.selectedQuest;
       questSelectionResult.textContent = result.message;
       interactionMessage.textContent = result.message;
@@ -395,7 +396,9 @@ function renderExpeditionReport() {
     .map(([materialId, quantity]) => `${MATERIALS[materialId]?.name ?? materialId} ${quantity}개`)
     .join(", ");
   reportTrust.textContent = `${report.trustChange >= 0 ? "+" : ""}${report.trustChange} · 현재 ${reportingNpc.trust}`;
-  equipmentHistory.textContent = `${reportEquipment.name} 기록 · ${latestRecord.description}`;
+  equipmentHistory.textContent = reportEquipment && latestRecord
+    ? `${reportEquipment.name} 기록 · ${latestRecord.description}`
+    : "장비 없이 수행한 보급 의뢰입니다.";
 }
 
 function playExpeditionReportReveal() {
@@ -465,7 +468,9 @@ advanceTimeButton.addEventListener("click", () => {
     workshopElement.append(returnedElement);
     visitorNotice.textContent = result.npc.lostEquipment
       ? `${result.npc.name}가 돌아왔지만 ${result.npc.lostEquipment.name}을 숲에 잃어버렸습니다.`
-      : `${result.npc.name}가 ${result.npc.equipment.name}을 들고 원정에서 돌아왔습니다.`;
+      : result.npc.equipment
+        ? `${result.npc.name}가 ${result.npc.equipment.name}을 들고 원정에서 돌아왔습니다.`
+        : `${result.npc.name}가 긴급 보급품을 들고 돌아왔습니다.`;
   } else if (result.npc.expedition?.status === "away") {
     visitorNotice.textContent = `${result.npc.name}가 숲을 탐험 중입니다. (${result.npc.expedition.elapsedHours}/${EXPEDITION_DURATION_HOURS}시간)`;
   }
@@ -756,8 +761,11 @@ window.addEventListener("keydown", (event) => {
       const npcState = npc.id === "thomas" ? visitorState : lukeState;
       const matchingQuest = selectedQuest?.npcId === npc.id ? selectedQuest.id : npcState.questId;
       const dialogueComplete = npc.id === "thomas" ? talkedToThomas : (npcState.trust ?? 0) > 0;
-      if (npcState.equipment || npcState.lostEquipment) {
-        const result = startExpedition(npcState, "숲", matchingQuest);
+      const matchingQuestData = QUESTS[matchingQuest];
+      if (npcState.equipment || npcState.lostEquipment || matchingQuestData?.requiresEquipment === false) {
+        const result = startExpedition(npcState, "숲", matchingQuest, {
+          requiresEquipment: matchingQuestData?.requiresEquipment !== false
+        });
         if (npc.id === "thomas") visitorState = result.npc;
         else lukeState = result.npc;
         interactionMessage.textContent = result.message;
@@ -766,7 +774,9 @@ window.addEventListener("keydown", (event) => {
           nearbyTarget = null;
           visitorNotice.textContent = result.npc.lostEquipment
             ? `${result.npc.name}가 잃어버린 ${result.npc.lostEquipment.name} 회수에 나섰습니다.`
-            : `${result.npc.name}가 ${result.npc.equipment.name}을 들고 숲 원정을 떠났습니다.`;
+            : result.npc.equipment
+              ? `${result.npc.name}가 ${result.npc.equipment.name}을 들고 숲 원정을 떠났습니다.`
+              : `${result.npc.name}가 장비 없이 긴급 보급에 나섰습니다.`;
           renderTime();
           renderObjective();
         }

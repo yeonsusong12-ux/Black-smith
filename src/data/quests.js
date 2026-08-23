@@ -1,4 +1,23 @@
 export const QUESTS = Object.freeze({
+  emergencySupply: Object.freeze({
+    id: "emergencySupply",
+    requiredGuildRank: "apprentice",
+    npcId: "thomas",
+    title: "긴급 대장간 보급",
+    type: "repeatable",
+    purpose: "비어 버린 자재함을 채우기 위해 숲 가장자리의 폐자재를 회수한다.",
+    repeatable: true,
+    requiresEquipment: false,
+    availability: "emptyCoreMaterials",
+    risk: Object.freeze({
+      level: "매우 낮음",
+      description: "전투를 피하고 대장간 근처의 버려진 자재만 회수한다."
+    }),
+    reward: Object.freeze({
+      materials: Object.freeze({ iron: 2, wood: 2 }),
+      description: "철 2개, 나무 2개 · 철과 나무가 모두 없을 때 가능"
+    })
+  }),
   lumberSupply: Object.freeze({
     id: "lumberSupply",
     requiredGuildRank: "apprentice",
