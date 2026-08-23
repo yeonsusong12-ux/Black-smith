@@ -135,6 +135,31 @@ const SUPPLY_REPORTS = Object.freeze({
   oreSupply: ORE_REPORT
 });
 
+const WEAPON_NAMES = Object.freeze({ sword: "검", dagger: "단검", spear: "창" });
+
+export function expeditionPreview(questId) {
+  const supplyReport = SUPPLY_REPORTS[questId];
+  if (questId === "emergencySupply") {
+    return { recommendedWeapon: "장비 불필요", expectedRisk: "전투 없음", durabilityLoss: 0 };
+  }
+  if (supplyReport) {
+    return { recommendedWeapon: "무기 종류 무관", expectedRisk: "부상 없음", durabilityLoss: supplyReport.durabilityLoss };
+  }
+
+  const reports = questId === "boarTracking"
+    ? BOAR_REPORTS
+    : questId === "goblinScoutTracking" ? GOBLIN_REPORTS : WOLF_REPORTS;
+  const [weaponType, report] = Object.entries(reports).sort(([, left], [, right]) =>
+    left.injuries - right.injuries || left.durabilityLoss - right.durabilityLoss
+  )[0];
+
+  return {
+    recommendedWeapon: WEAPON_NAMES[weaponType],
+    expectedRisk: report.injuries > 0 ? `부상 ${report.injuries}회 예상` : "부상 없음",
+    durabilityLoss: report.durabilityLoss
+  };
+}
+
 function recordExpeditionResult(npc, expedition) {
   if (expedition.kind === "recovery") {
     const recoveredEquipment = npc.lostEquipment;

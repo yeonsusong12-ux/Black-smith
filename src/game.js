@@ -10,7 +10,7 @@ import { dialogueStep } from "./dialogue.js";
 import { craft, discoverActivatedTrait, recipeAvailability, workbenchStep } from "./workbench.js";
 import { equipmentRecord, modifyEquipment, nicknameEquipment, repairEquipment } from "./equipment.js";
 import { assignManagedEquipment, equipmentManagementEntries } from "./equipment-management.js";
-import { advanceExpedition, EXPEDITION_DURATION_HOURS, startExpedition } from "./expedition.js";
+import { advanceExpedition, expeditionPreview, EXPEDITION_DURATION_HOURS, startExpedition } from "./expedition.js";
 import { currentObjective } from "./objective.js";
 import { QUESTS } from "./data/quests.js";
 import { normalizeQuestProgress, questBoardEntries, reRegisterCompletedQuest, selectQuest } from "./quest.js";
@@ -353,9 +353,10 @@ function renderQuestBoard() {
     article.classList.toggle("is-locked", !unlocked);
     const questKind = quest.type === "repeatable" ? "반복 의뢰" : "이야기 의뢰";
     const completedCount = questProgress[quest.id]?.completedCount ?? 0;
+    const preview = expeditionPreview(quest.id);
     const selectable = unlocked && available;
     const availability = unlocked ? availabilityReason : `${requiredRank.name}에서 해금`;
-    article.innerHTML = `<h3>${quest.title}</h3><p class="quest-npc">${npc.name} · ${npc.role}</p><p>${questKind} · 완료 ${completedCount}회</p><p class="quest-unlock">${availability}</p><dl><div><dt>목적</dt><dd>${quest.purpose}</dd></div><div><dt>위험도</dt><dd><strong>${quest.risk.level}</strong> · ${quest.risk.description}</dd></div><div><dt>보상</dt><dd>${quest.reward.description}</dd></div></dl><button type="button" data-quest-id="${quest.id}" ${selectable ? "" : "disabled"}>${selectable ? (selectedQuest?.id === quest.id ? "선택됨" : "이 의뢰 선택") : (unlocked ? "조건 미충족" : "아직 잠김")}</button>`;
+    article.innerHTML = `<h3>${quest.title}</h3><p class="quest-npc">${npc.name} · ${npc.role}</p><p>${questKind} · 완료 ${completedCount}회</p><p class="quest-unlock">${availability}</p><dl><div><dt>목적</dt><dd>${quest.purpose}</dd></div><div><dt>위험도</dt><dd><strong>${quest.risk.level}</strong> · ${quest.risk.description}</dd></div><div class="quest-preview"><dt>출발 전 예상</dt><dd>추천 무기 <strong>${preview.recommendedWeapon}</strong> · 예상 위험 ${preview.expectedRisk} · 예상 내구도 손실 <strong>${preview.durabilityLoss}</strong></dd></div><div><dt>보상</dt><dd>${quest.reward.description}</dd></div></dl><button type="button" data-quest-id="${quest.id}" ${selectable ? "" : "disabled"}>${selectable ? (selectedQuest?.id === quest.id ? "선택됨" : "이 의뢰 선택") : (unlocked ? "조건 미충족" : "아직 잠김")}</button>`;
     article.querySelector("button").addEventListener("click", () => {
       const result = selectQuest(QUESTS, quest.id, rankId, inventory);
       selectedQuest = result.selectedQuest;

@@ -374,6 +374,8 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 .quest-list dt { color: #9fab88; font-size: 11px; font-weight: 700; }
 .quest-list dd { margin: 2px 0 0; color: #e4d1b5; }
 .quest-list dd strong { color: #e6a66e; }
+.quest-list .quest-preview { padding: 8px; border-left: 3px solid #91a778; background: #192015; }
+.quest-list .quest-preview dt { color: #b9d39d; }
 .quest-board > output { display: block; margin-top: 14px; color: #f1c46f; }
 .settings-panel { position: absolute; z-index: 7; left: 50%; top: 50%; width: min(420px, calc(100% - 36px)); translate: -50% -50%; padding: 20px; border: 2px solid #8b7d70; border-radius: 7px; background: #191715fa; box-shadow: 0 14px 40px #000d; font: 14px/1.45 system-ui; }
 .settings-panel[hidden] { display: none; }

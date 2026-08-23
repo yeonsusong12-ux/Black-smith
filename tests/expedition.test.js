@@ -1,6 +1,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { advanceExpedition, EXPEDITION_DURATION_HOURS, startExpedition } from "../src/expedition.js";
+import { advanceExpedition, expeditionPreview, EXPEDITION_DURATION_HOURS, startExpedition } from "../src/expedition.js";
+
+test("의뢰 선택 전에 추천 무기와 예상 위험 및 내구도 손실을 계산한다", () => {
+  assert.deepEqual(expeditionPreview("wolfSurvey"), {
+    recommendedWeapon: "창", expectedRisk: "부상 없음", durabilityLoss: 8
+  });
+  assert.deepEqual(expeditionPreview("boarTracking"), {
+    recommendedWeapon: "창", expectedRisk: "부상 없음", durabilityLoss: 10
+  });
+  assert.deepEqual(expeditionPreview("goblinScoutTracking"), {
+    recommendedWeapon: "단검", expectedRisk: "부상 없음", durabilityLoss: 8
+  });
+});
+
+test("보급 의뢰는 장비 필요 여부와 고정 내구도 손실을 미리 보여준다", () => {
+  assert.deepEqual(expeditionPreview("lumberSupply"), {
+    recommendedWeapon: "무기 종류 무관", expectedRisk: "부상 없음", durabilityLoss: 4
+  });
+  assert.deepEqual(expeditionPreview("emergencySupply"), {
+    recommendedWeapon: "장비 불필요", expectedRisk: "전투 없음", durabilityLoss: 0
+  });
+});
 
 test("장비를 받은 토마스가 숲 원정을 떠난다", () => {
   const thomas = {
