@@ -1,4 +1,5 @@
 import { GUILD_RANKS } from "./data/guild-ranks.js";
+import { GUILD_REPUTATION_REWARDS } from "./data/guild-reputation-rewards.js";
 
 export const INITIAL_GUILD_STATE = Object.freeze({
   reputation: 0,
@@ -30,10 +31,12 @@ export function guildOverview(guild) {
 
 export function questReputationChange(report) {
   if (!report || report.event === "recovered") return 0;
-  if (report.event === "lost") return -1;
+  if (report.event === "lost") return GUILD_REPUTATION_REWARDS.equipmentLost;
 
   const rewarded = Object.values(report.loot ?? {}).some((quantity) => quantity > 0);
-  return rewarded ? 2 : -1;
+  if (!rewarded) return GUILD_REPUTATION_REWARDS.failure;
+  if ((report.injuries ?? 0) > 0) return GUILD_REPUTATION_REWARDS.partialSuccess;
+  return GUILD_REPUTATION_REWARDS.success;
 }
 
 export function guildAfterQuest(guild, report) {

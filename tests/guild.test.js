@@ -1,6 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { GUILD_REPUTATION_REWARDS } from "../src/data/guild-reputation-rewards.js";
 import { guildAfterQuest, guildOverview, guildRankForReputation, INITIAL_GUILD_STATE, questReputationChange } from "../src/guild.js";
+
+test("길드 명성 보상표는 성공, 부분 성공, 실패, 장비 분실 결과를 데이터로 제공한다", () => {
+  assert.deepEqual(GUILD_REPUTATION_REWARDS, {
+    success: 2,
+    partialSuccess: 1,
+    failure: -1,
+    equipmentLost: -1
+  });
+});
 
 test("보상을 획득한 의뢰 성공은 길드 명성을 올린다", () => {
   const result = guildAfterQuest(INITIAL_GUILD_STATE, { loot: { wood: 3 } });
@@ -16,6 +26,10 @@ test("보상 없이 실패하거나 장비를 분실한 의뢰는 길드 명성�
     guild: { reputation: 2, highestReputation: 3, rankId: "apprentice" },
     reputationChange: -1
   });
+});
+
+test("보상을 얻었지만 부상당한 부분 성공은 명성 1을 얻는다", () => {
+  assert.equal(questReputationChange({ loot: { wolfFang: 1 }, injuries: 1 }), 1);
 });
 
 test("길드 명성은 0 아래로 내려가지 않고 장비 회수 원정에는 변하지 않는다", () => {
