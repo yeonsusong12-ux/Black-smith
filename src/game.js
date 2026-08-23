@@ -4,10 +4,11 @@ import { NPCS } from "./data/npcs.js";
 import { MATERIALS, receiveMaterials } from "./data/materials.js";
 import { RECIPES } from "./data/recipes.js";
 import { REPAIR_RULES } from "./data/repairs.js";
+import { MODIFICATION_RULES } from "./data/modifications.js";
 import { createVisitorElement, findVisitor } from "./visitor.js";
 import { dialogueStep } from "./dialogue.js";
 import { craft, discoverActivatedTrait, workbenchStep } from "./workbench.js";
-import { equipmentRecord, giveEquipment, repairEquipment } from "./equipment.js";
+import { equipmentRecord, giveEquipment, modifyEquipment, repairEquipment } from "./equipment.js";
 import { advanceExpedition, EXPEDITION_DURATION_HOURS, startExpedition } from "./expedition.js";
 import { currentObjective } from "./objective.js";
 
@@ -44,6 +45,7 @@ const craftIronSwordButton = document.querySelector("#craft-iron-sword");
 const craftIronDaggerButton = document.querySelector("#craft-iron-dagger");
 const craftFangSwordButton = document.querySelector("#craft-fang-sword");
 const repairEquipmentButton = document.querySelector("#repair-equipment");
+const modifyEquipmentButton = document.querySelector("#modify-equipment");
 const craftResult = document.querySelector("#craft-result");
 const visitorNotice = document.querySelector(".visitor-notice");
 const advanceTimeButton = document.querySelector("#advance-time");
@@ -84,6 +86,9 @@ function renderRepairOption() {
   const durability = equipment?.durability ?? equipment?.maxDurability ?? 100;
   const maxDurability = equipment?.maxDurability ?? 100;
   repairEquipmentButton.disabled = !equipment || durability >= maxDurability || inventory.iron < 1;
+  modifyEquipmentButton.disabled = !equipment
+    || inventory.wolfFang < 1
+    || (equipment.modifications ?? []).some(({ id }) => id === MODIFICATION_RULES.wolfFangEdge.id);
 }
 
 function renderEquipmentRecords() {
@@ -104,7 +109,8 @@ function renderEquipmentRecords() {
     const article = document.createElement("article");
     const traitText = record.trait ? `${record.trait.name} · ${record.trait.description}` : "발견된 특성 없음";
     const craftedAtText = record.craftedAt ? record.craftedAt.replace("T", " ").slice(0, 16) : "기록 없음";
-    article.innerHTML = `<strong>${record.name}</strong><dl><div><dt>제작일</dt><dd>${craftedAtText}</dd></div><div><dt>사용자</dt><dd>${record.userName}</dd></div><div><dt>내구도</dt><dd>${record.durability}/${record.maxDurability}</dd></div><div><dt>원정</dt><dd>${record.expeditionCount}회</dd></div><div><dt>처치</dt><dd>${record.kills}회</dd></div><div><dt>특성</dt><dd>${traitText}</dd></div></dl><ol></ol>`;
+    const modificationText = record.modifications.map(({ name }) => name).join(", ") || "개조 없음";
+    article.innerHTML = `<strong>${record.name}</strong><dl><div><dt>제작일</dt><dd>${craftedAtText}</dd></div><div><dt>사용자</dt><dd>${record.userName}</dd></div><div><dt>내구도</dt><dd>${record.durability}/${record.maxDurability}</dd></div><div><dt>원정</dt><dd>${record.expeditionCount}회</dd></div><div><dt>처치</dt><dd>${record.kills}회</dd></div><div><dt>특성</dt><dd>${traitText}</dd></div><div><dt>개조</dt><dd>${modificationText}</dd></div></dl><ol></ol>`;
     const historyList = article.querySelector("ol");
     for (const entry of record.history) {
       const line = document.createElement("li");
@@ -192,6 +198,16 @@ repairEquipmentButton.addEventListener("click", () => {
   const result = repairEquipment(visitorState?.equipment, inventory, REPAIR_RULES.fullRepair);
   inventory = result.inventory;
   if (result.repaired) visitorState = { ...visitorState, equipment: result.item };
+  craftResult.textContent = result.message;
+  interactionMessage.textContent = result.message;
+  renderMaterials();
+  renderRepairOption();
+});
+
+modifyEquipmentButton.addEventListener("click", () => {
+  const result = modifyEquipment(visitorState?.equipment, inventory, MODIFICATION_RULES.wolfFangEdge);
+  inventory = result.inventory;
+  if (result.modified) visitorState = { ...visitorState, equipment: result.item };
   craftResult.textContent = result.message;
   interactionMessage.textContent = result.message;
   renderMaterials();

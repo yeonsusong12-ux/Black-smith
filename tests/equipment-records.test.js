@@ -51,3 +51,12 @@ test("제작일과 수리·개조·분실·회수 사건을 시간순으로 정�
   assert.deepEqual(record.history.map(({ type }) => type), ["crafted", "repair", "modify", "lost", "recovered"]);
   assert.deepEqual(record.history.map(({ eventName }) => eventName), ["제작", "수리", "개조", "분실", "회수"]);
 });
+
+test("적용된 개조를 장비 기록 요약에 표시한다", () => {
+  const record = equipmentRecord({
+    name: "철검",
+    modifications: [{ id: "wolf-fang-edge", name: "송곳니 날" }]
+  });
+
+  assert.deepEqual(record.modifications, [{ id: "wolf-fang-edge", name: "송곳니 날" }]);
+});

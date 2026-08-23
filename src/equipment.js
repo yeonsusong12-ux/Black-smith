@@ -93,6 +93,54 @@ export function repairEquipment(item, inventory, rule, repairedAt = new Date().t
   };
 }
 
+export function modifyEquipment(item, inventory, rule, modifiedAt = new Date().toISOString()) {
+  const unchanged = (message) => ({
+    modified: false,
+    item,
+    inventory: { ...inventory },
+    message
+  });
+
+  if (!item) return unchanged("개조할 장비가 없습니다.");
+  if ((item.modifications ?? []).some((modification) => modification.id === rule.id)) {
+    return unchanged(`${item.name}에는 이미 ${rule.name} 개조가 적용되어 있습니다.`);
+  }
+
+  const missingMaterial = Object.entries(rule.costs).find(
+    ([materialId, required]) => (inventory[materialId] ?? 0) < required
+  );
+  if (missingMaterial) return unchanged(`${item.name} 개조에 필요한 재료가 부족합니다.`);
+
+  const nextInventory = { ...inventory };
+  for (const [materialId, required] of Object.entries(rule.costs)) {
+    nextInventory[materialId] -= required;
+  }
+
+  const durabilityBefore = item.durability ?? item.maxDurability ?? 100;
+  const maxDurabilityBefore = item.maxDurability ?? 100;
+  const maxDurabilityAfter = maxDurabilityBefore + rule.maxDurabilityBonus;
+  return {
+    modified: true,
+    inventory: nextInventory,
+    item: {
+      ...item,
+      durability: durabilityBefore + rule.maxDurabilityBonus,
+      maxDurability: maxDurabilityAfter,
+      modifications: [...(item.modifications ?? []), { id: rule.id, name: rule.name }],
+      history: [
+        ...(item.history ?? []),
+        {
+          type: "modify",
+          occurredAt: modifiedAt,
+          modificationId: rule.id,
+          description: `늑대 송곳니 1개로 ${rule.name} 개조를 적용했습니다. 최대 내구도 ${maxDurabilityBefore} → ${maxDurabilityAfter}.`
+        }
+      ]
+    },
+    message: `${item.name}에 ${rule.name} 개조를 적용했습니다. 원본 기록은 유지됩니다.`
+  };
+}
+
 export function equipmentRecord(item, userName = "사용자 없음") {
   if (!item) return null;
 
@@ -113,6 +161,7 @@ export function equipmentRecord(item, userName = "사용자 없음") {
     expeditionCount: expeditions.length,
     kills,
     trait,
+    modifications: [...(item.modifications ?? [])],
     history
   };
 }

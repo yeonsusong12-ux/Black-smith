@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { giveEquipment, repairEquipment } from "../src/equipment.js";
+import { giveEquipment, modifyEquipment, repairEquipment } from "../src/equipment.js";
 import { REPAIR_RULES } from "../src/data/repairs.js";
+import { MODIFICATION_RULES } from "../src/data/modifications.js";
 
 test("철검을 토마스에게 지급한다", () => {
   const sword = { id: "iron-sword", name: "철검" };
@@ -83,4 +84,45 @@ test("내구도가 최대인 장비에는 재료를 소비하지 않는다", () 
   assert.equal(result.repaired, false);
   assert.deepEqual(result.inventory, { iron: 1 });
   assert.match(result.message, /이미 최대/);
+});
+
+test("늑대 송곳니로 기존 장비를 개조하고 원본 기록을 유지한다", () => {
+  const item = {
+    id: "iron-sword",
+    name: "철검",
+    craftedAt: "2026-08-20T08:00:00.000Z",
+    durability: 88,
+    maxDurability: 100,
+    history: [{ type: "crafted", occurredAt: "2026-08-20T08:00:00.000Z", description: "대장간에서 제작했습니다." }]
+  };
+  const result = modifyEquipment(
+    item,
+    { iron: 0, wolfFang: 1 },
+    MODIFICATION_RULES.wolfFangEdge,
+    "2026-08-23T14:00:00.000Z"
+  );
+
+  assert.equal(result.modified, true);
+  assert.deepEqual(result.inventory, { iron: 0, wolfFang: 0 });
+  assert.equal(result.item.id, item.id);
+  assert.equal(result.item.craftedAt, item.craftedAt);
+  assert.deepEqual(result.item.history[0], item.history[0]);
+  assert.equal(result.item.history[1].type, "modify");
+  assert.equal(result.item.durability, 98);
+  assert.equal(result.item.maxDurability, 110);
+  assert.deepEqual(result.item.modifications, [{ id: "wolf-fang-edge", name: "송곳니 날" }]);
+  assert.match(result.message, /원본 기록은 유지/);
+  assert.equal(item.maxDurability, 100);
+});
+
+test("송곳니가 부족하거나 같은 개조가 적용된 장비는 변경하지 않는다", () => {
+  const item = { id: "iron-sword", name: "철검", modifications: [{ id: "wolf-fang-edge", name: "송곳니 날" }] };
+  const duplicate = modifyEquipment(item, { wolfFang: 1 }, MODIFICATION_RULES.wolfFangEdge);
+  const missing = modifyEquipment({ id: "iron-sword", name: "철검" }, { wolfFang: 0 }, MODIFICATION_RULES.wolfFangEdge);
+
+  assert.equal(duplicate.modified, false);
+  assert.deepEqual(duplicate.inventory, { wolfFang: 1 });
+  assert.match(duplicate.message, /이미/);
+  assert.equal(missing.modified, false);
+  assert.match(missing.message, /재료가 부족/);
 });
