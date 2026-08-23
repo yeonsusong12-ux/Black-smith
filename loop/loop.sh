@@ -16,6 +16,15 @@ PROMPT='loop/PROMPT.md를 읽고 자율 개발 루프 한 바퀴만 수행해. S
 mkdir -p "$LOG_DIR"
 cd "$PROJECT_DIR"
 
+has_pending_feedback() {
+  awk '
+    /^## 미처리/ { in_pending = 1; next }
+    /^## / { in_pending = 0 }
+    in_pending && /^- / { found = 1 }
+    END { exit(found ? 0 : 1) }
+  ' docs/feedback/INBOX.md
+}
+
 if ! command -v codex >/dev/null 2>&1; then
   echo "codex CLI를 찾을 수 없습니다."
   exit 1
@@ -28,8 +37,8 @@ if [[ -n "$(git status --porcelain)" ]]; then
 fi
 
 for ((loop_number = 1; loop_number <= MAX_LOOPS; loop_number++)); do
-  if grep -q '^자율 개발 루프 종료: 예$' docs/STATUS.md; then
-    echo "핵심 검증 흐름이 완료되어 루프를 종료합니다."
+  if ! has_pending_feedback; then
+    echo "미처리 피드백이 없어 루프를 종료합니다."
     exit 0
   fi
 
