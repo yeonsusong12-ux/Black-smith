@@ -10,6 +10,7 @@ function migrateState(state) {
     guildState: {
       ...INITIAL_GUILD_STATE,
       ...guildState,
+      activityLog: Array.isArray(guildState.activityLog) ? guildState.activityLog : [],
       record: {
         ...INITIAL_GUILD_STATE.record,
         ...(guildState.record ?? {})

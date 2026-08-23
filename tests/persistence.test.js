@@ -27,6 +27,7 @@ test("핵심 진행, 재료, NPC와 장비 기록을 저장하고 복원한다",
       reputation: 7,
       highestReputation: 10,
       rankId: "bronze",
+      activityLog: [{ questId: "lumberSupply", questTitle: "벌목지 목재 보급", completedAt: "2026-08-24T09:00:00.000Z", materials: { wood: 3 }, reputationChange: 2 }],
       record: { completedQuests: 6, successfulQuests: 5, cumulativeReputation: 11, highestRankId: "bronze" }
     }
   };
@@ -48,6 +49,7 @@ test("길드 데이터가 없는 기존 저장값은 견습 길드 상태로 마
       reputation: 0,
       highestReputation: 0,
       rankId: "apprentice",
+      activityLog: [],
       record: {
         completedQuests: 0,
         successfulQuests: 0,
@@ -68,6 +70,7 @@ test("일부 길드 데이터만 있는 저장값도 누락된 길드 기록을 
     reputation: 4,
     highestReputation: 0,
     rankId: "apprentice",
+    activityLog: [],
     record: {
       completedQuests: 2,
       successfulQuests: 0,

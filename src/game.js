@@ -17,7 +17,7 @@ import { claimQuestReport } from "./quest-reward.js";
 import { trustAfterDialogue } from "./trust.js";
 import { loadGame, saveGame } from "./persistence.js";
 import { closePanel, openPanel, panelIsOpen } from "./panel-transition.js";
-import { guildOverview, guildRecord, INITIAL_GUILD_STATE } from "./guild.js";
+import { guildActivityLog, guildOverview, guildRecord, INITIAL_GUILD_STATE } from "./guild.js";
 import { guildUnlockState } from "./guild-unlocks.js";
 import { guildPromotionReport } from "./guild-promotion.js";
 
@@ -113,6 +113,7 @@ const guildRank = document.querySelector("#guild-rank");
 const guildReputation = document.querySelector("#guild-reputation");
 const guildNextRank = document.querySelector("#guild-next-rank");
 const guildRecordLabel = document.querySelector("#guild-record");
+const guildActivityList = document.querySelector("#guild-activity-log");
 const promotionReport = document.querySelector("#guild-promotion-report");
 const promotionTitle = document.querySelector("#guild-promotion-title");
 const promotionSummary = document.querySelector("#guild-promotion-summary");
@@ -162,6 +163,22 @@ function renderGuildStatus() {
     ? `다음 승급 · ${overview.nextRank.name}까지 명성 ${overview.reputationNeeded} 필요 (최고 ${overview.highestReputation}/${overview.nextRank.requiredReputation})`
     : "최고 등급 달성";
   guildRecordLabel.textContent = `길드 기록 · 완료 ${record.completedQuests}회 · 성공률 ${record.successRate}% · 누적 명성 ${record.cumulativeReputation} · 최고 ${record.highestRank.name}`;
+  const activityEntries = guildActivityLog(guildState);
+  guildActivityList.replaceChildren(...(activityEntries.length ? [...activityEntries].reverse().map((entry) => {
+    const item = document.createElement("li");
+    const completedAt = entry.completedAt ? entry.completedAt.replace("T", " ").slice(0, 16) : "시간 기록 없음";
+    const materials = Object.entries(entry.materials ?? {})
+      .filter(([, quantity]) => quantity > 0)
+      .map(([materialId, quantity]) => `${MATERIALS[materialId]?.name ?? materialId} +${quantity}`)
+      .join(", ") || "재료 없음";
+    const reputation = `${entry.reputationChange >= 0 ? "+" : ""}${entry.reputationChange ?? 0}`;
+    item.textContent = `${completedAt} · ${entry.questTitle} · ${materials} · 명성 ${reputation}`;
+    return item;
+  }) : (() => {
+    const item = document.createElement("li");
+    item.textContent = "아직 완료한 반복 의뢰가 없습니다.";
+    return [item];
+  })()));
   const availableVisitorIds = new Set(unlocks.visitors.map(({ id }) => id));
   for (const [npc, element] of [[visitorState, visitorElement], [lukeState, lukeElement]]) {
     if (!element || npc?.expedition?.status === "away") continue;

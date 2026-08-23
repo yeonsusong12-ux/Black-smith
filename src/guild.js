@@ -5,6 +5,7 @@ export const INITIAL_GUILD_STATE = Object.freeze({
   reputation: 0,
   highestReputation: 0,
   rankId: GUILD_RANKS[0].id,
+  activityLog: Object.freeze([]),
   record: Object.freeze({
     completedQuests: 0,
     successfulQuests: 0,
@@ -12,6 +13,12 @@ export const INITIAL_GUILD_STATE = Object.freeze({
     highestRankId: GUILD_RANKS[0].id
   })
 });
+
+export function guildActivityLog(guild) {
+  return Array.isArray(guild?.activityLog)
+    ? guild.activityLog.filter((entry) => entry && typeof entry === "object")
+    : [];
+}
 
 export function guildRecord(guild) {
   const record = guild?.record ?? {};
