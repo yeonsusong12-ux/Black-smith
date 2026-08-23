@@ -141,6 +141,8 @@ const equipmentRecipient = document.querySelector("#equipment-recipient");
 const openQuestBoardButton = document.querySelector("#open-quest-board");
 const closeQuestBoardButton = document.querySelector("#close-quest-board");
 const questBoard = document.querySelector("#quest-board");
+const questNpcTabs = [...document.querySelectorAll("#quest-npc-tabs [role=tab]")];
+const questNpcSummary = document.querySelector("#quest-npc-summary");
 const questList = document.querySelector("#quest-list");
 const questSelectionResult = document.querySelector("#quest-selection-result");
 const openAdventurerStatusButton = document.querySelector("#open-adventurer-status");
@@ -358,6 +360,7 @@ let visitorState = savedGame?.visitorState ?? visitor;
 let lukeState = savedGame?.lukeState ?? luke;
 let selectedQuest = savedGame?.selectedQuest ?? null;
 let questProgress = normalizeQuestProgress(QUESTS, savedGame?.questProgress);
+let activeQuestNpcId = "thomas";
 let guildState = savedGame?.guildState ?? { ...INITIAL_GUILD_STATE };
 let latestReportNpcId = lukeState?.expedition?.report ? "luke" : "thomas";
 let expeditionReportOpen = true;
@@ -517,7 +520,22 @@ function restoreGameView() {
 function renderQuestBoard() {
   questList.replaceChildren();
   const rankId = guildOverview(guildState).rank.id;
-  for (const { quest, npc, requiredRank, unlocked, available, availabilityReason } of questBoardEntries(QUESTS, NPCS, rankId, inventory, questProgress)) {
+  const activeNpc = activeQuestNpcId === "luke" ? lukeState : visitorState;
+  const expedition = activeNpc?.expedition;
+  const npcStatus = expedition?.status === "away"
+    ? `원정 중 · ${expedition.elapsedHours ?? 0}/${EXPEDITION_DURATION_HOURS}시간`
+    : expedition?.status === "returned"
+      ? "귀환 · 결과 보고 대기"
+      : activeNpc?.status ?? "대장간에서 대기 중";
+  questNpcSummary.innerHTML = `<div class="quest-npc-portrait quest-npc-portrait-${activeNpc.id}" role="img" aria-label="${activeNpc.name} 초상"></div><div><strong>${activeNpc.name} · ${activeNpc.role}</strong><p>상태: ${npcStatus}</p><p>신뢰도 <b>${activeNpc.trust ?? 0}</b></p></div>`;
+  for (const tab of questNpcTabs) {
+    const selected = tab.dataset.npcId === activeQuestNpcId;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+  }
+  const entries = questBoardEntries(QUESTS, NPCS, rankId, inventory, questProgress)
+    .filter(({ npc }) => npc.id === activeQuestNpcId);
+  for (const { quest, npc, requiredRank, unlocked, available, availabilityReason } of entries) {
     const article = document.createElement("article");
     article.classList.toggle("is-selected", selectedQuest?.id === quest.id);
     article.classList.toggle("is-locked", !unlocked);
@@ -536,6 +554,22 @@ function renderQuestBoard() {
     });
     questList.append(article);
   }
+}
+
+for (const tab of questNpcTabs) {
+  tab.addEventListener("click", () => {
+    activeQuestNpcId = tab.dataset.npcId;
+    renderQuestBoard();
+  });
+  tab.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const index = questNpcTabs.indexOf(tab);
+    const nextTab = questNpcTabs[(index + (event.key === "ArrowRight" ? 1 : -1) + questNpcTabs.length) % questNpcTabs.length];
+    activeQuestNpcId = nextTab.dataset.npcId;
+    renderQuestBoard();
+    nextTab.focus();
+  });
 }
 
 function renderAdventurerStatus() {

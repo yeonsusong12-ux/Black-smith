@@ -269,6 +269,11 @@
             </div>
             <button id="close-quest-board" type="button" aria-label="의뢰 비교 닫기">닫기</button>
           </header>
+          <div id="quest-npc-tabs" class="quest-npc-tabs" role="tablist" aria-label="의뢰인 선택">
+            <button id="quest-tab-thomas" type="button" role="tab" aria-controls="quest-list" aria-selected="true" data-npc-id="thomas">토마스</button>
+            <button id="quest-tab-luke" type="button" role="tab" aria-controls="quest-list" aria-selected="false" data-npc-id="luke" tabindex="-1">루크</button>
+          </div>
+          <section id="quest-npc-summary" class="quest-npc-summary" aria-live="polite"></section>
           <div id="quest-list" class="quest-list"></div>
           <output id="quest-selection-result" aria-live="polite">아직 선택한 의뢰가 없습니다.</output>
         </section>
