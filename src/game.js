@@ -27,6 +27,7 @@ import { adventurerStatusEntries } from "./adventurer-status.js";
 import { materialLedgerDateGroups, recordMaterialChange } from "./material-ledger.js";
 import { isTypingTarget, PANEL_SHORTCUTS, trapPanelFocus } from "./keyboard-navigation.js";
 import { activeUiPriority, uiVisibility } from "./ui-priority.js";
+import { createToastController } from "./toast.js";
 
 const workshopElement = document.querySelector("#workshop");
 const titleScreen = document.querySelector("#title-screen");
@@ -79,6 +80,7 @@ const player = document.querySelector("#player");
 const positionLabel = document.querySelector("#position");
 const interactionPrompt = document.querySelector("#interaction-prompt");
 const interactionMessage = document.querySelector("#interaction-message");
+const toast = createToastController(document.querySelector("#toast-notification"));
 const dialogueElement = document.querySelector("#dialogue");
 const dialogueSpeaker = document.querySelector("#dialogue-speaker");
 const dialogueLine = document.querySelector("#dialogue-line");
@@ -585,7 +587,7 @@ function renderQuestBoard() {
       const result = selectQuest(QUESTS, quest.id, rankId, inventory, questProgress);
       selectedQuest = result.selectedQuest;
       questSelectionResult.textContent = result.message;
-      interactionMessage.textContent = result.message;
+      if (result.selectedQuest) toast.show(result.message, "quest");
       renderQuestBoard();
     });
     questList.append(article);
@@ -935,11 +937,11 @@ advanceTimeButton.addEventListener("click", () => {
   const result = advanceExpedition(expeditionNpc, 2);
   if (result.npc.id === "thomas") visitorState = result.npc;
   else lukeState = result.npc;
-  interactionMessage.textContent = result.message;
   if (result.returned) {
     latestReportNpcId = result.npc.id;
     expeditionReportOpen = true;
     expeditionReportUnread = true;
+    toast.show(`${result.npc.name}가 원정에서 귀환했습니다. 결과를 확인하세요.`, "return");
     const completedQuestId = result.npc.expedition.questId;
     const reward = claimQuestReport({
       quests: QUESTS,
@@ -972,6 +974,7 @@ advanceTimeButton.addEventListener("click", () => {
         ? `${result.npc.name}가 ${result.npc.equipment.name}을 들고 원정에서 돌아왔습니다.`
         : `${result.npc.name}가 긴급 보급품을 들고 돌아왔습니다.`;
   } else if (result.npc.expedition?.status === "away") {
+    interactionMessage.textContent = result.message;
     visitorNotice.textContent = `${result.npc.name}가 숲을 탐험 중입니다. (${result.npc.expedition.elapsedHours}/${EXPEDITION_DURATION_HOURS}시간)`;
   }
   renderTime();
@@ -1008,7 +1011,7 @@ craftIronSwordButton.addEventListener("click", () => {
   ironSword = result.item ?? ironSword;
   playCraftSuccess(craftIronSwordButton, result);
   craftResult.textContent = result.message;
-  interactionMessage.textContent = result.message;
+  if (result.crafted) toast.show(result.message, "craft");
   setButtonDisabled(craftIronSwordButton, Boolean(ironSword));
   setButtonDisabled(craftIronDaggerButton, Boolean(ironSword));
   setButtonDisabled(craftHuntingSpearButton, Boolean(ironSword));
@@ -1023,7 +1026,7 @@ craftIronDaggerButton.addEventListener("click", () => {
   ironDagger = result.item ?? ironDagger;
   playCraftSuccess(craftIronDaggerButton, result);
   craftResult.textContent = result.message;
-  interactionMessage.textContent = result.message;
+  if (result.crafted) toast.show(result.message, "craft");
   setButtonDisabled(craftIronDaggerButton, Boolean(ironDagger));
   setButtonDisabled(craftIronSwordButton, Boolean(ironDagger));
   setButtonDisabled(craftHuntingSpearButton, Boolean(ironDagger));
@@ -1038,7 +1041,7 @@ craftHuntingSpearButton.addEventListener("click", () => {
   huntingSpear = result.item ?? huntingSpear;
   playCraftSuccess(craftHuntingSpearButton, result);
   craftResult.textContent = result.message;
-  interactionMessage.textContent = result.message;
+  if (result.crafted) toast.show(result.message, "craft");
   setButtonDisabled(craftHuntingSpearButton, Boolean(huntingSpear));
   setButtonDisabled(craftIronSwordButton, Boolean(huntingSpear));
   setButtonDisabled(craftIronDaggerButton, Boolean(huntingSpear));
@@ -1052,7 +1055,7 @@ craftFangSwordButton.addEventListener("click", () => {
   fangSword = result.item ?? fangSword;
   playCraftSuccess(craftFangSwordButton, result);
   craftResult.textContent = result.message;
-  interactionMessage.textContent = result.message;
+  if (result.crafted) toast.show(result.message, "craft");
   setButtonDisabled(craftFangSwordButton, Boolean(fangSword));
   renderMaterials();
   const discovery = discoverActivatedTrait(fangSword);
@@ -1074,7 +1077,7 @@ craftTuskSpearButton.addEventListener("click", () => {
   tuskSpear = result.item ?? tuskSpear;
   playCraftSuccess(craftTuskSpearButton, result);
   craftResult.textContent = result.message;
-  interactionMessage.textContent = result.message;
+  if (result.crafted) toast.show(result.message, "craft");
   setButtonDisabled(craftTuskSpearButton, Boolean(tuskSpear));
   renderMaterials();
   const discovery = discoverActivatedTrait(tuskSpear);
@@ -1095,7 +1098,7 @@ craftTrinketDaggerButton.addEventListener("click", () => {
   trinketDagger = result.item ?? trinketDagger;
   playCraftSuccess(craftTrinketDaggerButton, result);
   craftResult.textContent = result.message;
-  interactionMessage.textContent = result.message;
+  if (result.crafted) toast.show(result.message, "craft");
   setButtonDisabled(craftTrinketDaggerButton, Boolean(trinketDagger));
   renderMaterials();
   const discovery = discoverActivatedTrait(trinketDagger);
