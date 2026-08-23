@@ -12,7 +12,7 @@ import { equipmentRecord, giveEquipment, modifyEquipment, nicknameEquipment, rep
 import { advanceExpedition, EXPEDITION_DURATION_HOURS, startExpedition } from "./expedition.js";
 import { currentObjective } from "./objective.js";
 import { QUESTS } from "./data/quests.js";
-import { availableQuests, completeQuest, normalizeQuestProgress, selectQuest } from "./quest.js";
+import { availableQuests, completeQuest, normalizeQuestProgress, reRegisterCompletedQuest, selectQuest } from "./quest.js";
 import { trustAfterDialogue } from "./trust.js";
 import { loadGame, saveGame } from "./persistence.js";
 import { closePanel, openPanel, panelIsOpen } from "./panel-transition.js";
@@ -403,10 +403,16 @@ advanceTimeButton.addEventListener("click", () => {
   interactionMessage.textContent = result.message;
   if (result.returned) {
     latestReportNpcId = result.npc.id;
-    questProgress = completeQuest(QUESTS, questProgress, result.npc.expedition.questId);
+    const completedQuestId = result.npc.expedition.questId;
+    questProgress = completeQuest(QUESTS, questProgress, completedQuestId);
     guildState = guildAfterQuest(guildState, result.npc.expedition.report).guild;
     renderGuildStatus();
     inventory = receiveMaterials(inventory, result.npc.expedition.report.loot);
+    const previousSelection = selectedQuest;
+    selectedQuest = reRegisterCompletedQuest(QUESTS, selectedQuest, completedQuestId);
+    if (previousSelection && !selectedQuest) {
+      questSelectionResult.textContent = `${previousSelection.title} 완료 · 의뢰판에서 다시 등록할 수 있습니다.`;
+    }
     renderMaterials();
     const returnedElement = result.npc.id === "thomas" ? visitorElement : lukeElement;
     workshopElement.append(returnedElement);

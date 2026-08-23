@@ -21,6 +21,15 @@ export function completeQuest(quests, progress, questId) {
   };
 }
 
+export function reRegisterCompletedQuest(quests, selectedQuest, completedQuestId) {
+  const completedQuest = quests[completedQuestId];
+  if (!completedQuest?.repeatable || selectedQuest?.id !== completedQuestId) {
+    return selectedQuest;
+  }
+
+  return null;
+}
+
 export function availableQuests(quests, npcs, rankId = "gold") {
   return Object.values(quests).filter((quest) => {
     const npc = npcs[quest.npcId];

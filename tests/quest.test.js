@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { NPCS } from "../src/data/npcs.js";
 import { QUESTS } from "../src/data/quests.js";
-import { availableQuests, completeQuest, initialQuestProgress, normalizeQuestProgress, selectQuest } from "../src/quest.js";
+import { availableQuests, completeQuest, initialQuestProgress, normalizeQuestProgress, reRegisterCompletedQuest, selectQuest } from "../src/quest.js";
 
 test("이야기 의뢰와 반복 의뢰는 종류와 반복 가능 여부가 명시되어 있다", () => {
   assert.equal(QUESTS.wolfSurvey.type, "story");
@@ -20,6 +20,25 @@ test("의뢰별 완료 횟수를 누적하고 누락되거나 잘못된 저장�
   assert.equal(twice.lumberSupply.completedCount, 2);
   assert.equal(twice.wolfSurvey.completedCount, 0);
   assert.equal(normalizeQuestProgress(QUESTS, { wolfSurvey: { completedCount: -2 } }).wolfSurvey.completedCount, 0);
+});
+
+test("완료한 반복 의뢰는 선택을 해제해 의뢰판에서 다시 등록하게 한다", () => {
+  const selected = selectQuest(QUESTS, "lumberSupply").selectedQuest;
+
+  assert.equal(reRegisterCompletedQuest(QUESTS, selected, "lumberSupply"), null);
+  assert.equal(selectQuest(QUESTS, "lumberSupply").selectedQuest.id, "lumberSupply");
+});
+
+test("반복 의뢰 귀환 전에 선택한 다른 의뢰는 재등록 처리로 덮어쓰지 않는다", () => {
+  const nextQuest = selectQuest(QUESTS, "oreSupply").selectedQuest;
+
+  assert.equal(reRegisterCompletedQuest(QUESTS, nextQuest, "lumberSupply"), nextQuest);
+});
+
+test("이야기 의뢰 완료는 반복 의뢰 재등록 규칙의 대상이 아니다", () => {
+  const selected = selectQuest(QUESTS, "wolfSurvey").selectedQuest;
+
+  assert.equal(reRegisterCompletedQuest(QUESTS, selected, "wolfSurvey"), selected);
 });
 
 test("현재 NPC가 제안하는 의뢰를 비교 목록으로 만든다", () => {
