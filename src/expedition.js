@@ -20,6 +20,36 @@ const FOREST_REPORTS = Object.freeze({
 });
 
 function recordExpeditionResult(npc, expedition) {
+  if (expedition.kind === "recovery") {
+    const recoveredEquipment = npc.lostEquipment;
+    const recoveredRecord = {
+      type: "recovered",
+      location: expedition.destination,
+      description: `${npc.name}가 ${expedition.destination}에서 ${recoveredEquipment.name}을(를) 회수했습니다.`
+    };
+    const report = {
+      summary: `지난 원정에서 잃어버린 ${recoveredEquipment.name}을(를) 숲에서 회수했습니다.`,
+      battles: 0,
+      kills: {},
+      injuries: 0,
+      durabilityLoss: 0,
+      durabilityAfter: recoveredEquipment.durability ?? recoveredEquipment.maxDurability ?? 100,
+      maxDurability: recoveredEquipment.maxDurability ?? 100,
+      loot: {},
+      event: "recovered"
+    };
+
+    return {
+      ...npc,
+      equipment: {
+        ...recoveredEquipment,
+        history: [...(recoveredEquipment.history ?? []), recoveredRecord]
+      },
+      lostEquipment: null,
+      expedition: { ...expedition, report }
+    };
+  }
+
   const equipmentReport = FOREST_REPORTS[npc.equipment.id] ?? FOREST_REPORTS["iron-sword"];
   const durabilityBefore = npc.equipment.durability ?? npc.equipment.maxDurability ?? 100;
   const maxDurability = npc.equipment.maxDurability ?? 100;
@@ -43,6 +73,35 @@ function recordExpeditionResult(npc, expedition) {
     durabilityLoss: report.durabilityLoss,
     description: `${npc.name}가 ${npc.equipment.name}으로 늑대 ${report.kills.wolf}마리를 쓰러뜨렸습니다. 내구도 ${durabilityBefore} → ${durabilityAfter}.`
   };
+  const previousExpeditions = (npc.equipment.history ?? []).filter(({ type }) => type === "combat").length;
+
+  if (previousExpeditions >= 1) {
+    const lostRecord = {
+      type: "lost",
+      location: expedition.destination,
+      description: `${npc.name}가 후퇴하는 중 ${npc.equipment.name}을(를) 숲에 잃어버렸습니다.`
+    };
+    const lostEquipment = {
+      ...npc.equipment,
+      durability: durabilityAfter,
+      maxDurability,
+      history: [...(npc.equipment.history ?? []), combatRecord, lostRecord]
+    };
+
+    return {
+      ...npc,
+      equipment: null,
+      lostEquipment,
+      expedition: {
+        ...expedition,
+        report: {
+          ...report,
+          summary: `${report.summary} 하지만 후퇴하는 중 ${npc.equipment.name}을(를) 숲에 잃어버렸습니다.`,
+          event: "lost"
+        }
+      }
+    };
+  }
 
   return {
     ...npc,
@@ -57,7 +116,7 @@ function recordExpeditionResult(npc, expedition) {
 }
 
 export function startExpedition(npc, destination = "숲") {
-  if (!npc.equipment) {
+  if (!npc.equipment && !npc.lostEquipment) {
     return {
       departed: false,
       npc,
@@ -77,9 +136,16 @@ export function startExpedition(npc, destination = "숲") {
     departed: true,
     npc: {
       ...npc,
-      expedition: { status: "away", destination, elapsedHours: 0 }
+      expedition: {
+        status: "away",
+        destination,
+        elapsedHours: 0,
+        ...(npc.lostEquipment ? { kind: "recovery" } : {})
+      }
     },
-    message: `${npc.name}이(가) ${destination} 원정을 떠났습니다.`
+    message: npc.lostEquipment
+      ? `${npc.name}이(가) ${npc.lostEquipment.name} 회수 원정을 떠났습니다.`
+      : `${npc.name}이(가) ${destination} 원정을 떠났습니다.`
   };
 }
 

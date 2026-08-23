@@ -92,7 +92,7 @@ function renderRepairOption() {
 }
 
 function renderEquipmentRecords() {
-  const items = [visitorState?.equipment, ironSword, ironDagger, fangSword]
+  const items = [visitorState?.equipment, visitorState?.lostEquipment, ironSword, ironDagger, fangSword]
     .filter(Boolean)
     .filter((item, index, all) => all.findIndex((candidate) => candidate.id === item.id) === index);
   equipmentRecordList.replaceChildren();
@@ -150,7 +150,8 @@ function renderObjective() {
 
 function renderExpeditionReport() {
   const report = visitorState?.expedition?.report;
-  const latestRecord = visitorState?.equipment?.history?.at(-1);
+  const reportEquipment = visitorState?.equipment ?? visitorState?.lostEquipment;
+  const latestRecord = reportEquipment?.history?.at(-1);
   expeditionReport.hidden = !report;
   if (!report) return;
 
@@ -162,7 +163,7 @@ function renderExpeditionReport() {
   reportLoot.textContent = Object.entries(report.loot ?? {})
     .map(([materialId, quantity]) => `${MATERIALS[materialId]?.name ?? materialId} ${quantity}개`)
     .join(", ");
-  equipmentHistory.textContent = `${visitorState.equipment.name} 전투 기록 · ${latestRecord.description}`;
+  equipmentHistory.textContent = `${reportEquipment.name} 기록 · ${latestRecord.description}`;
 }
 
 function renderTime() {
@@ -184,7 +185,9 @@ advanceTimeButton.addEventListener("click", () => {
     inventory = receiveMaterials(inventory, result.npc.expedition.report.loot);
     renderMaterials();
     workshopElement.append(visitorElement);
-    visitorNotice.textContent = `${visitorState.name}가 ${visitorState.equipment.name}을 들고 원정에서 돌아왔습니다.`;
+    visitorNotice.textContent = visitorState.lostEquipment
+      ? `${visitorState.name}가 돌아왔지만 ${visitorState.lostEquipment.name}을 숲에 잃어버렸습니다.`
+      : `${visitorState.name}가 ${visitorState.equipment.name}을 들고 원정에서 돌아왔습니다.`;
   } else if (visitorState.expedition?.status === "away") {
     visitorNotice.textContent = `${visitorState.name}가 숲을 탐험 중입니다. (${visitorState.expedition.elapsedHours}/${EXPEDITION_DURATION_HOURS}시간)`;
   }
@@ -322,7 +325,9 @@ function render() {
   interactionPrompt.hidden = !nearbyTarget;
   interactionPrompt.textContent = nearbyTarget
     ? `E · ${nearbyTarget.element.dataset.npcId
-      ? (visitorState?.equipment ? `${nearbyTarget.name} 원정 출발` : `${nearbyTarget.name}와 대화`)
+      ? (visitorState?.lostEquipment
+        ? `${nearbyTarget.name} 장비 회수 원정 출발`
+        : visitorState?.equipment ? `${nearbyTarget.name} 원정 출발` : `${nearbyTarget.name}와 대화`)
       : `${nearbyTarget.name} 살펴보기`}`
     : "";
   for (const element of interactableElements) {
@@ -359,14 +364,16 @@ window.addEventListener("keydown", (event) => {
       ? findVisitor(NPCS, nearbyTarget.element.dataset.npcId)
       : null;
     if (npc) {
-      if (visitorState.equipment) {
+      if (visitorState.equipment || visitorState.lostEquipment) {
         const result = startExpedition(visitorState);
         visitorState = result.npc;
         interactionMessage.textContent = result.message;
         if (result.departed) {
           nearbyTarget.element.remove();
           nearbyTarget = null;
-          visitorNotice.textContent = `${visitorState.name}가 ${visitorState.equipment.name}을 들고 숲 원정을 떠났습니다.`;
+          visitorNotice.textContent = visitorState.lostEquipment
+            ? `${visitorState.name}가 잃어버린 ${visitorState.lostEquipment.name} 회수에 나섰습니다.`
+            : `${visitorState.name}가 ${visitorState.equipment.name}을 들고 숲 원정을 떠났습니다.`;
           renderTime();
           renderObjective();
         }

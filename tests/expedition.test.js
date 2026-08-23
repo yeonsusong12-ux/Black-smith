@@ -98,6 +98,35 @@ test("단검을 선택하면 철검과 다른 원정 결과와 전투 기록을 
   assert.equal(returned.npc.equipment.durability, 80);
 });
 
+test("두 번째 원정에서 장비를 잃고 후속 원정에서 같은 장비를 회수한다", () => {
+  const equipment = {
+    id: "iron-sword",
+    name: "철검",
+    durability: 88,
+    maxDurability: 100,
+    history: [{ type: "combat", description: "첫 원정을 마쳤습니다." }]
+  };
+  const secondDeparture = startExpedition({ id: "thomas", name: "토마스", equipment }).npc;
+  const lost = advanceExpedition(secondDeparture, EXPEDITION_DURATION_HOURS);
+
+  assert.equal(lost.npc.equipment, null);
+  assert.equal(lost.npc.lostEquipment.id, "iron-sword");
+  assert.equal(lost.npc.expedition.report.event, "lost");
+  assert.deepEqual(lost.npc.lostEquipment.history.slice(-2).map(({ type }) => type), ["combat", "lost"]);
+
+  const recoveryDeparture = startExpedition(lost.npc);
+  assert.equal(recoveryDeparture.departed, true);
+  assert.equal(recoveryDeparture.npc.expedition.kind, "recovery");
+  assert.match(recoveryDeparture.message, /철검 회수 원정/);
+
+  const recovered = advanceExpedition(recoveryDeparture.npc, EXPEDITION_DURATION_HOURS);
+  assert.equal(recovered.npc.lostEquipment, null);
+  assert.equal(recovered.npc.equipment.id, "iron-sword");
+  assert.equal(recovered.npc.expedition.report.event, "recovered");
+  assert.equal(recovered.npc.equipment.history.at(-1).type, "recovered");
+  assert.match(recovered.npc.equipment.history.at(-1).description, /회수/);
+});
+
 test("원정 내구도 감소는 0 아래로 내려가지 않고 실제 감소량을 기록한다", () => {
   const departed = startExpedition({
     id: "thomas",

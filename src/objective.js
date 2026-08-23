@@ -10,6 +10,9 @@ export function currentObjective({
   }
 
   if (npc?.expedition?.status === "returned") {
+    if (npc?.lostEquipment) {
+      return `토마스에게 다가가 E 키로 ${npc.lostEquipment.name} 회수 원정을 보내세요.`;
+    }
     return "작업대에서 늑대 송곳니로 송곳니 검을 제작하세요.";
   }
 

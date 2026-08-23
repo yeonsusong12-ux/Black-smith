@@ -10,5 +10,11 @@ test("핵심 흐름 상태에 맞는 다음 목표를 안내한다", () => {
   assert.match(currentObjective({ npc: { equipment: { name: "철검" } } }), /숲 원정/);
   assert.match(currentObjective({ npc: { expedition: { status: "away" } } }), /2시간 진행/);
   assert.match(currentObjective({ npc: { expedition: { status: "returned" } } }), /송곳니 검.*제작/);
+  assert.match(currentObjective({
+    npc: {
+      lostEquipment: { name: "철검" },
+      expedition: { status: "returned" }
+    }
+  }), /철검 회수 원정/);
   assert.match(currentObjective({ fangSword: { hiddenTrait: { discovered: true } } }), /핵심 흐름 완료/);
 });
