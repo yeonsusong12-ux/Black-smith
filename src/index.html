@@ -62,12 +62,15 @@
           <strong id="materials-title">재료 보관함</strong>
           <ul id="material-list"></ul>
         </aside>
-        <button id="open-equipment-records" class="record-button" type="button">장비 기록</button>
-        <button id="open-equipment-management" class="equipment-button" type="button">장비 관리</button>
-        <button id="open-quest-board" class="quest-button" type="button">의뢰 비교</button>
-        <button id="open-adventurer-status" class="adventurer-status-button" type="button">모험가 현황</button>
-        <button id="open-settings" class="settings-button" type="button">설정</button>
-        <button id="open-material-ledger" class="material-ledger-button" type="button">재료 장부</button>
+        <nav id="game-menu" class="game-menu" aria-label="게임 메뉴">
+          <button id="open-smith-screen" type="button" data-menu-target="workbench-panel">대장장이</button>
+          <button id="open-quest-board" class="quest-button" type="button" data-menu-target="quest-board">의뢰</button>
+          <button id="open-adventurer-status" class="adventurer-status-button" type="button" data-menu-target="adventurer-status">모험가</button>
+          <button id="open-equipment-management" class="equipment-button" type="button" data-menu-target="equipment-management">장비</button>
+          <button id="open-equipment-records" class="record-button" type="button" data-menu-target="equipment-records">기록</button>
+          <button id="open-material-ledger" class="material-ledger-button" type="button" data-menu-target="material-ledger">장부</button>
+          <button id="open-settings" class="settings-button" type="button" data-menu-target="settings-panel">설정</button>
+        </nav>
         <div class="forge" data-name="화로" data-interaction="화로의 불길이 아직 뜨겁다.">
           <div class="forge-fire" aria-hidden="true">
             <i class="forge-glow"></i>

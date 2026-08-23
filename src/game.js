@@ -82,6 +82,8 @@ const dialogueElement = document.querySelector("#dialogue");
 const dialogueSpeaker = document.querySelector("#dialogue-speaker");
 const dialogueLine = document.querySelector("#dialogue-line");
 const workbenchPanel = document.querySelector("#workbench-panel");
+const openSmithScreenButton = document.querySelector("#open-smith-screen");
+const gameMenu = document.querySelector("#game-menu");
 const craftableOnlyInput = document.querySelector("#craftable-only");
 const craftIronSwordButton = document.querySelector("#craft-iron-sword");
 const craftIronDaggerButton = document.querySelector("#craft-iron-dagger");
@@ -165,6 +167,33 @@ const exportSaveButton = document.querySelector("#export-save");
 const importSaveButton = document.querySelector("#import-save");
 const importSaveInput = document.querySelector("#import-save-file");
 const settingsResult = document.querySelector("#settings-result");
+
+const menuPanels = [...gameMenu.querySelectorAll("[data-menu-target]")]
+  .map((button) => document.querySelector(`#${button.dataset.menuTarget}`))
+  .filter(Boolean);
+
+function selectMenuScreen(panel) {
+  for (const otherPanel of menuPanels) {
+    if (otherPanel !== panel && panelIsOpen(otherPanel)) closePanel(otherPanel);
+  }
+  for (const button of gameMenu.querySelectorAll("[data-menu-target]")) {
+    const selected = button.dataset.menuTarget === panel?.id;
+    button.classList.toggle("is-selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  }
+}
+
+gameMenu.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-menu-target]");
+  if (button) selectMenuScreen(document.querySelector(`#${button.dataset.menuTarget}`));
+});
+
+openSmithScreenButton.addEventListener("click", () => {
+  workbenchOpen = true;
+  renderRecipeAvailability();
+  renderRepairOption();
+  openPanel(workbenchPanel);
+});
 
 function renderRecipeAvailability() {
   for (const recipe of Object.values(RECIPES)) {
