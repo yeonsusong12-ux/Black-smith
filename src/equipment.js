@@ -5,8 +5,11 @@ const EVENT_LABELS = Object.freeze({
   lost: "분실",
   recovered: "회수",
   combat: "원정",
-  trait: "특성 발견"
+  trait: "특성 발견",
+  nickname: "별명"
 });
+
+export const NICKNAME_HISTORY_REQUIREMENT = 3;
 
 function chronologicalHistory(history) {
   return history
@@ -141,6 +144,35 @@ export function modifyEquipment(item, inventory, rule, modifiedAt = new Date().t
   };
 }
 
+export function nicknameEquipment(item, nickname, namedAt = new Date().toISOString()) {
+  const normalizedNickname = nickname.trim();
+  const unchanged = (message) => ({ named: false, item, message });
+
+  if (!item) return unchanged("별명을 붙일 장비가 없습니다.");
+  if ((item.history ?? []).length < NICKNAME_HISTORY_REQUIREMENT) {
+    return unchanged(`별명을 붙이려면 사건 기록이 ${NICKNAME_HISTORY_REQUIREMENT}개 이상 필요합니다.`);
+  }
+  if (!normalizedNickname) return unchanged("별명을 입력하세요.");
+  if (normalizedNickname.length > 12) return unchanged("별명은 12자 이하로 입력하세요.");
+
+  return {
+    named: true,
+    item: {
+      ...item,
+      nickname: normalizedNickname,
+      history: [
+        ...(item.history ?? []),
+        {
+          type: "nickname",
+          occurredAt: namedAt,
+          description: `${item.name}에 '${normalizedNickname}'이라는 별명을 붙였습니다.`
+        }
+      ]
+    },
+    message: `${item.name}의 별명을 '${normalizedNickname}'(으)로 정했습니다.`
+  };
+}
+
 export function equipmentRecord(item, userName = "사용자 없음") {
   if (!item) return null;
 
@@ -154,6 +186,8 @@ export function equipmentRecord(item, userName = "사용자 없음") {
 
   return {
     name: item.name,
+    nickname: item.nickname ?? null,
+    canNickname: history.length >= NICKNAME_HISTORY_REQUIREMENT,
     durability: item.durability ?? item.maxDurability ?? 100,
     maxDurability: item.maxDurability ?? 100,
     craftedAt: item.craftedAt ?? history.find((record) => record.type === "crafted")?.occurredAt ?? null,

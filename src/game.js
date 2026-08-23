@@ -8,7 +8,7 @@ import { MODIFICATION_RULES } from "./data/modifications.js";
 import { createVisitorElement, findVisitor } from "./visitor.js";
 import { dialogueStep } from "./dialogue.js";
 import { craft, discoverActivatedTrait, workbenchStep } from "./workbench.js";
-import { equipmentRecord, giveEquipment, modifyEquipment, repairEquipment } from "./equipment.js";
+import { equipmentRecord, giveEquipment, modifyEquipment, nicknameEquipment, repairEquipment } from "./equipment.js";
 import { advanceExpedition, EXPEDITION_DURATION_HOURS, startExpedition } from "./expedition.js";
 import { currentObjective } from "./objective.js";
 import { QUESTS } from "./data/quests.js";
@@ -163,7 +163,37 @@ function renderEquipmentRecords() {
     const traitText = record.trait ? `${record.trait.name} · ${record.trait.description}` : "발견된 특성 없음";
     const craftedAtText = record.craftedAt ? record.craftedAt.replace("T", " ").slice(0, 16) : "기록 없음";
     const modificationText = record.modifications.map(({ name }) => name).join(", ") || "개조 없음";
-    article.innerHTML = `<strong>${record.name}</strong><dl><div><dt>제작일</dt><dd>${craftedAtText}</dd></div><div><dt>사용자</dt><dd>${record.userName}</dd></div><div><dt>내구도</dt><dd>${record.durability}/${record.maxDurability}</dd></div><div><dt>원정</dt><dd>${record.expeditionCount}회</dd></div><div><dt>처치</dt><dd>${record.kills}회</dd></div><div><dt>특성</dt><dd>${traitText}</dd></div><div><dt>개조</dt><dd>${modificationText}</dd></div></dl><ol></ol>`;
+    article.innerHTML = `<strong></strong><dl><div><dt>제작일</dt><dd>${craftedAtText}</dd></div><div><dt>사용자</dt><dd>${record.userName}</dd></div><div><dt>내구도</dt><dd>${record.durability}/${record.maxDurability}</dd></div><div><dt>원정</dt><dd>${record.expeditionCount}회</dd></div><div><dt>처치</dt><dd>${record.kills}회</dd></div><div><dt>특성</dt><dd>${traitText}</dd></div><div><dt>개조</dt><dd>${modificationText}</dd></div></dl><div class="nickname-controls"></div><ol></ol>`;
+    article.querySelector("strong").textContent = record.nickname ? `${record.nickname} · ${record.name}` : record.name;
+    const nicknameControls = article.querySelector(".nickname-controls");
+    if (record.canNickname) {
+      const input = document.createElement("input");
+      input.type = "text";
+      input.maxLength = 12;
+      input.placeholder = "장비 별명 (12자 이하)";
+      input.setAttribute("aria-label", `${record.name} 별명`);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = record.nickname ? "별명 변경" : "별명 붙이기";
+      const resultText = document.createElement("span");
+      button.addEventListener("click", () => {
+        const result = nicknameEquipment(item, input.value);
+        resultText.textContent = result.message;
+        if (!result.named) return;
+        if (item === visitorState?.equipment) visitorState = { ...visitorState, equipment: result.item };
+        else if (item === visitorState?.lostEquipment) visitorState = { ...visitorState, lostEquipment: result.item };
+        else if (item === ironSword) ironSword = result.item;
+        else if (item === ironDagger) ironDagger = result.item;
+        else if (item === huntingSpear) huntingSpear = result.item;
+        else if (item === fangSword) fangSword = result.item;
+        else if (item === tuskSpear) tuskSpear = result.item;
+        else if (item === trinketDagger) trinketDagger = result.item;
+        renderEquipmentRecords();
+      });
+      nicknameControls.append(input, button, resultText);
+    } else {
+      nicknameControls.textContent = "사건 기록 3개가 쌓이면 별명을 붙일 수 있습니다.";
+    }
     const historyList = article.querySelector("ol");
     for (const entry of record.history) {
       const line = document.createElement("li");
