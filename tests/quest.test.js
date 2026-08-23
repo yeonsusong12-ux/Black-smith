@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { NPCS } from "../src/data/npcs.js";
 import { QUESTS } from "../src/data/quests.js";
-import { availableQuests, completeQuest, initialQuestProgress, normalizeQuestProgress, reRegisterCompletedQuest, selectQuest } from "../src/quest.js";
+import { availableQuests, completeQuest, initialQuestProgress, normalizeQuestProgress, questBoardEntries, reRegisterCompletedQuest, selectQuest } from "../src/quest.js";
 
 test("이야기 의뢰와 반복 의뢰는 종류와 반복 가능 여부가 명시되어 있다", () => {
   assert.equal(QUESTS.wolfSurvey.type, "story");
@@ -49,6 +49,19 @@ test("현재 NPC가 제안하는 의뢰를 비교 목록으로 만든다", () =>
   assert.deepEqual(quests.map(({ id }) => id), ["lumberSupply", "oreSupply", "wolfSurvey", "boarTracking", "goblinScoutTracking"]);
   assert.notEqual(lumberQuest.risk.level, wolfQuest.risk.level);
   assert.notEqual(lumberQuest.reward.description, wolfQuest.reward.description);
+});
+
+test("의뢰판은 잠긴 의뢰와 실제 해금에 필요한 등급을 함께 보여준다", () => {
+  const entries = questBoardEntries(QUESTS, NPCS, "apprentice");
+  const lumber = entries.find(({ quest }) => quest.id === "lumberSupply");
+  const boar = entries.find(({ quest }) => quest.id === "boarTracking");
+
+  assert.equal(entries.length, Object.keys(QUESTS).length);
+  assert.equal(lumber.unlocked, false);
+  assert.equal(lumber.requiredRank.name, "청동 길드");
+  assert.equal(boar.unlocked, false);
+  assert.equal(boar.requiredRank.name, "은 길드");
+  assert.equal(entries.find(({ quest }) => quest.id === "wolfSurvey").unlocked, true);
 });
 
 test("광석 운송 의뢰는 반복 가능하며 철을 안정적으로 보상한다", () => {

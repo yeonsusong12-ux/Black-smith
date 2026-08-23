@@ -1,4 +1,5 @@
 import { rankMeetsRequirement } from "./guild-unlocks.js";
+import { GUILD_RANKS } from "./data/guild-ranks.js";
 
 export function initialQuestProgress(quests) {
   return Object.fromEntries(Object.keys(quests).map((questId) => [questId, { completedCount: 0 }]));
@@ -37,6 +38,24 @@ export function availableQuests(quests, npcs, rankId = "gold") {
       && rankMeetsRequirement(rankId, npc.requiredGuildRank)
       && rankMeetsRequirement(rankId, quest.requiredGuildRank)
       && (npc.questId === quest.id || npc.questIds?.includes(quest.id));
+  });
+}
+
+export function questBoardEntries(quests, npcs, rankId = "apprentice") {
+  return Object.values(quests).flatMap((quest) => {
+    const npc = npcs[quest.npcId];
+    if (!npc) return [];
+
+    const requiredRank = GUILD_RANKS.findLast((rank) =>
+      rank.id === quest.requiredGuildRank || rank.id === npc.requiredGuildRank
+    ) ?? GUILD_RANKS[0];
+
+    return [{
+      quest,
+      npc,
+      requiredRank,
+      unlocked: rankMeetsRequirement(rankId, requiredRank.id)
+    }];
   });
 }
 

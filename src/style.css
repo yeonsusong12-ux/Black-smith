@@ -337,6 +337,10 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 .quest-list { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .quest-list article { padding: 15px; border: 1px solid #526047; border-radius: 5px; background: #22291d; }
 .quest-list article.is-selected { border-color: #f1c46f; box-shadow: inset 0 0 0 1px #f1c46f; }
+.quest-list article.is-locked { border-color: #42483d; background: #1b2019; }
+.quest-list article.is-locked h3, .quest-list article.is-locked dd { color: #9ca18f; }
+.quest-list .quest-unlock { margin: 8px 0; color: #f1c46f; font-weight: 700; }
+.quest-list button:disabled { border-color: #4c5545; color: #858c7d; background: #292f26; cursor: not-allowed; }
 .quest-list h3 { margin: 0; color: #f1c46f; font-size: 17px; }
 .quest-list .quest-npc { margin: 3px 0 12px; color: #a9d6c0; }
 .quest-list dl { margin: 0 0 14px; }
