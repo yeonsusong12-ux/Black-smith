@@ -1,5 +1,13 @@
 import { movePlayer, PLAYER } from "./player.js";
 import { nearestInteractable } from "./interaction.js";
+import { NPCS } from "./data/npcs.js";
+import { createVisitorElement, findVisitor } from "./visitor.js";
+
+const workshopElement = document.querySelector("#workshop");
+const visitor = findVisitor(NPCS, "thomas");
+if (visitor) {
+  workshopElement.append(createVisitorElement(visitor));
+}
 
 const player = document.querySelector("#player");
 const positionLabel = document.querySelector("#position");
@@ -13,7 +21,7 @@ let previousTime = performance.now();
 let nearbyTarget = null;
 
 function interactionTargets() {
-  const workshop = document.querySelector("#workshop").getBoundingClientRect();
+  const workshop = workshopElement.getBoundingClientRect();
   return interactableElements.map((element) => {
     const rect = element.getBoundingClientRect();
     return {

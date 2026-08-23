@@ -1,0 +1,13 @@
+export function findVisitor(npcs, visitorId) {
+  return npcs[visitorId] ?? null;
+}
+
+export function createVisitorElement(visitor, documentObject = document) {
+  const element = documentObject.createElement("div");
+  element.id = visitor.id;
+  element.className = "npc visitor";
+  element.dataset.npcId = visitor.id;
+  element.setAttribute("aria-label", `${visitor.name}, ${visitor.role}`);
+  element.innerHTML = `<span>${visitor.name}</span><small>${visitor.role}</small>`;
+  return element;
+}

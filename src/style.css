@@ -12,6 +12,12 @@ header p { margin: 0; color: #aa9275; }
 .forge { left: 55px; top: 48px; width: 150px; height: 100px; background: radial-gradient(circle, #ffb02e, #a62d1f 35%, #422018 70%); }
 .anvil { right: 125px; top: 92px; width: 90px; height: 54px; background: #54565b; }
 .bench { right: 45px; bottom: 54px; width: 185px; height: 62px; background: #68452e; }
+.npc { position: absolute; left: 365px; top: 62px; width: 34px; height: 42px; display: grid; place-items: center; border: 2px solid #c8d0a0; border-radius: 45% 45% 35% 35%; background: #536247; box-shadow: 0 5px 12px #000b; }
+.npc::before { content: ""; width: 13px; height: 13px; border-radius: 50%; background: #d6ac83; }
+.npc span, .npc small { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; font: 700 11px system-ui; text-shadow: 0 2px 3px #000; }
+.npc span { top: 48px; color: #edf0cf; }
+.npc small { top: 63px; color: #b8bd9b; font-size: 9px; }
+.visitor-notice { position: absolute; top: 12px; left: 50%; translate: -50% 0; margin: 0; padding: 6px 10px; color: #dfe6bd; border: 1px solid #71805c; border-radius: 4px; background: #192015d9; font: 700 12px system-ui; }
 #player { position: absolute; left: 0; top: 0; display: grid; place-items: center; border: 2px solid #ffe0a1; border-radius: 50% 50% 42% 42%; background: #bd5d32; box-shadow: 0 5px 12px #000b; will-change: transform; }
 #player::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #f0c49b; }
 #player span { position: absolute; top: 36px; white-space: nowrap; color: #f5e8d1; font: 700 11px system-ui; text-shadow: 0 2px 3px #000; }
