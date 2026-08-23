@@ -8,7 +8,7 @@ import { MODIFICATION_RULES } from "./data/modifications.js";
 import { createVisitorElement, findVisitor } from "./visitor.js";
 import { dialogueStep } from "./dialogue.js";
 import { craft, discoverActivatedTrait, recipeAvailability, workbenchStep } from "./workbench.js";
-import { equipmentRecord, modifyEquipment, nicknameEquipment, repairEquipment } from "./equipment.js";
+import { equipmentRecord, filterAndSortEquipmentRecords, modifyEquipment, nicknameEquipment, repairEquipment } from "./equipment.js";
 import { assignManagedEquipment, equipmentManagementEntries } from "./equipment-management.js";
 import { advanceExpedition, expeditionPreview, expeditionWeaponComparison, EXPEDITION_DURATION_HOURS, startExpedition } from "./expedition.js";
 import { currentObjective } from "./objective.js";
@@ -114,6 +114,12 @@ const openEquipmentRecordsButton = document.querySelector("#open-equipment-recor
 const closeEquipmentRecordsButton = document.querySelector("#close-equipment-records");
 const equipmentRecords = document.querySelector("#equipment-records");
 const equipmentRecordList = document.querySelector("#equipment-record-list");
+const equipmentRecordType = document.querySelector("#equipment-record-type");
+const equipmentRecordUser = document.querySelector("#equipment-record-user");
+const equipmentRecordTrait = document.querySelector("#equipment-record-trait");
+const equipmentRecordDurability = document.querySelector("#equipment-record-durability");
+const equipmentRecordSort = document.querySelector("#equipment-record-sort");
+const equipmentRecordCount = document.querySelector("#equipment-record-count");
 const openEquipmentManagementButton = document.querySelector("#open-equipment-management");
 const closeEquipmentManagementButton = document.querySelector("#close-equipment-management");
 const equipmentManagement = document.querySelector("#equipment-management");
@@ -426,6 +432,24 @@ function renderEquipmentRecords() {
   const items = [visitorState?.equipment, visitorState?.lostEquipment, lukeState?.equipment, lukeState?.lostEquipment, ironSword, ironDagger, huntingSpear, fangSword, tuskSpear, trinketDagger]
     .filter(Boolean)
     .filter((item, index, all) => all.findIndex((candidate) => candidate.id === item.id) === index);
+  const records = items.map((item) => ({
+    item,
+    record: equipmentRecord(item, item === visitorState?.equipment
+      ? visitorState.name
+      : item === lukeState?.equipment ? lukeState.name : undefined)
+  }));
+  const selectedUser = equipmentRecordUser.value;
+  const users = [...new Set(records.map(({ record }) => record.userName))];
+  equipmentRecordUser.replaceChildren(new Option("전체", "all"), ...users.map((user) => new Option(user, user)));
+  equipmentRecordUser.value = users.includes(selectedUser) || selectedUser === "all" ? selectedUser : "all";
+  const visibleRecords = filterAndSortEquipmentRecords(records.map(({ record }) => record), {
+    weaponType: equipmentRecordType.value,
+    user: equipmentRecordUser.value,
+    trait: equipmentRecordTrait.value,
+    durability: equipmentRecordDurability.value
+  }, equipmentRecordSort.value);
+  const visibleItems = visibleRecords.map((record) => records.find((entry) => entry.record === record));
+  equipmentRecordCount.textContent = `전체 ${records.length}개 중 ${visibleItems.length}개 표시`;
   equipmentRecordList.replaceChildren();
 
   if (!items.length) {
@@ -435,11 +459,14 @@ function renderEquipmentRecords() {
     return;
   }
 
-  for (const item of items) {
-    const userName = item === visitorState?.equipment
-      ? visitorState.name
-      : item === lukeState?.equipment ? lukeState.name : undefined;
-    const record = equipmentRecord(item, userName);
+  if (!visibleItems.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "조건에 맞는 장비 기록이 없습니다.";
+    equipmentRecordList.append(empty);
+    return;
+  }
+
+  for (const { item, record } of visibleItems) {
     const article = document.createElement("article");
     const traitText = record.trait ? `${record.trait.name} · ${record.trait.description}` : "발견된 특성 없음";
     const craftedAtText = record.craftedAt ? record.craftedAt.replace("T", " ").slice(0, 16) : "기록 없음";
@@ -489,6 +516,10 @@ function renderEquipmentRecords() {
     }
     equipmentRecordList.append(article);
   }
+}
+
+for (const control of [equipmentRecordType, equipmentRecordUser, equipmentRecordTrait, equipmentRecordDurability, equipmentRecordSort]) {
+  control.addEventListener("change", renderEquipmentRecords);
 }
 
 function looseEquipmentItems() {

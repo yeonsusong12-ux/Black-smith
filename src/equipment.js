@@ -185,7 +185,9 @@ export function equipmentRecord(item, userName = "사용자 없음") {
   const trait = item.hiddenTrait?.discovered ? item.hiddenTrait : null;
 
   return {
+    id: item.id ?? null,
     name: item.name,
+    weaponType: item.weaponType ?? "unknown",
     nickname: item.nickname ?? null,
     canNickname: history.length >= NICKNAME_HISTORY_REQUIREMENT,
     durability: item.durability ?? item.maxDurability ?? 100,
@@ -198,4 +200,29 @@ export function equipmentRecord(item, userName = "사용자 없음") {
     modifications: [...(item.modifications ?? [])],
     history
   };
+}
+
+export function filterAndSortEquipmentRecords(records, filters = {}, sortBy = "newest") {
+  const { weaponType = "all", user = "all", trait = "all", durability = "all" } = filters;
+  const durabilityRatio = (record) => record.maxDurability > 0 ? record.durability / record.maxDurability : 0;
+  const filtered = records.filter((record) => {
+    if (weaponType !== "all" && record.weaponType !== weaponType) return false;
+    if (user !== "all" && record.userName !== user) return false;
+    if (trait === "discovered" && !record.trait) return false;
+    if (trait === "undiscovered" && record.trait) return false;
+    const ratio = durabilityRatio(record);
+    if (durability === "good" && ratio < 0.7) return false;
+    if (durability === "worn" && (ratio < 0.3 || ratio >= 0.7)) return false;
+    if (durability === "critical" && ratio >= 0.3) return false;
+    return true;
+  });
+
+  return filtered.map((record, index) => ({ record, index })).sort((left, right) => {
+    if (sortBy === "name") return left.record.name.localeCompare(right.record.name, "ko") || left.index - right.index;
+    if (sortBy === "durability-low") return durabilityRatio(left.record) - durabilityRatio(right.record) || left.index - right.index;
+    if (sortBy === "durability-high") return durabilityRatio(right.record) - durabilityRatio(left.record) || left.index - right.index;
+    const leftDate = left.record.craftedAt ?? "";
+    const rightDate = right.record.craftedAt ?? "";
+    return rightDate.localeCompare(leftDate) || left.index - right.index;
+  }).map(({ record }) => record);
 }

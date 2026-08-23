@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { equipmentRecord, giveEquipment, nicknameEquipment } from "../src/equipment.js";
+import { equipmentRecord, filterAndSortEquipmentRecords, giveEquipment, nicknameEquipment } from "../src/equipment.js";
 
 test("장비 기록에서 사용자·원정·처치·특성을 요약한다", () => {
   const given = giveEquipment({
@@ -90,4 +90,26 @@ test("기록이 부족하거나 비어 있거나 긴 별명은 거부한다", ()
   assert.equal(nicknameEquipment(shortHistory, "새벽").named, false);
   assert.equal(nicknameEquipment(eligible, "   ").named, false);
   assert.equal(nicknameEquipment(eligible, "열세글자가넘는아주긴별명입니다").named, false);
+});
+
+test("장비 기록을 종류·사용자·특성·내구도로 함께 필터링한다", () => {
+  const records = [
+    equipmentRecord({ name: "낡은 검", weaponType: "sword", durability: 20, maxDurability: 100 }, "토마스"),
+    equipmentRecord({ name: "송곳니 검", weaponType: "sword", durability: 80, maxDurability: 100, hiddenTrait: { discovered: true, name: "본능" } }, "토마스"),
+    equipmentRecord({ name: "사냥 창", weaponType: "spear", durability: 50, maxDurability: 100 }, "루크")
+  ];
+
+  assert.deepEqual(filterAndSortEquipmentRecords(records, { weaponType: "sword", user: "토마스", trait: "discovered", durability: "good" }).map(({ name }) => name), ["송곳니 검"]);
+  assert.deepEqual(filterAndSortEquipmentRecords(records, { durability: "critical" }).map(({ name }) => name), ["낡은 검"]);
+});
+
+test("장비 기록을 제작일·이름·내구도 비율로 정렬한다", () => {
+  const records = [
+    equipmentRecord({ name: "철검", durability: 60, maxDurability: 120, craftedAt: "2026-08-20T00:00:00.000Z" }),
+    equipmentRecord({ name: "단검", durability: 80, maxDurability: 100, craftedAt: "2026-08-22T00:00:00.000Z" })
+  ];
+
+  assert.deepEqual(filterAndSortEquipmentRecords(records).map(({ name }) => name), ["단검", "철검"]);
+  assert.deepEqual(filterAndSortEquipmentRecords(records, {}, "name").map(({ name }) => name), ["단검", "철검"]);
+  assert.deepEqual(filterAndSortEquipmentRecords(records, {}, "durability-low").map(({ name }) => name), ["철검", "단검"]);
 });

@@ -212,6 +212,14 @@
             <strong id="equipment-records-title">장비 기록</strong>
             <button id="close-equipment-records" type="button" aria-label="장비 기록 닫기">닫기</button>
           </header>
+          <div class="equipment-record-filters" aria-label="장비 기록 필터와 정렬">
+            <label>종류 <select id="equipment-record-type"><option value="all">전체</option><option value="sword">검</option><option value="dagger">단검</option><option value="spear">창</option></select></label>
+            <label>사용자 <select id="equipment-record-user"><option value="all">전체</option></select></label>
+            <label>특성 <select id="equipment-record-trait"><option value="all">전체</option><option value="discovered">발견됨</option><option value="undiscovered">미발견</option></select></label>
+            <label>내구도 <select id="equipment-record-durability"><option value="all">전체</option><option value="good">양호 (70% 이상)</option><option value="worn">주의 (30~69%)</option><option value="critical">위험 (30% 미만)</option></select></label>
+            <label>정렬 <select id="equipment-record-sort"><option value="newest">최근 제작순</option><option value="name">이름순</option><option value="durability-low">내구도 낮은순</option><option value="durability-high">내구도 높은순</option></select></label>
+          </div>
+          <p id="equipment-record-count" class="equipment-record-count" aria-live="polite"></p>
           <div id="equipment-record-list"></div>
         </section>
         <section id="equipment-management" class="equipment-management" role="dialog" aria-modal="true" aria-labelledby="equipment-management-title" hidden>
