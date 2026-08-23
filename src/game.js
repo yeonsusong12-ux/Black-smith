@@ -1,17 +1,47 @@
 import { movePlayer, PLAYER } from "./player.js";
+import { nearestInteractable } from "./interaction.js";
 
 const player = document.querySelector("#player");
 const positionLabel = document.querySelector("#position");
+const interactionPrompt = document.querySelector("#interaction-prompt");
+const interactionMessage = document.querySelector("#interaction-message");
+const interactableElements = [...document.querySelectorAll("[data-interaction]")];
 const pressedKeys = new Set();
 const movementKeys = new Set(["w", "a", "s", "d"]);
 let position = { x: 385, y: 350 };
 let previousTime = performance.now();
+let nearbyTarget = null;
+
+function interactionTargets() {
+  const workshop = document.querySelector("#workshop").getBoundingClientRect();
+  return interactableElements.map((element) => {
+    const rect = element.getBoundingClientRect();
+    return {
+      element,
+      name: element.dataset.name,
+      message: element.dataset.interaction,
+      x: rect.left - workshop.left,
+      y: rect.top - workshop.top,
+      width: rect.width,
+      height: rect.height
+    };
+  });
+}
 
 function render() {
   player.style.width = `${PLAYER.size}px`;
   player.style.height = `${PLAYER.size}px`;
   player.style.transform = `translate(${position.x}px, ${position.y}px)`;
   positionLabel.textContent = `X ${Math.round(position.x)} · Y ${Math.round(position.y)}`;
+  nearbyTarget = nearestInteractable(
+    { x: position.x, y: position.y, width: PLAYER.size, height: PLAYER.size },
+    interactionTargets()
+  );
+  interactionPrompt.hidden = !nearbyTarget;
+  interactionPrompt.textContent = nearbyTarget ? `E · ${nearbyTarget.name} 살펴보기` : "";
+  for (const element of interactableElements) {
+    element.classList.toggle("is-nearby", element === nearbyTarget?.element);
+  }
 }
 
 function frame(currentTime) {
@@ -27,6 +57,10 @@ window.addEventListener("keydown", (event) => {
   if (movementKeys.has(key)) {
     event.preventDefault();
     pressedKeys.add(key);
+  }
+  if (key === "e" && !event.repeat) {
+    event.preventDefault();
+    interactionMessage.textContent = nearbyTarget?.message ?? "상호작용할 대상이 가까이에 없습니다.";
   }
 });
 
