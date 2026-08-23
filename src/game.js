@@ -1,10 +1,18 @@
 import { movePlayer, PLAYER } from "./player.js";
 import { nearestInteractable } from "./interaction.js";
 import { NPCS } from "./data/npcs.js";
+import { MATERIALS } from "./data/materials.js";
 import { createVisitorElement, findVisitor } from "./visitor.js";
 import { dialogueStep } from "./dialogue.js";
 
 const workshopElement = document.querySelector("#workshop");
+const materialList = document.querySelector("#material-list");
+for (const material of Object.values(MATERIALS)) {
+  const item = document.createElement("li");
+  item.title = material.description;
+  item.innerHTML = `<span>${material.name}</span><strong>${material.quantity}개</strong>`;
+  materialList.append(item);
+}
 const visitor = findVisitor(NPCS, "thomas");
 if (visitor) {
   workshopElement.append(createVisitorElement(visitor));
