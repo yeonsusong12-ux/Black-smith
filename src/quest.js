@@ -1,7 +1,7 @@
 export function availableQuests(quests, npcs) {
   return Object.values(quests).filter((quest) => {
     const npc = npcs[quest.npcId];
-    return npc && npc.questId === quest.id;
+    return npc && (npc.questId === quest.id || npc.questIds?.includes(quest.id));
   });
 }
 

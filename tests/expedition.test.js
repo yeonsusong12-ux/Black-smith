@@ -151,6 +151,37 @@ test("멧돼지 추적 의뢰에서 창은 돌진 부상과 내구도 손실을 
   assert.match(spearReturn.equipment.history[0].description, /멧돼지 1마리.*부상 0회.*100 → 90/);
 });
 
+test("고블린 정찰병 추적에서 단검은 매복을 깨고 도주를 막는다", () => {
+  const daggerNpc = startExpedition({
+    id: "luke",
+    name: "루크",
+    equipment: { id: "iron-dagger", name: "단검", weaponType: "dagger" }
+  }, "숲", "goblinScoutTracking").npc;
+  const spearNpc = startExpedition({
+    id: "luke",
+    name: "루크",
+    equipment: { id: "hunting-spear", name: "사냥 창", weaponType: "spear" }
+  }, "숲", "goblinScoutTracking").npc;
+
+  const daggerReturn = advanceExpedition(daggerNpc, EXPEDITION_DURATION_HOURS).npc;
+  const spearReturn = advanceExpedition(spearNpc, EXPEDITION_DURATION_HOURS).npc;
+
+  assert.equal(daggerReturn.expedition.report.matchup.monsterId, "goblin");
+  assert.equal(daggerReturn.expedition.report.matchup.grade, "excellent");
+  assert.equal(daggerReturn.expedition.report.event, "ambush-foiled");
+  assert.equal(daggerReturn.expedition.report.kills.goblin, 1);
+  assert.equal(daggerReturn.expedition.report.injuries, 0);
+  assert.equal(daggerReturn.expedition.report.durabilityLoss, 8);
+  assert.deepEqual(daggerReturn.expedition.report.loot, { wood: 2 });
+  assert.match(daggerReturn.expedition.report.summary, /매복.*도주.*따라잡/);
+  assert.equal(spearReturn.expedition.report.event, "escaped");
+  assert.equal(spearReturn.expedition.report.kills.goblin, 0);
+  assert.equal(spearReturn.expedition.report.injuries, 2);
+  assert.equal(spearReturn.expedition.report.durabilityLoss, 28);
+  assert.match(spearReturn.expedition.report.summary, /매복.*도주를 허용/);
+  assert.match(spearReturn.equipment.history[0].description, /고블린 정찰병 0마리.*부상 2회.*100 → 72/);
+});
+
 test("두 번째 원정에서 장비를 잃고 후속 원정에서 같은 장비를 회수한다", () => {
   const equipment = {
     id: "iron-sword",

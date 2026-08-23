@@ -40,5 +40,19 @@ export const QUESTS = Object.freeze({
       materials: Object.freeze({ wood: 2, boarTusk: 1 }),
       description: "나무 2개, 멧돼지 엄니 1개"
     })
+  }),
+  goblinScoutTracking: Object.freeze({
+    id: "goblinScoutTracking",
+    npcId: "luke",
+    title: "고블린 정찰병 추적",
+    purpose: "숲길에 매복한 고블린 정찰병을 찾아 퇴로를 확보한다.",
+    risk: Object.freeze({
+      level: "높음",
+      description: "정찰병의 매복을 놓치면 공격을 받고 그대로 도주를 허용할 수 있다."
+    }),
+    reward: Object.freeze({
+      materials: Object.freeze({ wood: 2 }),
+      description: "나무 2개"
+    })
   })
 });

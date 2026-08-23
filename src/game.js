@@ -205,7 +205,7 @@ function renderExpeditionReport() {
   reportSummary.textContent = report.summary;
   reportBattles.textContent = `${report.battles}회`;
   reportKills.textContent = Object.entries(report.kills)
-    .map(([monsterId, quantity]) => `${monsterId === "boar" ? "멧돼지" : "늑대"} ${quantity}마리`)
+    .map(([monsterId, quantity]) => `${monsterId === "boar" ? "멧돼지" : monsterId === "goblin" ? "고블린 정찰병" : "늑대"} ${quantity}마리`)
     .join(", ");
   reportInjuries.textContent = `${report.injuries}회`;
   reportDurability.textContent = `${report.durabilityAfter}/${report.maxDurability} (-${report.durabilityLoss})`;

@@ -7,9 +7,17 @@ import { availableQuests, selectQuest } from "../src/quest.js";
 test("현재 NPC가 제안하는 의뢰를 비교 목록으로 만든다", () => {
   const quests = availableQuests(QUESTS, NPCS);
 
-  assert.deepEqual(quests.map(({ id }) => id), ["wolfSurvey", "boarTracking"]);
+  assert.deepEqual(quests.map(({ id }) => id), ["wolfSurvey", "boarTracking", "goblinScoutTracking"]);
   assert.notEqual(quests[0].risk.level, quests[1].risk.level);
   assert.notEqual(quests[0].reward.description, quests[1].reward.description);
+});
+
+test("목록에서 고블린 정찰병 추적 의뢰를 선택한다", () => {
+  const result = selectQuest(QUESTS, "goblinScoutTracking");
+
+  assert.equal(result.selectedQuest.id, "goblinScoutTracking");
+  assert.match(result.message, /고블린 정찰병 추적.*선택/);
+  assert.match(result.selectedQuest.risk.description, /매복.*도주/);
 });
 
 test("목록에서 멧돼지 추적 의뢰를 선택한다", () => {

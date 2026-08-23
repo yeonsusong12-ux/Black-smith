@@ -56,6 +56,36 @@ const BOAR_REPORTS = Object.freeze({
   })
 });
 
+const GOBLIN_REPORTS = Object.freeze({
+  sword: Object.freeze({
+    summary: "철검으로 고블린 정찰병의 매복을 막았지만 재빠른 도주를 허용했습니다.",
+    battles: 1,
+    kills: Object.freeze({ goblin: 0 }),
+    injuries: 1,
+    durabilityLoss: 18,
+    loot: Object.freeze({}),
+    event: "escaped"
+  }),
+  dagger: Object.freeze({
+    summary: "단검으로 매복을 역이용해 도주하던 고블린 정찰병을 따라잡았습니다.",
+    battles: 1,
+    kills: Object.freeze({ goblin: 1 }),
+    injuries: 0,
+    durabilityLoss: 8,
+    loot: Object.freeze({ wood: 2 }),
+    event: "ambush-foiled"
+  }),
+  spear: Object.freeze({
+    summary: "사냥 창을 돌리기 어려운 매복에 걸려 부상당하고 고블린 정찰병의 도주를 허용했습니다.",
+    battles: 1,
+    kills: Object.freeze({ goblin: 0 }),
+    injuries: 2,
+    durabilityLoss: 28,
+    loot: Object.freeze({}),
+    event: "escaped"
+  })
+});
+
 const WEAPON_TYPES_BY_ID = Object.freeze({
   "iron-sword": "sword",
   "fang-sword": "sword",
@@ -96,9 +126,11 @@ function recordExpeditionResult(npc, expedition) {
   }
 
   const weaponType = npc.equipment.weaponType ?? WEAPON_TYPES_BY_ID[npc.equipment.id] ?? "sword";
-  const monsterId = expedition.questId === "boarTracking" ? "boar" : "wolf";
-  const monsterName = monsterId === "boar" ? "멧돼지" : "늑대";
-  const reports = monsterId === "boar" ? BOAR_REPORTS : WOLF_REPORTS;
+  const monsterId = expedition.questId === "boarTracking"
+    ? "boar"
+    : expedition.questId === "goblinScoutTracking" ? "goblin" : "wolf";
+  const monsterName = monsterId === "boar" ? "멧돼지" : monsterId === "goblin" ? "고블린 정찰병" : "늑대";
+  const reports = monsterId === "boar" ? BOAR_REPORTS : monsterId === "goblin" ? GOBLIN_REPORTS : WOLF_REPORTS;
   const matchup = weaponMatchup(npc.id, monsterId, weaponType);
   const equipmentReport = reports[weaponType] ?? reports.sword;
   const durabilityBefore = npc.equipment.durability ?? npc.equipment.maxDurability ?? 100;
@@ -112,6 +144,7 @@ function recordExpeditionResult(npc, expedition) {
     durabilityAfter,
     maxDurability
   };
+  if (equipmentReport.event) report.event = equipmentReport.event;
   report.matchup = matchup;
   const combatRecord = {
     type: "combat",
@@ -122,7 +155,7 @@ function recordExpeditionResult(npc, expedition) {
     durabilityBefore,
     durabilityAfter,
     durabilityLoss: report.durabilityLoss,
-    description: monsterId === "boar"
+    description: monsterId !== "wolf"
       ? `${npc.name}가 ${npc.equipment.name}으로 ${monsterName} ${report.kills[monsterId]}마리를 쓰러뜨렸습니다. 부상 ${report.injuries}회, 내구도 ${durabilityBefore} → ${durabilityAfter}.`
       : `${npc.name}가 ${npc.equipment.name}으로 ${monsterName} ${report.kills[monsterId]}마리를 쓰러뜨렸습니다. 내구도 ${durabilityBefore} → ${durabilityAfter}.`
   };
