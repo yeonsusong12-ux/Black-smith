@@ -17,6 +17,8 @@ import { trustAfterDialogue } from "./trust.js";
 import { loadGame, saveGame } from "./persistence.js";
 
 const workshopElement = document.querySelector("#workshop");
+const titleScreen = document.querySelector("#title-screen");
+const startGameButton = document.querySelector("#start-game");
 const materialList = document.querySelector("#material-list");
 const savedGame = loadGame(window.localStorage);
 let inventory = savedGame?.inventory ?? Object.fromEntries(Object.values(MATERIALS).map((material) => [material.id, material.quantity]));
@@ -106,6 +108,12 @@ let visitorState = savedGame?.visitorState ?? visitor;
 let lukeState = savedGame?.lukeState ?? luke;
 let selectedQuest = savedGame?.selectedQuest ?? null;
 let latestReportNpcId = lukeState?.expedition?.report ? "luke" : "thomas";
+
+startGameButton.addEventListener("click", () => {
+  titleScreen.hidden = true;
+  pressedKeys.clear();
+  workshopElement.focus({ preventScroll: true });
+});
 
 function persistGame() {
   saveGame(window.localStorage, {
@@ -497,6 +505,7 @@ function advanceDialogue(npc) {
 }
 
 function gameplayInputBlocked() {
+  if (!titleScreen.hidden) return true;
   return isGameplayInputBlocked({
     dialogueOpen: !dialogueElement.hidden,
     workbenchOpen,
@@ -573,6 +582,7 @@ window.addEventListener("keydown", (event) => {
   if (key === "e" && !event.repeat) {
     queueMicrotask(persistGame);
     event.preventDefault();
+    if (!titleScreen.hidden) return;
     if (!traitDiscovery.hidden) return;
     if (workbenchOpen) {
       toggleWorkbench();
