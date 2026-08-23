@@ -191,6 +191,7 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 }
 .record-button { position: absolute; z-index: 2; right: 18px; bottom: 18px; padding: 8px 12px; border: 1px solid #b9894d; border-radius: 5px; color: #ffe1a0; background: #201711ed; font-weight: 700; cursor: pointer; }
 .quest-button { position: absolute; z-index: 2; right: 118px; bottom: 18px; padding: 8px 12px; border: 1px solid #71805c; border-radius: 5px; color: #dfe6bd; background: #192015ed; font-weight: 700; cursor: pointer; }
+.settings-button { position: absolute; z-index: 2; right: 216px; bottom: 18px; padding: 8px 12px; border: 1px solid #766b62; border-radius: 5px; color: #ddd4c9; background: #24211fed; font-weight: 700; cursor: pointer; }
 #player { position: absolute; left: 0; top: 0; display: grid; place-items: center; will-change: transform; }
 #player::before { content: ""; position: absolute; inset: 0; background-image: url("./assets/game-sprites.png"); background-size: 400% 300%; background-position: 0 0; background-repeat: no-repeat; filter: drop-shadow(0 5px 5px #000b); transform: scaleX(var(--player-facing, 1)); transform-origin: center bottom; }
 #player[data-facing="left"] { --player-facing: -1; }
@@ -209,8 +210,8 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 .dialogue p { min-height: 2.6em; margin: 8px 0 5px; color: #f5e8d1; line-height: 1.45; }
 .dialogue small { display: block; color: #aa9275; text-align: right; }
 .workbench-panel { position: absolute; z-index: 3; left: 50%; top: 50%; width: min(430px, calc(100% - 36px)); max-height: calc(100% - 36px); overflow-y: auto; translate: -50% -50%; padding: 20px; border: 2px solid #c28a4b; border-radius: 7px; background: #1d140ff5; box-shadow: 0 14px 40px #000c; font-family: system-ui; }
-.workbench-panel.is-opening, .equipment-records.is-opening, .quest-board.is-opening { animation: panel-enter 220ms cubic-bezier(.2, .8, .2, 1) both; }
-.workbench-panel.is-closing, .equipment-records.is-closing, .quest-board.is-closing { pointer-events: none; animation: panel-exit 180ms ease-in both; }
+.workbench-panel.is-opening, .equipment-records.is-opening, .quest-board.is-opening, .settings-panel.is-opening { animation: panel-enter 220ms cubic-bezier(.2, .8, .2, 1) both; }
+.workbench-panel.is-closing, .equipment-records.is-closing, .quest-board.is-closing, .settings-panel.is-closing { pointer-events: none; animation: panel-exit 180ms ease-in both; }
 @keyframes panel-enter {
   from { opacity: 0; transform: translateY(10px) scale(.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -358,6 +359,21 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 .quest-list dd { margin: 2px 0 0; color: #e4d1b5; }
 .quest-list dd strong { color: #e6a66e; }
 .quest-board > output { display: block; margin-top: 14px; color: #f1c46f; }
+.settings-panel { position: absolute; z-index: 7; left: 50%; top: 50%; width: min(420px, calc(100% - 36px)); translate: -50% -50%; padding: 20px; border: 2px solid #8b7d70; border-radius: 7px; background: #191715fa; box-shadow: 0 14px 40px #000d; font: 14px/1.45 system-ui; }
+.settings-panel[hidden] { display: none; }
+.settings-panel > header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 18px; }
+.settings-panel > header strong { color: #f1c46f; font-size: 20px; }
+.settings-panel > header p { margin: 4px 0 0; color: #aa9f94; }
+.settings-panel label { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 12px 0; padding: 12px; border: 1px solid #514941; border-radius: 5px; background: #24211f; }
+.settings-panel input { width: 18px; height: 18px; margin-left: auto; }
+.settings-panel select, .settings-panel button { padding: 7px 11px; border: 1px solid #817365; border-radius: 4px; color: #eee4d8; background: #352f2a; cursor: pointer; }
+.settings-save-actions { display: flex; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #514941; }
+.settings-save-actions button { flex: 1; }
+.settings-panel output { display: block; min-height: 20px; margin-top: 12px; color: #f1c46f; }
+html[data-text-size="large"] body { zoom: 1.125; }
+html[data-text-size="extra-large"] body { zoom: 1.25; }
+html[data-reduced-motion="true"] *, html[data-reduced-motion="true"] *::before, html[data-reduced-motion="true"] *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+html[data-reduced-motion="true"] .title-atmosphere, html[data-reduced-motion="true"] .forge-fire, html[data-reduced-motion="true"] .anvil-reaction, html[data-reduced-motion="true"] .bench-motion { display: none; }
 footer { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; color: #aa9275; font: 13px system-ui; }
 #interaction-message { flex: 1; margin: 0 20px; text-align: center; color: #d7bea0; }
 .time-controls { display: flex; align-items: center; gap: 8px; margin-right: 14px; }

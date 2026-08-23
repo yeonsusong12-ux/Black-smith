@@ -21,12 +21,14 @@ import { guildActivityLog, guildOverview, guildRecord, INITIAL_GUILD_STATE } fro
 import { guildUnlockState } from "./guild-unlocks.js";
 import { guildPromotionReport } from "./guild-promotion.js";
 import { tutorialProgress } from "./tutorial.js";
+import { applySettings, clearSavedGame, loadSettings, saveSettings } from "./settings.js";
 
 const workshopElement = document.querySelector("#workshop");
 const titleScreen = document.querySelector("#title-screen");
 const startGameButton = document.querySelector("#start-game");
 const materialList = document.querySelector("#material-list");
 const savedGame = loadGame(window.localStorage);
+let settings = applySettings(document.documentElement, loadSettings(window.localStorage));
 let inventory = savedGame?.inventory ?? Object.fromEntries(Object.values(MATERIALS).map((material) => [material.id, material.quantity]));
 let renderedInventory = null;
 
@@ -123,6 +125,43 @@ const promotionTitle = document.querySelector("#guild-promotion-title");
 const promotionSummary = document.querySelector("#guild-promotion-summary");
 const promotionUnlocks = document.querySelector("#guild-promotion-unlocks");
 const closePromotionButton = document.querySelector("#close-guild-promotion");
+const settingsPanel = document.querySelector("#settings-panel");
+const openSettingsButton = document.querySelector("#open-settings");
+const closeSettingsButton = document.querySelector("#close-settings");
+const reduceMotionInput = document.querySelector("#reduce-motion");
+const textSizeSelect = document.querySelector("#text-size");
+const newGameButton = document.querySelector("#new-game");
+const resetSaveButton = document.querySelector("#reset-save");
+const settingsResult = document.querySelector("#settings-result");
+
+function updateSettings(nextSettings) {
+  settings = applySettings(document.documentElement, nextSettings);
+  saveSettings(window.localStorage, settings);
+}
+
+reduceMotionInput.checked = settings.reducedMotion;
+textSizeSelect.value = settings.textSize;
+reduceMotionInput.addEventListener("change", () => updateSettings({ ...settings, reducedMotion: reduceMotionInput.checked }));
+textSizeSelect.addEventListener("change", () => updateSettings({ ...settings, textSize: textSizeSelect.value }));
+openSettingsButton.addEventListener("click", () => {
+  openPanel(settingsPanel);
+  pressedKeys.clear();
+  closeSettingsButton.focus();
+});
+closeSettingsButton.addEventListener("click", () => {
+  closePanel(settingsPanel);
+  openSettingsButton.focus();
+});
+resetSaveButton.addEventListener("click", () => {
+  settingsResult.textContent = clearSavedGame(window.localStorage)
+    ? "저장 데이터를 지웠습니다. 현재 플레이는 다음 자동 저장 전까지 유지됩니다."
+    : "저장 데이터를 지우지 못했습니다.";
+});
+newGameButton.addEventListener("click", () => {
+  if (!window.confirm("현재 진행을 지우고 새 게임을 시작할까요?")) return;
+  if (clearSavedGame(window.localStorage)) window.location.reload();
+  else settingsResult.textContent = "새 게임을 시작하지 못했습니다.";
+});
 
 function playCraftSuccess(button, result) {
   if (!result.crafted) return;
@@ -699,7 +738,8 @@ function gameplayInputBlocked() {
     traitDiscoveryOpen: !traitDiscovery.hidden,
     promotionReportOpen: !promotionReport.hidden,
     questBoardOpen: panelIsOpen(questBoard),
-    equipmentRecordsOpen: panelIsOpen(equipmentRecords)
+    equipmentRecordsOpen: panelIsOpen(equipmentRecords),
+    settingsOpen: panelIsOpen(settingsPanel)
   });
 }
 
@@ -791,6 +831,7 @@ window.addEventListener("keydown", (event) => {
     event.preventDefault();
     if (!titleScreen.hidden) return;
     if (!traitDiscovery.hidden || !promotionReport.hidden) return;
+    if (panelIsOpen(settingsPanel)) return;
     if (panelIsOpen(questBoard) || panelIsOpen(equipmentRecords)) return;
     if (workbenchOpen) {
       toggleWorkbench();

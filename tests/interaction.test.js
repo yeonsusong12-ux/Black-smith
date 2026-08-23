@@ -9,6 +9,7 @@ test("대화, 작업대, 특성 발견, 의뢰, 장비 기록 화면은 게임 �
   assert.equal(isGameplayInputBlocked({ traitDiscoveryOpen: true }), true);
   assert.equal(isGameplayInputBlocked({ questBoardOpen: true }), true);
   assert.equal(isGameplayInputBlocked({ equipmentRecordsOpen: true }), true);
+  assert.equal(isGameplayInputBlocked({ settingsOpen: true }), true);
 });
 
 const player = { x: 100, y: 100, width: 30, height: 30 };

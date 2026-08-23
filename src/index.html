@@ -63,6 +63,7 @@
         </aside>
         <button id="open-equipment-records" class="record-button" type="button">장비 기록</button>
         <button id="open-quest-board" class="quest-button" type="button">의뢰 비교</button>
+        <button id="open-settings" class="settings-button" type="button">설정</button>
         <div class="forge" data-name="화로" data-interaction="화로의 불길이 아직 뜨겁다.">
           <div class="forge-fire" aria-hidden="true">
             <i class="forge-glow"></i>
@@ -219,6 +220,28 @@
           </header>
           <div id="quest-list" class="quest-list"></div>
           <output id="quest-selection-result" aria-live="polite">아직 선택한 의뢰가 없습니다.</output>
+        </section>
+        <section id="settings-panel" class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+          <header>
+            <div>
+              <strong id="settings-title">설정</strong>
+              <p>화면 표시와 저장 데이터를 관리합니다.</p>
+            </div>
+            <button id="close-settings" type="button" aria-label="설정 닫기">닫기</button>
+          </header>
+          <label class="settings-toggle"><input id="reduce-motion" type="checkbox" /> 장식 모션 감소</label>
+          <label>글자 크기
+            <select id="text-size">
+              <option value="normal">보통</option>
+              <option value="large">크게</option>
+              <option value="extra-large">아주 크게</option>
+            </select>
+          </label>
+          <div class="settings-save-actions">
+            <button id="new-game" type="button">새 게임</button>
+            <button id="reset-save" type="button">저장 초기화</button>
+          </div>
+          <output id="settings-result" aria-live="polite"></output>
         </section>
       </section>
       <footer>
