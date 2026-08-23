@@ -17,6 +17,6 @@ test("정지 중에는 게임 DOM을 매 프레임 다시 그리지 않는다", 
 });
 
 test("좁은 화면에서 전체 화면 패널과 의뢰 목록이 겹치지 않는다", () => {
-  assert.match(css, /@media \(max-width: 840px\)[\s\S]*\.equipment-records, \.equipment-management, \.quest-board, \.material-ledger \{ inset: 12px;/);
-  assert.match(css, /@media \(max-width: 840px\)[\s\S]*\.quest-list \{ grid-template-columns: 1fr;/);
+  assert.match(css, /@media \(max-width: 800px\)[\s\S]*\.workbench-panel, \.equipment-records,[\s\S]*inset: 12px;/);
+  assert.match(css, /@media \(max-width: 800px\)[\s\S]*\.quest-list, \.equipment-management-list, \.adventurer-status-list \{ grid-template-columns: 1fr;/);
 });

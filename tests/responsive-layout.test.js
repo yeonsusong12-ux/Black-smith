@@ -1,0 +1,19 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const html = readFileSync(new URL("../src/index.html", import.meta.url), "utf8");
+const css = readFileSync(new URL("../src/style.css", import.meta.url), "utf8");
+
+test("800px 이하에서 게임 맵은 읽을 수 있는 크기로 가로 탐색한다", () => {
+  assert.match(html, /class="workshop-viewport"[\s\S]*id="workshop"/);
+  assert.match(css, /@media \(max-width: 800px\)[\s\S]*\.workshop-viewport \{[^}]*overflow-x: auto;/);
+  assert.match(css, /@media \(max-width: 800px\)[\s\S]*#workshop \{[^}]*min-width: 800px;/);
+});
+
+test("좁은 화면의 패널은 화면 안에서 스크롤되고 목록은 한 열로 표시된다", () => {
+  assert.match(css, /@media \(max-width: 800px\)[\s\S]*\.workbench-panel, \.equipment-records,[\s\S]*position: fixed;[\s\S]*inset: 12px;[\s\S]*overflow-y: auto;/);
+  assert.match(css, /\.quest-list, \.equipment-management-list, \.adventurer-status-list \{ grid-template-columns: 1fr; \}/);
+  assert.match(css, /\.workbench-panel \.recipe \{ align-items: stretch; flex-direction: column;/);
+  assert.match(css, /footer \{ align-items: stretch; flex-direction: column;/);
+});
