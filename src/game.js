@@ -7,7 +7,7 @@ import { createVisitorElement, findVisitor } from "./visitor.js";
 import { dialogueStep } from "./dialogue.js";
 import { craft, workbenchStep } from "./workbench.js";
 import { giveEquipment } from "./equipment.js";
-import { startExpedition } from "./expedition.js";
+import { advanceExpedition, EXPEDITION_DURATION_HOURS, startExpedition } from "./expedition.js";
 
 const workshopElement = document.querySelector("#workshop");
 const materialList = document.querySelector("#material-list");
@@ -25,8 +25,9 @@ function renderMaterials() {
 
 renderMaterials();
 const visitor = findVisitor(NPCS, "thomas");
+const visitorElement = visitor ? createVisitorElement(visitor) : null;
 if (visitor) {
-  workshopElement.append(createVisitorElement(visitor));
+  workshopElement.append(visitorElement);
 }
 
 const player = document.querySelector("#player");
@@ -40,6 +41,8 @@ const workbenchPanel = document.querySelector("#workbench-panel");
 const craftIronSwordButton = document.querySelector("#craft-iron-sword");
 const craftResult = document.querySelector("#craft-result");
 const visitorNotice = document.querySelector(".visitor-notice");
+const advanceTimeButton = document.querySelector("#advance-time");
+const timeStatus = document.querySelector("#time-status");
 const interactableElements = [...document.querySelectorAll("[data-interaction]")];
 const pressedKeys = new Set();
 const movementKeys = new Set(["w", "a", "s", "d"]);
@@ -51,6 +54,30 @@ let workbenchOpen = false;
 let ironSword = null;
 let talkedToThomas = false;
 let visitorState = visitor;
+
+function renderTime() {
+  const expedition = visitorState?.expedition;
+  const isAway = expedition?.status === "away";
+  advanceTimeButton.disabled = !isAway;
+  timeStatus.textContent = isAway
+    ? `원정 경과 ${expedition.elapsedHours}/${EXPEDITION_DURATION_HOURS}시간`
+    : expedition?.status === "returned"
+      ? "토마스 귀환"
+      : "원정 대기";
+}
+
+advanceTimeButton.addEventListener("click", () => {
+  const result = advanceExpedition(visitorState, 2);
+  visitorState = result.npc;
+  interactionMessage.textContent = result.message;
+  if (result.returned) {
+    workshopElement.append(visitorElement);
+    visitorNotice.textContent = `${visitorState.name}가 ${visitorState.equipment.name}을 들고 원정에서 돌아왔습니다.`;
+  } else if (visitorState.expedition?.status === "away") {
+    visitorNotice.textContent = `${visitorState.name}가 숲을 탐험 중입니다. (${visitorState.expedition.elapsedHours}/${EXPEDITION_DURATION_HOURS}시간)`;
+  }
+  renderTime();
+});
 
 craftIronSwordButton.addEventListener("click", () => {
   const result = craft(RECIPES.ironSword, inventory);
@@ -148,6 +175,7 @@ window.addEventListener("keydown", (event) => {
           nearbyTarget.element.remove();
           nearbyTarget = null;
           visitorNotice.textContent = `${visitorState.name}가 철검을 들고 숲 원정을 떠났습니다.`;
+          renderTime();
         }
       } else if (npc.id === "thomas" && talkedToThomas && ironSword) {
         const result = giveEquipment(ironSword, visitorState);
@@ -177,4 +205,5 @@ window.addEventListener("keyup", (event) => pressedKeys.delete(event.key.toLower
 window.addEventListener("blur", () => pressedKeys.clear());
 
 render();
+renderTime();
 requestAnimationFrame(frame);
