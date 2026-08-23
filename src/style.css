@@ -53,6 +53,7 @@ header p { margin: 0; color: #aa9275; }
 .expedition-report { position: absolute; z-index: 2; right: 18px; top: 18px; width: 280px; padding: 15px 16px; border: 2px solid #71805c; border-radius: 7px; background: #171b13f2; box-shadow: 0 10px 30px #000b; font: 13px system-ui; }
 .expedition-report > strong { color: #dfe6bd; font-size: 16px; }
 .expedition-report > p { margin: 9px 0; color: #d8ccb4; line-height: 1.4; }
+.expedition-report .equipment-impact { padding: 8px; border-left: 3px solid #f1c46f; background: #292719; color: #eee0b7; }
 .expedition-report dl { display: flex; gap: 8px; margin: 12px 0; }
 .expedition-report dl div { flex: 1; padding: 7px; border: 1px solid #526047; border-radius: 4px; text-align: center; background: #22291d; }
 .expedition-report dt { color: #9fab88; font-size: 11px; }

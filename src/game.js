@@ -61,6 +61,7 @@ const advanceTimeButton = document.querySelector("#advance-time");
 const timeStatus = document.querySelector("#time-status");
 const expeditionReport = document.querySelector("#expedition-report");
 const reportSummary = document.querySelector("#report-summary");
+const reportEquipmentImpact = document.querySelector("#report-equipment-impact");
 const reportBattles = document.querySelector("#report-battles");
 const reportKills = document.querySelector("#report-kills");
 const reportInjuries = document.querySelector("#report-injuries");
@@ -208,6 +209,8 @@ function renderExpeditionReport() {
   if (!report) return;
 
   reportSummary.textContent = report.summary;
+  reportEquipmentImpact.hidden = !report.matchup?.reason;
+  reportEquipmentImpact.textContent = report.matchup?.reason ? `장비 영향 · ${report.matchup.reason}` : "";
   reportBattles.textContent = `${report.battles}회`;
   reportKills.textContent = Object.entries(report.kills)
     .map(([monsterId, quantity]) => `${monsterId === "boar" ? "멧돼지" : monsterId === "goblin" ? "고블린 정찰병" : "늑대"} ${quantity}마리`)

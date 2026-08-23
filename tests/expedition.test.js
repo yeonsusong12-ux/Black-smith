@@ -66,7 +66,8 @@ test("귀환 시 원정 결과를 만들고 철검에 전투 기록을 보존한
       monsterModifier: 0,
       npcModifier: 1,
       score: 1,
-      grade: "good"
+      grade: "good",
+      reason: "검은 늑대의 빠른 도약에 특별한 이점도 약점도 없었습니다. 토마스가 익숙한 검이라 제 성능을 냈습니다."
     },
     trustChange: 2
   });
@@ -151,6 +152,7 @@ test("멧돼지 추적 의뢰에서 창은 돌진 부상과 내구도 손실을 
   assert.equal(spearReturn.expedition.report.durabilityLoss, 10);
   assert.deepEqual(spearReturn.expedition.report.loot, { wood: 2, boarTusk: 1 });
   assert.match(spearReturn.expedition.report.summary, /돌진을 막아/);
+  assert.match(spearReturn.expedition.report.matchup.reason, /긴 자루.*멧돼지의 돌진/);
   assert.match(spearReturn.equipment.history[0].description, /멧돼지 1마리.*부상 0회.*100 → 90/);
 });
 
@@ -177,6 +179,7 @@ test("고블린 정찰병 추적에서 단검은 매복을 깨고 도주를 막�
   assert.equal(daggerReturn.expedition.report.durabilityLoss, 8);
   assert.deepEqual(daggerReturn.expedition.report.loot, { wood: 2, goblinTrinket: 1 });
   assert.match(daggerReturn.expedition.report.summary, /매복.*도주.*따라잡/);
+  assert.match(daggerReturn.expedition.report.matchup.reason, /좁은 매복 지형.*루크가 익숙한 단검/);
   assert.equal(spearReturn.expedition.report.event, "escaped");
   assert.equal(spearReturn.expedition.report.kills.goblin, 0);
   assert.equal(spearReturn.expedition.report.injuries, 2);
