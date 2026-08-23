@@ -41,8 +41,14 @@ header p { margin: 0; color: #aa9275; }
 .materials li strong { color: #f1c46f; }
 .record-button { position: absolute; z-index: 2; right: 18px; bottom: 18px; padding: 8px 12px; border: 1px solid #b9894d; border-radius: 5px; color: #ffe1a0; background: #201711ed; font-weight: 700; cursor: pointer; }
 .quest-button { position: absolute; z-index: 2; right: 118px; bottom: 18px; padding: 8px 12px; border: 1px solid #71805c; border-radius: 5px; color: #dfe6bd; background: #192015ed; font-weight: 700; cursor: pointer; }
-#player { position: absolute; left: 0; top: 0; display: grid; place-items: center; background-image: url("./assets/game-sprites.png"); background-size: 400% 300%; background-position: 0 0; background-repeat: no-repeat; filter: drop-shadow(0 5px 5px #000b); will-change: transform; }
-#player::before { content: none; }
+#player { position: absolute; left: 0; top: 0; display: grid; place-items: center; will-change: transform; }
+#player::before { content: ""; position: absolute; inset: 0; background-image: url("./assets/game-sprites.png"); background-size: 400% 300%; background-position: 0 0; background-repeat: no-repeat; filter: drop-shadow(0 5px 5px #000b); transform: scaleX(var(--player-facing, 1)); transform-origin: center bottom; }
+#player[data-facing="left"] { --player-facing: -1; }
+#player.is-walking::before { animation: player-walk-bounce 280ms ease-in-out infinite; }
+@keyframes player-walk-bounce {
+  0%, 100% { transform: translateY(0) scaleX(var(--player-facing, 1)); }
+  50% { transform: translateY(-3px) scaleX(var(--player-facing, 1)); }
+}
 #player span { position: absolute; top: 38px; white-space: nowrap; color: #f5e8d1; font: 700 11px system-ui; text-shadow: 0 2px 3px #000; }
 #interaction-prompt { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 8px 12px; color: #fff2d2; border: 1px solid #d29a52; border-radius: 5px; background: #17100de8; font: 700 13px system-ui; }
 .dialogue { position: absolute; z-index: 2; left: 50%; bottom: 18px; width: min(620px, calc(100% - 36px)); translate: -50% 0; padding: 16px 18px; border: 2px solid #a77946; border-radius: 7px; background: #17100df2; box-shadow: 0 10px 30px #000b; font-family: system-ui; }

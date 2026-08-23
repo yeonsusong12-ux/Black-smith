@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { movePlayer, movementVector, PLAYER, WORKSHOP } from "../src/player.js";
+import { movePlayer, movementAppearance, movementVector, PLAYER, WORKSHOP } from "../src/player.js";
 
 test("WASD 입력을 네 방향 벡터로 변환한다", () => {
   assert.deepEqual(movementVector(new Set(["w"])), { x: 0, y: -1 });
@@ -12,6 +12,13 @@ test("WASD 입력을 네 방향 벡터로 변환한다", () => {
 test("대각선 이동 속도를 정규화한다", () => {
   const vector = movementVector(new Set(["w", "d"]));
   assert.ok(Math.abs(Math.hypot(vector.x, vector.y) - 1) < 1e-12);
+});
+
+test("이동 중 걷기 상태와 마지막 수평 방향을 유지한다", () => {
+  assert.deepEqual(movementAppearance(new Set(["a"]), "right"), { moving: true, facing: "left" });
+  assert.deepEqual(movementAppearance(new Set(["w"]), "left"), { moving: true, facing: "left" });
+  assert.deepEqual(movementAppearance(new Set(), "left"), { moving: false, facing: "left" });
+  assert.deepEqual(movementAppearance(new Set(["d"]), "left"), { moving: true, facing: "right" });
 });
 
 test("시간과 속도에 따라 플레이어를 이동한다", () => {

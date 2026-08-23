@@ -8,6 +8,16 @@ export function movementVector(keys) {
   return length === 0 ? { x: 0, y: 0 } : { x: x / length, y: y / length };
 }
 
+export function movementAppearance(keys, previousFacing = "right") {
+  const direction = movementVector(keys);
+  const facing = direction.x < 0 ? "left" : direction.x > 0 ? "right" : previousFacing;
+
+  return {
+    moving: direction.x !== 0 || direction.y !== 0,
+    facing
+  };
+}
+
 export function movePlayer(position, keys, deltaSeconds, bounds = WORKSHOP) {
   const direction = movementVector(keys);
   const maxX = bounds.width - PLAYER.size;

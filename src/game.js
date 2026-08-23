@@ -1,4 +1,4 @@
-import { movePlayer, PLAYER } from "./player.js";
+import { movePlayer, movementAppearance, PLAYER } from "./player.js";
 import { isGameplayInputBlocked, nearestInteractable } from "./interaction.js";
 import { NPCS } from "./data/npcs.js";
 import { MATERIALS, receiveMaterials } from "./data/materials.js";
@@ -92,6 +92,7 @@ const interactableElements = [...document.querySelectorAll("[data-interaction]")
 const pressedKeys = new Set();
 const movementKeys = new Set(["w", "a", "s", "d"]);
 let position = { x: 385, y: 350 };
+let playerFacing = "right";
 let previousTime = performance.now();
 let nearbyTarget = null;
 let dialogueIndex = -1;
@@ -544,9 +545,13 @@ function interactionTargets() {
 }
 
 function render() {
+  const appearance = movementAppearance(pressedKeys, playerFacing);
+  playerFacing = appearance.facing;
   player.style.width = `${PLAYER.size}px`;
   player.style.height = `${PLAYER.size}px`;
   player.style.transform = `translate(${position.x}px, ${position.y}px)`;
+  player.classList.toggle("is-walking", appearance.moving);
+  player.dataset.facing = playerFacing;
   positionLabel.textContent = `X ${Math.round(position.x)} · Y ${Math.round(position.y)}`;
   nearbyTarget = nearestInteractable(
     { x: position.x, y: position.y, width: PLAYER.size, height: PLAYER.size },
