@@ -13,6 +13,7 @@ import { advanceExpedition, EXPEDITION_DURATION_HOURS, startExpedition } from ".
 import { currentObjective } from "./objective.js";
 import { QUESTS } from "./data/quests.js";
 import { availableQuests, selectQuest } from "./quest.js";
+import { trustAfterDialogue } from "./trust.js";
 
 const workshopElement = document.querySelector("#workshop");
 const materialList = document.querySelector("#material-list");
@@ -65,6 +66,7 @@ const reportKills = document.querySelector("#report-kills");
 const reportInjuries = document.querySelector("#report-injuries");
 const reportDurability = document.querySelector("#report-durability");
 const reportLoot = document.querySelector("#report-loot");
+const reportTrust = document.querySelector("#report-trust");
 const equipmentHistory = document.querySelector("#equipment-history");
 const traitDiscovery = document.querySelector("#trait-discovery");
 const traitDiscoveryTitle = document.querySelector("#trait-discovery-title");
@@ -97,6 +99,7 @@ let tuskSpear = null;
 let trinketDagger = null;
 let talkedToThomas = false;
 let visitorState = visitor;
+let lukeState = luke;
 let selectedQuest = null;
 
 function renderQuestBoard() {
@@ -214,7 +217,14 @@ function renderExpeditionReport() {
   reportLoot.textContent = Object.entries(report.loot ?? {})
     .map(([materialId, quantity]) => `${MATERIALS[materialId]?.name ?? materialId} ${quantity}개`)
     .join(", ");
+  reportTrust.textContent = `${report.trustChange >= 0 ? "+" : ""}${report.trustChange} · 현재 ${visitorState.trust}`;
   equipmentHistory.textContent = `${reportEquipment.name} 기록 · ${latestRecord.description}`;
+}
+
+function renderNpcTrust(npc) {
+  const element = document.querySelector(`#${npc.id}`);
+  const label = element?.querySelector(".npc-trust");
+  if (label) label.textContent = `신뢰 ${npc.trust ?? 0}`;
 }
 
 function renderTime() {
@@ -388,7 +398,16 @@ function advanceDialogue(npc) {
   activeDialogueNpc = npc;
   const step = dialogueStep(npc.dialogue, dialogueIndex);
   dialogueIndex = step.index;
-  if (!step.open && npc.id === "thomas") talkedToThomas = true;
+  if (!step.open) {
+    const nextNpc = trustAfterDialogue(npc);
+    if (npc.id === "thomas") {
+      talkedToThomas = true;
+      visitorState = nextNpc;
+    } else if (npc.id === "luke") {
+      lukeState = nextNpc;
+    }
+    renderNpcTrust(nextNpc);
+  }
   dialogueElement.hidden = !step.open;
   dialogueSpeaker.textContent = step.open ? npc.name : "";
   dialogueLine.textContent = step.line ?? "";
@@ -475,7 +494,7 @@ window.addEventListener("keydown", (event) => {
       : null;
     if (npc) {
       if (npc.id !== "thomas") {
-        advanceDialogue(npc);
+        advanceDialogue(npc.id === "luke" ? lukeState : npc);
       } else if (visitorState.equipment || visitorState.lostEquipment) {
         const result = startExpedition(visitorState, "숲", selectedQuest?.id ?? visitorState.questId);
         visitorState = result.npc;

@@ -39,6 +39,7 @@
 - 멧돼지 엄니 원정 보상과 엄니 창 제작 시 `돌진 대응` 특성 발동·발견 UI
 - 고블린 정찰병 추적 의뢰와 무기별 매복 차단·도주 허용 원정 사건
 - 고블린 장식 원정 보상과 장식 단검 제작 시 `전리품 탐지` 특성 발동·발견 UI
+- 첫 대화 완료와 원정의 성공·부상·실패·회수 결과에 따라 증감하고 NPC와 원정 보고서에 표시되는 신뢰도
 
 ## 현재 목표
 
@@ -46,7 +47,7 @@
 
 ## 다음 작업
 
-대화와 원정 결과에 따라 변하고 화면에 표시되는 NPC 신뢰도를 추가한다.
+원정 보고서에 장비 선택이 결과에 영향을 준 구체적인 이유를 표시한다.
 
 ## 이후 예상 작업
 
@@ -54,8 +55,8 @@
 
 ## 최근 검증
 
-- `npm.cmd test`: 67개 테스트 통과
-- JavaScript 구문 검사: `src` 아래 JavaScript 18개 파일 통과
-- 실제 서버 실행: 별도 포트에서 `/`, `/game.js`, `/expedition.js`, `/data/materials.js`, `/data/recipes.js`, `/data/traits.js`, `/data/quests.js` HTTP 200 응답 확인 후 서버 종료
-- 게임 DOM·리소스: `craft-trinket-dagger`, `장식 단검`, `고블린 장식`, `RECIPES.trinketDagger`, `전리품 탐지` 확인
-- 고블린 제작·발견 흐름: 단검 원정에서 고블린 장식 1개를 획득하고, 철·나무와 함께 장식 단검으로 제작해 `전리품 탐지`를 발견 상태로 저장하는 것을 확인
+- `npm.cmd test`: 70개 테스트 통과
+- JavaScript 구문 검사: `src` 아래 JavaScript 19개 파일 통과
+- 실제 서버 실행: 별도 포트에서 `/`, `/game.js`, `/trust.js`, `/expedition.js`, `/style.css` HTTP 200 응답 확인 후 서버 종료
+- 게임 DOM·리소스: `report-trust`, `renderNpcTrust`, `trustAfterDialogue`, `expeditionTrustChange`, `trustAfterExpedition` 확인
+- 신뢰도 흐름: 첫 대화는 신뢰 +1(반복 대화 중복 방지), 무부상 성공 +2, 부상 성공 +1, 처치 실패 -1(최저 0), 장비 회수 +1을 계산하고 NPC와 원정 보고서에 현재 값·변화량을 표시하는 것을 확인

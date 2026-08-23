@@ -1,4 +1,5 @@
 import { weaponMatchup } from "./data/matchups.js";
+import { trustAfterExpedition } from "./trust.js";
 
 export const EXPEDITION_DURATION_HOURS = 6;
 
@@ -115,8 +116,10 @@ function recordExpeditionResult(npc, expedition) {
       event: "recovered"
     };
 
+    const trustResult = trustAfterExpedition(npc, report);
+    report.trustChange = trustResult.trustChange;
     return {
-      ...npc,
+      ...trustResult.npc,
       equipment: {
         ...recoveredEquipment,
         history: [...(recoveredEquipment.history ?? []), recoveredRecord]
@@ -147,6 +150,8 @@ function recordExpeditionResult(npc, expedition) {
   };
   if (equipmentReport.event) report.event = equipmentReport.event;
   report.matchup = matchup;
+  const trustResult = trustAfterExpedition(npc, report);
+  report.trustChange = trustResult.trustChange;
   const combatRecord = {
     type: "combat",
     location: expedition.destination,
@@ -176,7 +181,7 @@ function recordExpeditionResult(npc, expedition) {
     };
 
     return {
-      ...npc,
+      ...trustResult.npc,
       equipment: null,
       lostEquipment,
       expedition: {
@@ -191,7 +196,7 @@ function recordExpeditionResult(npc, expedition) {
   }
 
   return {
-    ...npc,
+    ...trustResult.npc,
     equipment: {
       ...npc.equipment,
       durability: durabilityAfter,

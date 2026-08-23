@@ -67,7 +67,8 @@ test("귀환 시 원정 결과를 만들고 철검에 전투 기록을 보존한
       npcModifier: 1,
       score: 1,
       grade: "good"
-    }
+    },
+    trustChange: 2
   });
   assert.equal(returned.npc.equipment.history.length, 2);
   assert.deepEqual(returned.npc.equipment.history[1], {
@@ -83,6 +84,8 @@ test("귀환 시 원정 결과를 만들고 철검에 전투 기록을 보존한
   });
   assert.equal(returned.npc.equipment.durability, 88);
   assert.equal(returned.npc.equipment.maxDurability, 100);
+  assert.equal(returned.npc.trust, 2);
+  assert.equal(returned.npc.expedition.report.trustChange, 2);
   assert.equal(departed.equipment.history.length, 1);
   assert.deepEqual(returned.npc.expedition.report.loot, { wolfFang: 1 });
 });
