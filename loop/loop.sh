@@ -11,7 +11,7 @@ fi
 
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 LOG_DIR="$PROJECT_DIR/logs"
-PROMPT='loop/PROMPT.md를 읽고 자율 개발 루프 한 바퀴만 수행해. STATUS.md의 다음 작업 하나만 구현하고, 테스트와 실제 실행 검증을 마친 뒤 STATUS.md 갱신을 포함한 모든 변경을 Git commit으로 남겨. 작업이 끝나면 종료해.'
+PROMPT='loop/PROMPT.md를 읽고 자율 개발 루프 한 바퀴만 수행해. STATUS.md의 다음 작업 하나만 구현하고, 테스트와 실제 실행 검증을 마친 뒤 STATUS.md를 갱신해. 자동 실행 샌드박스에서는 Git commit을 시도하지 마. 바깥의 검증된 실행기가 커밋한다. 작업이 끝나면 종료해.'
 
 mkdir -p "$LOG_DIR"
 cd "$PROJECT_DIR"
@@ -49,19 +49,26 @@ for ((loop_number = 1; loop_number <= MAX_LOOPS; loop_number++)); do
     exit "$codex_status"
   fi
 
-  if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
-    echo "세션이 추적 파일의 변경을 커밋하지 않았습니다. 연쇄 실행을 중단합니다."
-    git status --short
+  after_commit="$(git rev-parse HEAD)"
+  if [[ "$before_commit" != "$after_commit" ]]; then
+    echo "샌드박스 세션이 예상 밖의 커밋을 만들었습니다. 연쇄 실행을 중단합니다."
     exit 1
   fi
 
-  after_commit="$(git rev-parse HEAD)"
-  if [[ "$before_commit" == "$after_commit" ]]; then
-    echo "새 커밋이 없어 진행 여부를 확인할 수 없습니다. 연쇄 실행을 중단합니다."
+  if [[ -z "$(git status --porcelain)" ]]; then
+    echo "세션이 변경을 남기지 않아 진행 여부를 확인할 수 없습니다."
+    exit 1
+  fi
+
+  if git diff --quiet -- docs/STATUS.md; then
+    echo "STATUS.md가 갱신되지 않았습니다. 연쇄 실행을 중단합니다."
     exit 1
   fi
 
   npm.cmd test
+  git diff --check
+  git add -A
+  git commit -m "loop: complete autonomous task ${loop_number}"
   echo "[$loop_number/$MAX_LOOPS] 완료: $(git log -1 --pretty=%s)"
 
   if ((loop_number < MAX_LOOPS)); then
