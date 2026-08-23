@@ -210,15 +210,36 @@ new MutationObserver(syncUiPriority).observe(workshopElement, {
 });
 
 function selectMenuScreen(panel) {
+  const nextIndex = menuPanels.indexOf(panel);
+  const currentPanel = menuPanels.find((candidate) => panelIsOpen(candidate));
+  const currentIndex = menuPanels.indexOf(currentPanel);
+  const direction = currentIndex >= 0 && nextIndex >= 0 && nextIndex < currentIndex ? "backward" : "forward";
+
   for (const otherPanel of menuPanels) {
-    if (otherPanel !== panel && panelIsOpen(otherPanel)) closePanel(otherPanel);
+    if (otherPanel !== panel && panelIsOpen(otherPanel)) {
+      otherPanel.dataset.menuMotion = direction;
+      closePanel(otherPanel);
+    }
   }
+  if (panel) panel.dataset.menuMotion = direction;
+  syncMenuSelection(panel);
+}
+
+function syncMenuSelection(panel = menuPanels.find((candidate) => panelIsOpen(candidate))) {
   for (const button of gameMenu.querySelectorAll("[data-menu-target]")) {
     const selected = button.dataset.menuTarget === panel?.id;
     button.classList.toggle("is-selected", selected);
     button.setAttribute("aria-pressed", String(selected));
+    if (selected) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
   }
 }
+
+new MutationObserver(() => syncMenuSelection()).observe(workshopElement, {
+  subtree: true,
+  attributes: true,
+  attributeFilter: ["hidden"]
+});
 
 gameMenu.addEventListener("click", (event) => {
   const button = event.target.closest("[data-menu-target]");

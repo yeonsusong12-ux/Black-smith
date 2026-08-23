@@ -222,8 +222,10 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 .menu-panel-header p { margin: 4px 0 0; }
 .menu-panel-header .menu-panel-back { flex: 0 0 auto; min-width: 64px; padding: 7px 11px; }
 .workbench-panel { position: absolute; z-index: 3; left: 50%; top: 50%; width: min(430px, calc(100% - 36px)); max-height: calc(100% - 36px); overflow-y: auto; translate: -50% -50%; padding: 20px; border: 2px solid #c28a4b; border-radius: 7px; background: #1d140ff5; box-shadow: 0 14px 40px #000c; font-family: system-ui; }
-.workbench-panel.is-opening, .equipment-records.is-opening, .equipment-management.is-opening, .quest-board.is-opening, .adventurer-status.is-opening, .material-ledger.is-opening, .settings-panel.is-opening { animation: panel-enter 220ms cubic-bezier(.2, .8, .2, 1) both; }
-.workbench-panel.is-closing, .equipment-records.is-closing, .equipment-management.is-closing, .quest-board.is-closing, .adventurer-status.is-closing, .material-ledger.is-closing, .settings-panel.is-closing { pointer-events: none; animation: panel-exit 180ms ease-in both; }
+.workbench-panel.is-opening, .equipment-records.is-opening, .equipment-management.is-opening, .quest-board.is-opening, .adventurer-status.is-opening, .material-ledger.is-opening, .guild-records.is-opening, .settings-panel.is-opening { animation: menu-panel-enter-forward 220ms cubic-bezier(.2, .8, .2, 1) both; }
+.workbench-panel.is-closing, .equipment-records.is-closing, .equipment-management.is-closing, .quest-board.is-closing, .adventurer-status.is-closing, .material-ledger.is-closing, .guild-records.is-closing, .settings-panel.is-closing { pointer-events: none; animation: menu-panel-exit-forward 180ms ease-in both; }
+[data-menu-motion="backward"].is-opening { animation-name: menu-panel-enter-backward; }
+[data-menu-motion="backward"].is-closing { animation-name: menu-panel-exit-backward; }
 
 .material-ledger { position: absolute; z-index: 7; inset: 24px; overflow: auto; padding: 20px; border: 2px solid #8b6845; border-radius: 7px; background: #17100df7; box-shadow: 0 14px 40px #000d; font: 13px/1.45 system-ui; }
 .material-ledger[hidden] { display: none; }
@@ -249,6 +251,22 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 @keyframes panel-exit {
   from { opacity: 1; transform: translateY(0) scale(1); }
   to { opacity: 0; transform: translateY(8px) scale(.985); }
+}
+@keyframes menu-panel-enter-forward {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes menu-panel-exit-forward {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-14px); }
+}
+@keyframes menu-panel-enter-backward {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes menu-panel-exit-backward {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(14px); }
 }
 @keyframes panel-enter-from-bottom {
   from { opacity: 0; transform: translateY(14px); }
@@ -387,7 +405,7 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 #workshop[data-ui-priority="menu"] .expedition-report-notice { visibility: hidden; pointer-events: none; }
 .game-menu button, .game-menu .record-button, .game-menu .equipment-button, .game-menu .quest-button, .game-menu .adventurer-status-button, .game-menu .settings-button, .game-menu .material-ledger-button { position: static; min-width: 70px; padding: 8px 10px; border: 1px solid transparent; border-radius: 5px; color: #cbb99d; background: transparent; font-weight: 700; cursor: pointer; }
 .game-menu button:hover, .game-menu button:focus-visible { color: #ffe1a0; border-color: #765536; background: #302116; }
-.game-menu button.is-selected { color: #20140c; border-color: #f1c46f; background: #f1c46f; box-shadow: 0 0 14px #c6752d66; }
+.game-menu button.is-selected, .game-menu button[aria-current="page"] { color: #20140c; border-color: #f1c46f; background: #f1c46f; box-shadow: 0 0 14px #c6752d66; }
 .workbench-panel, .equipment-records, .equipment-management, .quest-board, .adventurer-status, .material-ledger { transform-origin: 50% 100%; }
 .workbench-panel, .equipment-management, .quest-board, .adventurer-status, .material-ledger { bottom: 70px; }
 
