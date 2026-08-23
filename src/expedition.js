@@ -330,6 +330,15 @@ export function startExpedition(npc, destination = "숲", questId = npc.questId,
     };
   }
 
+  const equipmentDurability = npc.equipment?.durability ?? npc.equipment?.maxDurability ?? 100;
+  if (requiresEquipment && npc.equipment && equipmentDurability <= 0) {
+    return {
+      departed: false,
+      npc,
+      message: `${npc.name}의 ${npc.equipment.name}은(는) 내구도가 0이라 원정에 사용할 수 없습니다. 작업대에서 먼저 수리하세요.`
+    };
+  }
+
   if (npc.expedition?.status === "away") {
     return {
       departed: false,

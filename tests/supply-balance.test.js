@@ -39,7 +39,7 @@ test("반복 보급 성공만으로 5회·15회·30회에 청동·은·금 등�
   let luke = {
     id: "luke",
     name: "루크",
-    equipment: { id: "hunting-spear", name: "사냥 창", weaponType: "spear", history: [] }
+    equipment: { id: "hunting-spear", name: "사냥 창", weaponType: "spear", durability: 1000, maxDurability: 1000, history: [] }
   };
   let inventory = { iron: 0, wood: 0 };
   let guild = { ...INITIAL_GUILD_STATE };

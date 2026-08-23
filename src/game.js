@@ -944,6 +944,16 @@ function interactionTargets() {
   });
 }
 
+function npcInteractionLabel(target) {
+  const npcState = target.element.dataset.npcId === "thomas" ? visitorState : lukeState;
+  if (npcState?.lostEquipment) return `${target.name} 장비 회수 원정 출발`;
+  if (!npcState?.equipment) return `${target.name}와 대화`;
+  if ((npcState.equipment.durability ?? npcState.equipment.maxDurability ?? 100) <= 0) {
+    return `${target.name}의 장비 수리 필요`;
+  }
+  return `${target.name} 원정 출발`;
+}
+
 function render() {
   const appearance = movementAppearance(pressedKeys, playerFacing);
   playerFacing = appearance.facing;
@@ -960,9 +970,7 @@ function render() {
   interactionPrompt.hidden = !nearbyTarget;
   interactionPrompt.textContent = nearbyTarget
     ? `E · ${nearbyTarget.element.dataset.npcId
-      ? (visitorState?.lostEquipment
-        ? `${nearbyTarget.name} 장비 회수 원정 출발`
-        : visitorState?.equipment ? `${nearbyTarget.name} 원정 출발` : `${nearbyTarget.name}와 대화`)
+      ? npcInteractionLabel(nearbyTarget)
       : `${nearbyTarget.name} 살펴보기`}`
     : "";
   for (const element of interactableElements()) {

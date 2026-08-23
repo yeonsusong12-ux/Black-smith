@@ -55,6 +55,31 @@ test("장비를 받은 토마스가 숲 원정을 떠난다", () => {
   assert.equal(thomas.expedition, undefined);
 });
 
+test("내구도가 0인 장비로는 원정을 떠날 수 없고 수리 방법을 안내한다", () => {
+  const thomas = {
+    id: "thomas",
+    name: "토마스",
+    equipment: { id: "iron-sword", name: "철검", durability: 0, maxDurability: 100 }
+  };
+
+  const result = startExpedition(thomas);
+
+  assert.equal(result.departed, false);
+  assert.equal(result.npc, thomas);
+  assert.equal(thomas.expedition, undefined);
+  assert.match(result.message, /철검.*내구도가 0.*원정.*사용할 수 없습니다.*작업대.*수리/);
+});
+
+test("장비가 필요 없는 긴급 보급은 보유 장비의 내구도가 0이어도 출발한다", () => {
+  const result = startExpedition({
+    id: "thomas",
+    name: "토마스",
+    equipment: { id: "iron-sword", name: "철검", durability: 0, maxDurability: 100 }
+  }, "숲", "emergencySupply", { requiresEquipment: false });
+
+  assert.equal(result.departed, true);
+});
+
 test("원정 시간을 진행하면 토마스가 6시간 뒤 장비를 지닌 채 귀환한다", () => {
   const departed = startExpedition({
     id: "thomas",
