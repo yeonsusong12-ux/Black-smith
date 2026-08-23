@@ -257,7 +257,10 @@
             </div>
             <button id="close-equipment-management" type="button" aria-label="장비 관리 닫기">닫기</button>
           </header>
-          <label>지급 대상 <select id="equipment-recipient"></select></label>
+          <div class="equipment-recipient-bar">
+            <div><span>지급 대상</span><strong>누구에게 줄까요?</strong></div>
+            <select id="equipment-recipient" aria-label="장비 지급 대상"></select>
+          </div>
           <div id="equipment-management-list" class="equipment-management-list"></div>
           <output id="equipment-management-result" aria-live="polite"></output>
         </section>

@@ -746,7 +746,7 @@ function renderEquipmentManagement(preferredNpcId = equipmentRecipient.value) {
   }
   for (const entry of entries) {
     const article = document.createElement("article");
-    article.innerHTML = `<strong></strong><dl><div><dt>종류</dt><dd>${entry.weaponType}</dd></div><div><dt>내구도</dt><dd>${entry.durability}/${entry.maxDurability}</dd></div><div><dt>원정</dt><dd>${entry.expeditions}회</dd></div><div><dt>처치</dt><dd>${entry.kills}회</dd></div><div><dt>특성</dt><dd>${entry.trait}</dd></div></dl><button type="button">선택해 지급</button>`;
+    article.innerHTML = `<header><strong></strong><span class="equipment-type">${entry.weaponType}</span></header><div class="equipment-durability"><span>내구도 <strong>${entry.durability}/${entry.maxDurability}</strong></span><span class="durability-state" data-state="${entry.durabilityState}">${entry.durabilityState} · ${entry.durabilityPercent}%</span><progress value="${entry.durability}" max="${entry.maxDurability}" aria-label="내구도 ${entry.durabilityPercent}%"></progress></div><dl><div><dt>원정</dt><dd>${entry.expeditions}회</dd></div><div><dt>처치</dt><dd>${entry.kills}회</dd></div></dl><p class="equipment-trait">특성 · ${entry.trait}</p><button class="equipment-assign" type="button">이 장비 지급</button>`;
     article.querySelector("strong").textContent = entry.name;
     const button = article.querySelector("button");
     button.disabled = recipients.length === 0;
