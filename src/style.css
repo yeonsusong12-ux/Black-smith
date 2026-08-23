@@ -2,6 +2,23 @@
 * { box-sizing: border-box; }
 body { min-height: 100vh; margin: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 30%, #342015, #100b08 68%); }
 main { width: min(920px, 96vw); }
+button {
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+}
+button:hover:not(:disabled) { filter: brightness(1.22); }
+button:active:not(:disabled) { filter: brightness(.96); }
+button:is(.is-selected, [aria-current="page"], [aria-selected="true"], [aria-pressed="true"]) {
+  box-shadow: 0 0 0 2px #17100d, 0 0 0 4px #f1c46f;
+}
+button:disabled {
+  color: #9a8d7b;
+  border-color: #5f554a;
+  background: #2a2521;
+  box-shadow: none;
+  cursor: not-allowed;
+  filter: saturate(.35);
+  opacity: .72;
+}
 .title-screen { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; overflow: hidden; padding: 5vw; background: #080706; isolation: isolate; }
 .title-screen[hidden] { display: none; }
 .title-camera { position: absolute; z-index: -2; inset: -4%; background: linear-gradient(90deg, #080706ed 0%, #080706ad 38%, transparent 67%), url("./assets/title-forge.png") center/cover no-repeat; animation: title-camera-drift 22s ease-in-out infinite alternate; will-change: transform; }
