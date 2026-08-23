@@ -354,6 +354,14 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
   100% { opacity: 1; transform: scale(1); filter: brightness(1); }
 }
 .game-menu { position: absolute; z-index: 8; left: 50%; bottom: 14px; display: flex; gap: 5px; max-width: calc(100% - 24px); padding: 6px; border: 1px solid #765536; border-radius: 8px; background: #130e0bea; box-shadow: 0 8px 24px #000b; translate: -50% 0; }
+#workshop[data-ui-priority="modal"] .game-menu,
+#workshop[data-ui-priority="dialogue"] .game-menu,
+#workshop[data-ui-priority="modal"] .expedition-report,
+#workshop[data-ui-priority="modal"] .expedition-report-notice,
+#workshop[data-ui-priority="dialogue"] .expedition-report,
+#workshop[data-ui-priority="dialogue"] .expedition-report-notice,
+#workshop[data-ui-priority="menu"] .expedition-report,
+#workshop[data-ui-priority="menu"] .expedition-report-notice { visibility: hidden; pointer-events: none; }
 .game-menu button, .game-menu .record-button, .game-menu .equipment-button, .game-menu .quest-button, .game-menu .adventurer-status-button, .game-menu .settings-button, .game-menu .material-ledger-button { position: static; min-width: 70px; padding: 8px 10px; border: 1px solid transparent; border-radius: 5px; color: #cbb99d; background: transparent; font-weight: 700; cursor: pointer; }
 .game-menu button:hover, .game-menu button:focus-visible { color: #ffe1a0; border-color: #765536; background: #302116; }
 .game-menu button.is-selected { color: #20140c; border-color: #f1c46f; background: #f1c46f; box-shadow: 0 0 14px #c6752d66; }

@@ -26,6 +26,7 @@ import { applySettings, clearSavedGame, loadSettings, saveSettings } from "./set
 import { adventurerStatusEntries } from "./adventurer-status.js";
 import { materialLedgerEntries, recordMaterialChange } from "./material-ledger.js";
 import { isTypingTarget, PANEL_SHORTCUTS, trapPanelFocus } from "./keyboard-navigation.js";
+import { activeUiPriority, uiVisibility } from "./ui-priority.js";
 
 const workshopElement = document.querySelector("#workshop");
 const titleScreen = document.querySelector("#title-screen");
@@ -174,6 +175,29 @@ const settingsResult = document.querySelector("#settings-result");
 const menuPanels = [...gameMenu.querySelectorAll("[data-menu-target]")]
   .map((button) => document.querySelector(`#${button.dataset.menuTarget}`))
   .filter(Boolean);
+
+function syncUiPriority() {
+  const priority = activeUiPriority({
+    modalOpen: !promotionReport.hidden || !traitDiscovery.hidden,
+    dialogueOpen: !dialogueElement.hidden,
+    menuPanelOpen: menuPanels.some((panel) => !panel.hidden),
+    expeditionReportAvailable: !expeditionReport.hidden || !openExpeditionReportButton.hidden
+  });
+  const visibility = uiVisibility(priority);
+  workshopElement.dataset.uiPriority = priority;
+  gameMenu.inert = !visibility.gameMenu;
+  gameMenu.setAttribute("aria-hidden", String(!visibility.gameMenu));
+  expeditionReport.inert = !visibility.expeditionReport;
+  expeditionReport.setAttribute("aria-hidden", String(!visibility.expeditionReport));
+  openExpeditionReportButton.inert = !visibility.expeditionReport;
+  openExpeditionReportButton.setAttribute("aria-hidden", String(!visibility.expeditionReport));
+}
+
+new MutationObserver(syncUiPriority).observe(workshopElement, {
+  subtree: true,
+  attributes: true,
+  attributeFilter: ["hidden", "class"]
+});
 
 function selectMenuScreen(panel) {
   for (const otherPanel of menuPanels) {
@@ -737,6 +761,7 @@ function renderExpeditionReport() {
   expeditionReport.hidden = !report || !expeditionReportOpen;
   openExpeditionReportButton.hidden = !report || expeditionReportOpen;
   newExpeditionReportBadge.hidden = !expeditionReportUnread;
+  syncUiPriority();
   if (!report) return;
 
   reportSummary.textContent = report.summary;
@@ -1247,6 +1272,7 @@ renderGuildStatus();
 render();
 renderTime();
 renderExpeditionReport();
+syncUiPriority();
 renderRepairOption();
 renderObjective();
 requestAnimationFrame(frame);
