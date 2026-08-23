@@ -91,6 +91,35 @@ header p { margin: 0; color: #aa9275; }
   100% { opacity: 0; scale: 1.35 1; }
 }
 .bench { right: 30px; bottom: 44px; width: 180px; height: 130px; background-position: 0 50%; }
+.bench-motion { position: absolute; z-index: 0; inset: 0; overflow: visible; pointer-events: none; }
+.bench-lantern { position: absolute; left: 34px; top: -26px; width: 20px; height: 31px; border: 2px solid #66503d; border-radius: 8px 8px 5px 5px; background: linear-gradient(90deg, #3c2b20 0 18%, #f6bd5c 22% 78%, #3c2b20 82%); box-shadow: inset 0 0 7px #fff1a2, 0 3px 5px #0009; transform-origin: 50% -18px; animation: bench-lantern-sway 3.4s ease-in-out infinite alternate; }
+.bench-lantern::before { content: ""; position: absolute; left: 7px; bottom: 29px; width: 3px; height: 20px; background: #4c392b; }
+.lantern-glow { position: absolute; left: 50%; top: 50%; width: 68px; height: 58px; border-radius: 50%; background: radial-gradient(circle, #ffc65e73, transparent 68%); filter: blur(5px); translate: -50% -45%; animation: bench-lantern-glow 1.8s ease-in-out infinite alternate; }
+.bench-tool { position: absolute; bottom: 38px; height: 7px; border-radius: 4px; background: linear-gradient(#9d8061, #513b2b); filter: drop-shadow(0 2px 2px #0009); transform-origin: 88% 50%; }
+.tool-hammer { left: 70px; width: 52px; rotate: -12deg; }
+.tool-hammer::before { content: ""; position: absolute; left: -7px; top: -6px; width: 16px; height: 18px; border-radius: 3px; background: linear-gradient(90deg, #4b4d4d, #a9a092 48%, #464747); }
+.tool-tongs { right: 19px; bottom: 30px; width: 48px; height: 4px; rotate: 17deg; background: #68635b; }
+.tool-tongs::after { content: ""; position: absolute; right: -1px; top: -4px; width: 13px; height: 10px; border: 3px solid #68635b; border-left: 0; border-radius: 0 8px 8px 0; }
+.bench.is-nearby .tool-hammer { animation: bench-hammer-tap 460ms cubic-bezier(.2, .8, .3, 1); }
+.bench.is-nearby .tool-tongs { animation: bench-tongs-shift 520ms ease-out; }
+@keyframes bench-lantern-sway {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(3deg); }
+}
+@keyframes bench-lantern-glow {
+  from { opacity: .62; scale: .92; }
+  to { opacity: .9; scale: 1.08; }
+}
+@keyframes bench-hammer-tap {
+  0%, 100% { transform: rotate(0); }
+  42% { transform: rotate(-14deg) translateY(-3px); }
+  72% { transform: rotate(4deg); }
+}
+@keyframes bench-tongs-shift {
+  0%, 100% { transform: translate(0); }
+  38% { transform: translate(-5px, -3px) rotate(-4deg); }
+  70% { transform: translate(2px, 0); }
+}
 .forge span, .anvil span, .bench span { position: absolute; z-index: 1; bottom: -12px; padding: 2px 5px; border-radius: 3px; background: #17100dba; text-shadow: 0 2px 3px #000; }
 .npc { position: absolute; left: 350px; top: 50px; width: 76px; height: 82px; display: grid; place-items: center; }
 .npc::before { content: ""; position: absolute; inset: 0; background-image: url("./assets/game-sprites.png"); background-size: 400% 300%; background-repeat: no-repeat; filter: drop-shadow(0 7px 7px #000a); transform-origin: 50% 100%; }
