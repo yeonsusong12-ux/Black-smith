@@ -19,6 +19,7 @@ import { loadGame, saveGame } from "./persistence.js";
 import { closePanel, openPanel, panelIsOpen } from "./panel-transition.js";
 import { guildOverview, INITIAL_GUILD_STATE } from "./guild.js";
 import { rankMeetsRequirement } from "./guild-unlocks.js";
+import { guildPromotionReport } from "./guild-promotion.js";
 
 const workshopElement = document.querySelector("#workshop");
 const titleScreen = document.querySelector("#title-screen");
@@ -111,6 +112,11 @@ const questSelectionResult = document.querySelector("#quest-selection-result");
 const guildRank = document.querySelector("#guild-rank");
 const guildReputation = document.querySelector("#guild-reputation");
 const guildNextRank = document.querySelector("#guild-next-rank");
+const promotionReport = document.querySelector("#guild-promotion-report");
+const promotionTitle = document.querySelector("#guild-promotion-title");
+const promotionSummary = document.querySelector("#guild-promotion-summary");
+const promotionUnlocks = document.querySelector("#guild-promotion-unlocks");
+const closePromotionButton = document.querySelector("#close-guild-promotion");
 
 function playCraftSuccess(button, result) {
   if (!result.crafted) return;
@@ -163,6 +169,26 @@ function renderGuildStatus() {
     if (article) article.hidden = !rankMeetsRequirement(overview.rank.id, recipe.requiredGuildRank);
   }
 }
+
+function showGuildPromotion(previousGuild, nextGuild) {
+  const report = guildPromotionReport(previousGuild, nextGuild, { quests: QUESTS, npcs: NPCS, recipes: RECIPES });
+  if (!report) return;
+  promotionTitle.textContent = report.rank.name;
+  promotionSummary.textContent = `${report.previousRank.name}에서 승급했습니다. 새 콘텐츠가 해금되었습니다.`;
+  promotionUnlocks.replaceChildren(...report.unlocks.map((unlock) => {
+    const item = document.createElement("li");
+    item.textContent = unlock;
+    return item;
+  }));
+  promotionReport.hidden = false;
+  pressedKeys.clear();
+  closePromotionButton.focus();
+}
+
+closePromotionButton.addEventListener("click", () => {
+  promotionReport.hidden = true;
+  advanceTimeButton.focus();
+});
 
 startGameButton.addEventListener("click", () => {
   titleScreen.hidden = true;
@@ -413,6 +439,7 @@ advanceTimeButton.addEventListener("click", () => {
       guild: guildState,
       report: result.npc.expedition.report
     });
+    const previousGuild = guildState;
     questProgress = reward.progress;
     guildState = reward.guild;
     inventory = reward.inventory;
@@ -420,6 +447,7 @@ advanceTimeButton.addEventListener("click", () => {
     if (result.npc.id === "thomas") visitorState = result.npc;
     else lukeState = result.npc;
     renderGuildStatus();
+    showGuildPromotion(previousGuild, guildState);
     const previousSelection = selectedQuest;
     selectedQuest = reRegisterCompletedQuest(QUESTS, selectedQuest, completedQuestId);
     if (previousSelection && !selectedQuest) {
@@ -616,6 +644,7 @@ function gameplayInputBlocked() {
     dialogueOpen: panelIsOpen(dialogueElement),
     workbenchOpen,
     traitDiscoveryOpen: !traitDiscovery.hidden,
+    promotionReportOpen: !promotionReport.hidden,
     questBoardOpen: panelIsOpen(questBoard),
     equipmentRecordsOpen: panelIsOpen(equipmentRecords)
   });
@@ -703,7 +732,7 @@ window.addEventListener("keydown", (event) => {
     queueMicrotask(persistGame);
     event.preventDefault();
     if (!titleScreen.hidden) return;
-    if (!traitDiscovery.hidden) return;
+    if (!traitDiscovery.hidden || !promotionReport.hidden) return;
     if (panelIsOpen(questBoard) || panelIsOpen(equipmentRecords)) return;
     if (workbenchOpen) {
       toggleWorkbench();

@@ -291,6 +291,14 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 .trait-discovery strong { color: #ffe1a0; font-size: 30px; text-shadow: 0 0 18px #e58a38; animation: trait-name-reveal 520ms 360ms cubic-bezier(.2, .85, .2, 1) both; }
 .trait-discovery span { max-width: 420px; margin: 14px 0 22px; color: #ead8b7; line-height: 1.55; animation: trait-step-reveal 320ms 680ms ease-out both; }
 .trait-discovery button { padding: 9px 24px; border: 1px solid #f1c46f; border-radius: 4px; color: #21150d; background: #f1c46f; font-weight: 700; cursor: pointer; animation: trait-step-reveal 280ms 860ms ease-out both; }
+.guild-promotion-report { position: absolute; z-index: 6; inset: 0; display: grid; place-content: center; justify-items: center; padding: 42px; text-align: center; background: radial-gradient(circle, #30411cf5, #10150df8 60%); font-family: system-ui; }
+.guild-promotion-report[hidden] { display: none; }
+.guild-promotion-report:not([hidden]) { animation: trait-backdrop-reveal 320ms ease-out both; }
+.guild-promotion-report > p { margin: 0 0 8px; color: #b7c895; font-size: 13px; font-weight: 700; letter-spacing: .16em; }
+.guild-promotion-report > strong { color: #f1c46f; font-size: 32px; text-shadow: 0 0 18px #8ca650; }
+.guild-promotion-report > span { margin: 10px 0 14px; color: #dfe6bd; }
+.guild-promotion-report ul { min-width: min(420px, 80vw); margin: 0 0 20px; padding: 14px 22px 14px 40px; border: 1px solid #71805c; border-radius: 6px; color: #edf0cf; background: #192015; text-align: left; line-height: 1.8; }
+.guild-promotion-report button { padding: 9px 20px; border: 1px solid #dfe6bd; border-radius: 4px; color: #182010; background: #dfe6bd; font-weight: 700; cursor: pointer; }
 @keyframes trait-backdrop-reveal {
   from { opacity: 0; }
   to { opacity: 1; }
