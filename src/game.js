@@ -4,6 +4,7 @@ import { NPCS } from "./data/npcs.js";
 import { MATERIALS } from "./data/materials.js";
 import { createVisitorElement, findVisitor } from "./visitor.js";
 import { dialogueStep } from "./dialogue.js";
+import { workbenchStep } from "./workbench.js";
 
 const workshopElement = document.querySelector("#workshop");
 const materialList = document.querySelector("#material-list");
@@ -25,6 +26,7 @@ const interactionMessage = document.querySelector("#interaction-message");
 const dialogueElement = document.querySelector("#dialogue");
 const dialogueSpeaker = document.querySelector("#dialogue-speaker");
 const dialogueLine = document.querySelector("#dialogue-line");
+const workbenchPanel = document.querySelector("#workbench-panel");
 const interactableElements = [...document.querySelectorAll("[data-interaction]")];
 const pressedKeys = new Set();
 const movementKeys = new Set(["w", "a", "s", "d"]);
@@ -32,6 +34,15 @@ let position = { x: 385, y: 350 };
 let previousTime = performance.now();
 let nearbyTarget = null;
 let dialogueIndex = -1;
+let workbenchOpen = false;
+
+function toggleWorkbench() {
+  const step = workbenchStep(workbenchOpen);
+  workbenchOpen = step.open;
+  workbenchPanel.hidden = !workbenchOpen;
+  interactionMessage.textContent = step.message;
+  pressedKeys.clear();
+}
 
 function advanceDialogue(npc) {
   const step = dialogueStep(npc.dialogue, dialogueIndex);
@@ -88,15 +99,23 @@ window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
   if (movementKeys.has(key)) {
     event.preventDefault();
-    pressedKeys.add(key);
+    if (!workbenchOpen) pressedKeys.add(key);
   }
   if (key === "e" && !event.repeat) {
     event.preventDefault();
+    if (workbenchOpen) {
+      toggleWorkbench();
+      return;
+    }
     const npc = nearbyTarget?.element.dataset.npcId
       ? findVisitor(NPCS, nearbyTarget.element.dataset.npcId)
       : null;
     if (npc) {
       advanceDialogue(npc);
+    } else if (nearbyTarget?.element.classList.contains("bench")) {
+      dialogueIndex = -1;
+      dialogueElement.hidden = true;
+      toggleWorkbench();
     } else {
       dialogueIndex = -1;
       dialogueElement.hidden = true;

@@ -31,6 +31,11 @@ header p { margin: 0; color: #aa9275; }
 .dialogue strong { color: #f1c46f; }
 .dialogue p { min-height: 2.6em; margin: 8px 0 5px; color: #f5e8d1; line-height: 1.45; }
 .dialogue small { display: block; color: #aa9275; text-align: right; }
+.workbench-panel { position: absolute; z-index: 3; left: 50%; top: 50%; width: min(430px, calc(100% - 36px)); translate: -50% -50%; padding: 20px; border: 2px solid #c28a4b; border-radius: 7px; background: #1d140ff5; box-shadow: 0 14px 40px #000c; font-family: system-ui; }
+.workbench-panel strong { color: #f1c46f; font-size: 18px; }
+.workbench-panel p { color: #e4d1b5; }
+.workbench-panel .empty-recipe { margin: 18px 0; padding: 18px; color: #aa9275; border: 1px dashed #765536; border-radius: 5px; text-align: center; }
+.workbench-panel small { display: block; color: #aa9275; text-align: right; }
 footer { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; color: #aa9275; font: 13px system-ui; }
 #interaction-message { flex: 1; margin: 0 20px; text-align: center; color: #d7bea0; }
 .keys { display: flex; gap: 6px; }
