@@ -8,6 +8,7 @@ import { dialogueStep } from "./dialogue.js";
 import { craft, discoverActivatedTrait, workbenchStep } from "./workbench.js";
 import { giveEquipment } from "./equipment.js";
 import { advanceExpedition, EXPEDITION_DURATION_HOURS, startExpedition } from "./expedition.js";
+import { currentObjective } from "./objective.js";
 
 const workshopElement = document.querySelector("#workshop");
 const materialList = document.querySelector("#material-list");
@@ -55,6 +56,7 @@ const traitDiscovery = document.querySelector("#trait-discovery");
 const traitDiscoveryTitle = document.querySelector("#trait-discovery-title");
 const traitDiscoveryDescription = document.querySelector("#trait-discovery-description");
 const closeTraitDiscoveryButton = document.querySelector("#close-trait-discovery");
+const objectiveText = document.querySelector("#objective-text");
 const interactableElements = [...document.querySelectorAll("[data-interaction]")];
 const pressedKeys = new Set();
 const movementKeys = new Set(["w", "a", "s", "d"]);
@@ -67,6 +69,15 @@ let ironSword = null;
 let fangSword = null;
 let talkedToThomas = false;
 let visitorState = visitor;
+
+function renderObjective() {
+  objectiveText.textContent = currentObjective({
+    talkedToThomas,
+    ironSword,
+    fangSword,
+    npc: visitorState
+  });
+}
 
 function renderExpeditionReport() {
   const report = visitorState?.expedition?.report;
@@ -109,6 +120,7 @@ advanceTimeButton.addEventListener("click", () => {
   }
   renderTime();
   renderExpeditionReport();
+  renderObjective();
 });
 
 craftIronSwordButton.addEventListener("click", () => {
@@ -119,6 +131,7 @@ craftIronSwordButton.addEventListener("click", () => {
   interactionMessage.textContent = result.message;
   craftIronSwordButton.disabled = Boolean(ironSword);
   renderMaterials();
+  renderObjective();
 });
 
 craftFangSwordButton.addEventListener("click", () => {
@@ -138,6 +151,7 @@ craftFangSwordButton.addEventListener("click", () => {
     interactionMessage.textContent = discovery.message;
     closeTraitDiscoveryButton.focus();
   }
+  renderObjective();
 });
 
 closeTraitDiscoveryButton.addEventListener("click", () => {
@@ -161,6 +175,7 @@ function advanceDialogue(npc) {
   dialogueSpeaker.textContent = step.open ? npc.name : "";
   dialogueLine.textContent = step.line ?? "";
   interactionMessage.textContent = step.open ? `${npc.name}와 대화 중입니다.` : `${npc.name}와 대화를 마쳤습니다.`;
+  renderObjective();
 }
 
 function interactionTargets() {
@@ -232,6 +247,7 @@ window.addEventListener("keydown", (event) => {
           nearbyTarget = null;
           visitorNotice.textContent = `${visitorState.name}가 철검을 들고 숲 원정을 떠났습니다.`;
           renderTime();
+          renderObjective();
         }
       } else if (npc.id === "thomas" && talkedToThomas && ironSword) {
         const result = giveEquipment(ironSword, visitorState);
@@ -242,6 +258,7 @@ window.addEventListener("keydown", (event) => {
         dialogueElement.hidden = true;
         const equipmentLabel = nearbyTarget.element.querySelector(".npc-equipment");
         if (equipmentLabel) equipmentLabel.textContent = `장비: ${visitorState.equipment.name}`;
+        renderObjective();
       } else {
         advanceDialogue(visitorState);
       }
@@ -263,4 +280,5 @@ window.addEventListener("blur", () => pressedKeys.clear());
 render();
 renderTime();
 renderExpeditionReport();
+renderObjective();
 requestAnimationFrame(frame);
