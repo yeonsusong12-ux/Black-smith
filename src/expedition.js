@@ -1,18 +1,28 @@
 export const EXPEDITION_DURATION_HOURS = 6;
 
-const FOREST_REPORT = Object.freeze({
-  summary: "숲 가장자리에서 늑대 무리와 조우했습니다.",
-  battles: 1,
-  kills: Object.freeze({ wolf: 2 }),
-  injuries: 0,
-  loot: Object.freeze({ wolfFang: 1 })
+const FOREST_REPORTS = Object.freeze({
+  "iron-sword": Object.freeze({
+    summary: "철검의 긴 사거리를 살려 늑대 무리를 정면으로 물리쳤습니다.",
+    battles: 1,
+    kills: Object.freeze({ wolf: 2 }),
+    injuries: 0,
+    loot: Object.freeze({ wolfFang: 1 })
+  }),
+  "iron-dagger": Object.freeze({
+    summary: "단검으로 빠르게 파고들어 늑대를 쓰러뜨렸지만 팔을 다쳤습니다.",
+    battles: 1,
+    kills: Object.freeze({ wolf: 1 }),
+    injuries: 1,
+    loot: Object.freeze({ wolfFang: 1 })
+  })
 });
 
 function recordExpeditionResult(npc, expedition) {
+  const equipmentReport = FOREST_REPORTS[npc.equipment.id] ?? FOREST_REPORTS["iron-sword"];
   const report = {
-    ...FOREST_REPORT,
-    kills: { ...FOREST_REPORT.kills },
-    loot: { ...FOREST_REPORT.loot }
+    ...equipmentReport,
+    kills: { ...equipmentReport.kills },
+    loot: { ...equipmentReport.loot }
   };
   const combatRecord = {
     type: "combat",
@@ -20,7 +30,7 @@ function recordExpeditionResult(npc, expedition) {
     battles: report.battles,
     kills: { ...report.kills },
     injuries: report.injuries,
-    description: "토마스가 늑대 2마리를 쓰러뜨렸습니다."
+    description: `${npc.name}가 ${npc.equipment.name}으로 늑대 ${report.kills.wolf}마리를 쓰러뜨렸습니다.`
   };
 
   return {

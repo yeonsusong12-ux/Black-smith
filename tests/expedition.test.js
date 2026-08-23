@@ -51,7 +51,7 @@ test("귀환 시 원정 결과를 만들고 철검에 전투 기록을 보존한
   const returned = advanceExpedition(departed, EXPEDITION_DURATION_HOURS);
 
   assert.deepEqual(returned.npc.expedition.report, {
-    summary: "숲 가장자리에서 늑대 무리와 조우했습니다.",
+    summary: "철검의 긴 사거리를 살려 늑대 무리를 정면으로 물리쳤습니다.",
     battles: 1,
     kills: { wolf: 2 },
     injuries: 0,
@@ -64,10 +64,29 @@ test("귀환 시 원정 결과를 만들고 철검에 전투 기록을 보존한
     battles: 1,
     kills: { wolf: 2 },
     injuries: 0,
-    description: "토마스가 늑대 2마리를 쓰러뜨렸습니다."
+    description: "토마스가 철검으로 늑대 2마리를 쓰러뜨렸습니다."
   });
   assert.equal(departed.equipment.history.length, 1);
   assert.deepEqual(returned.npc.expedition.report.loot, { wolfFang: 1 });
+});
+
+test("단검을 선택하면 철검과 다른 원정 결과와 전투 기록을 만든다", () => {
+  const departed = startExpedition({
+    id: "thomas",
+    name: "토마스",
+    equipment: { id: "iron-dagger", name: "단검" }
+  }).npc;
+
+  const returned = advanceExpedition(departed, EXPEDITION_DURATION_HOURS);
+
+  assert.equal(returned.npc.expedition.report.kills.wolf, 1);
+  assert.equal(returned.npc.expedition.report.injuries, 1);
+  assert.deepEqual(returned.npc.expedition.report.loot, { wolfFang: 1 });
+  assert.match(returned.npc.expedition.report.summary, /단검/);
+  assert.equal(
+    returned.npc.equipment.history[0].description,
+    "토마스가 단검으로 늑대 1마리를 쓰러뜨렸습니다."
+  );
 });
 
 test("원정 중이 아니면 시간을 진행해도 상태를 바꾸지 않는다", () => {

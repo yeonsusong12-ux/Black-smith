@@ -28,6 +28,17 @@ test("철 2개와 나무 1개로 철검을 제작한다", () => {
   });
 });
 
+test("철 1개와 나무 1개로 단검을 제작한다", () => {
+  const result = craft(RECIPES.ironDagger, { iron: 3, wood: 2 });
+
+  assert.deepEqual(result, {
+    crafted: true,
+    inventory: { iron: 2, wood: 1 },
+    item: { id: "iron-dagger", name: "단검" },
+    message: "단검을 제작했습니다."
+  });
+});
+
 test("재료가 부족하면 철검을 제작하지 않는다", () => {
   const inventory = { iron: 1, wood: 2 };
   const result = craft(RECIPES.ironSword, inventory);

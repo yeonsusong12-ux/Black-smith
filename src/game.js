@@ -40,6 +40,7 @@ const dialogueSpeaker = document.querySelector("#dialogue-speaker");
 const dialogueLine = document.querySelector("#dialogue-line");
 const workbenchPanel = document.querySelector("#workbench-panel");
 const craftIronSwordButton = document.querySelector("#craft-iron-sword");
+const craftIronDaggerButton = document.querySelector("#craft-iron-dagger");
 const craftFangSwordButton = document.querySelector("#craft-fang-sword");
 const craftResult = document.querySelector("#craft-result");
 const visitorNotice = document.querySelector(".visitor-notice");
@@ -66,6 +67,7 @@ let nearbyTarget = null;
 let dialogueIndex = -1;
 let workbenchOpen = false;
 let ironSword = null;
+let ironDagger = null;
 let fangSword = null;
 let talkedToThomas = false;
 let visitorState = visitor;
@@ -74,6 +76,7 @@ function renderObjective() {
   objectiveText.textContent = currentObjective({
     talkedToThomas,
     ironSword,
+    ironDagger,
     fangSword,
     npc: visitorState
   });
@@ -92,7 +95,7 @@ function renderExpeditionReport() {
   reportLoot.textContent = Object.entries(report.loot ?? {})
     .map(([materialId, quantity]) => `${MATERIALS[materialId]?.name ?? materialId} ${quantity}개`)
     .join(", ");
-  equipmentHistory.textContent = `철검 전투 기록 · ${latestRecord.description}`;
+  equipmentHistory.textContent = `${visitorState.equipment.name} 전투 기록 · ${latestRecord.description}`;
 }
 
 function renderTime() {
@@ -124,12 +127,27 @@ advanceTimeButton.addEventListener("click", () => {
 });
 
 craftIronSwordButton.addEventListener("click", () => {
+  if (ironDagger) return;
   const result = craft(RECIPES.ironSword, inventory);
   inventory = result.inventory;
   ironSword = result.item ?? ironSword;
   craftResult.textContent = result.message;
   interactionMessage.textContent = result.message;
   craftIronSwordButton.disabled = Boolean(ironSword);
+  craftIronDaggerButton.disabled = Boolean(ironSword);
+  renderMaterials();
+  renderObjective();
+});
+
+craftIronDaggerButton.addEventListener("click", () => {
+  if (ironSword) return;
+  const result = craft(RECIPES.ironDagger, inventory);
+  inventory = result.inventory;
+  ironDagger = result.item ?? ironDagger;
+  craftResult.textContent = result.message;
+  interactionMessage.textContent = result.message;
+  craftIronDaggerButton.disabled = Boolean(ironDagger);
+  craftIronSwordButton.disabled = Boolean(ironDagger);
   renderMaterials();
   renderObjective();
 });
@@ -245,13 +263,15 @@ window.addEventListener("keydown", (event) => {
         if (result.departed) {
           nearbyTarget.element.remove();
           nearbyTarget = null;
-          visitorNotice.textContent = `${visitorState.name}가 철검을 들고 숲 원정을 떠났습니다.`;
+          visitorNotice.textContent = `${visitorState.name}가 ${visitorState.equipment.name}을 들고 숲 원정을 떠났습니다.`;
           renderTime();
           renderObjective();
         }
-      } else if (npc.id === "thomas" && talkedToThomas && ironSword) {
-        const result = giveEquipment(ironSword, visitorState);
-        ironSword = result.item;
+      } else if (npc.id === "thomas" && talkedToThomas && (ironSword || ironDagger)) {
+        const selectedWeapon = ironSword ?? ironDagger;
+        const result = giveEquipment(selectedWeapon, visitorState);
+        if (ironSword) ironSword = result.item;
+        if (ironDagger) ironDagger = result.item;
         visitorState = result.npc;
         interactionMessage.textContent = result.message;
         dialogueIndex = -1;
