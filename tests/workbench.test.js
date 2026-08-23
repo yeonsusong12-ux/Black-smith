@@ -26,6 +26,8 @@ test("철 2개와 나무 1개로 철검을 제작하고 제작일을 기록한�
     item: {
       id: "iron-sword",
       name: "철검",
+      durability: 100,
+      maxDurability: 100,
       craftedAt: "2026-08-23T09:30:00.000Z",
       history: [{ type: "crafted", occurredAt: "2026-08-23T09:30:00.000Z", description: "대장간에서 제작했습니다." }]
     },

@@ -51,6 +51,7 @@ const reportSummary = document.querySelector("#report-summary");
 const reportBattles = document.querySelector("#report-battles");
 const reportKills = document.querySelector("#report-kills");
 const reportInjuries = document.querySelector("#report-injuries");
+const reportDurability = document.querySelector("#report-durability");
 const reportLoot = document.querySelector("#report-loot");
 const equipmentHistory = document.querySelector("#equipment-history");
 const traitDiscovery = document.querySelector("#trait-discovery");
@@ -94,7 +95,7 @@ function renderEquipmentRecords() {
     const article = document.createElement("article");
     const traitText = record.trait ? `${record.trait.name} · ${record.trait.description}` : "발견된 특성 없음";
     const craftedAtText = record.craftedAt ? record.craftedAt.replace("T", " ").slice(0, 16) : "기록 없음";
-    article.innerHTML = `<strong>${record.name}</strong><dl><div><dt>제작일</dt><dd>${craftedAtText}</dd></div><div><dt>사용자</dt><dd>${record.userName}</dd></div><div><dt>원정</dt><dd>${record.expeditionCount}회</dd></div><div><dt>처치</dt><dd>${record.kills}회</dd></div><div><dt>특성</dt><dd>${traitText}</dd></div></dl><ol></ol>`;
+    article.innerHTML = `<strong>${record.name}</strong><dl><div><dt>제작일</dt><dd>${craftedAtText}</dd></div><div><dt>사용자</dt><dd>${record.userName}</dd></div><div><dt>내구도</dt><dd>${record.durability}/${record.maxDurability}</dd></div><div><dt>원정</dt><dd>${record.expeditionCount}회</dd></div><div><dt>처치</dt><dd>${record.kills}회</dd></div><div><dt>특성</dt><dd>${traitText}</dd></div></dl><ol></ol>`;
     const historyList = article.querySelector("ol");
     for (const entry of record.history) {
       const line = document.createElement("li");
@@ -142,6 +143,7 @@ function renderExpeditionReport() {
   reportBattles.textContent = `${report.battles}회`;
   reportKills.textContent = `늑대 ${report.kills.wolf ?? 0}마리`;
   reportInjuries.textContent = `${report.injuries}회`;
+  reportDurability.textContent = `${report.durabilityAfter}/${report.maxDurability} (-${report.durabilityLoss})`;
   reportLoot.textContent = Object.entries(report.loot ?? {})
     .map(([materialId, quantity]) => `${MATERIALS[materialId]?.name ?? materialId} ${quantity}개`)
     .join(", ");

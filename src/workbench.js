@@ -67,6 +67,8 @@ export function craft(recipe, inventory, craftedAt = new Date().toISOString()) {
   const item = {
     id: recipe.id,
     name: recipe.name,
+    durability: 100,
+    maxDurability: 100,
     craftedAt,
     history: [
       {

@@ -60,6 +60,8 @@ export function equipmentRecord(item, userName = "사용자 없음") {
 
   return {
     name: item.name,
+    durability: item.durability ?? item.maxDurability ?? 100,
+    maxDurability: item.maxDurability ?? 100,
     craftedAt: item.craftedAt ?? history.find((record) => record.type === "crafted")?.occurredAt ?? null,
     userName,
     expeditionCount: expeditions.length,

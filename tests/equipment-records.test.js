@@ -15,10 +15,19 @@ test("장비 기록에서 사용자·원정·처치·특성을 요약한다", ()
   const record = equipmentRecord(given.npc.equipment, given.npc.name);
 
   assert.equal(record.userName, "토마스");
+  assert.equal(record.durability, 100);
+  assert.equal(record.maxDurability, 100);
   assert.equal(record.expeditionCount, 1);
   assert.equal(record.kills, 3);
   assert.equal(record.trait.name, "늑대의 본능");
   assert.equal(record.history.at(-1).type, "combat");
+});
+
+test("장비 기록에서 현재 내구도와 최대 내구도를 요약한다", () => {
+  const record = equipmentRecord({ name: "닳은 철검", durability: 73, maxDurability: 100 });
+
+  assert.equal(record.durability, 73);
+  assert.equal(record.maxDurability, 100);
 });
 
 test("장비가 없으면 기록을 만들지 않는다", () => {

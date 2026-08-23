@@ -6,6 +6,7 @@ const FOREST_REPORTS = Object.freeze({
     battles: 1,
     kills: Object.freeze({ wolf: 2 }),
     injuries: 0,
+    durabilityLoss: 12,
     loot: Object.freeze({ wolfFang: 1 })
   }),
   "iron-dagger": Object.freeze({
@@ -13,16 +14,23 @@ const FOREST_REPORTS = Object.freeze({
     battles: 1,
     kills: Object.freeze({ wolf: 1 }),
     injuries: 1,
+    durabilityLoss: 20,
     loot: Object.freeze({ wolfFang: 1 })
   })
 });
 
 function recordExpeditionResult(npc, expedition) {
   const equipmentReport = FOREST_REPORTS[npc.equipment.id] ?? FOREST_REPORTS["iron-sword"];
+  const durabilityBefore = npc.equipment.durability ?? npc.equipment.maxDurability ?? 100;
+  const maxDurability = npc.equipment.maxDurability ?? 100;
+  const durabilityAfter = Math.max(0, durabilityBefore - equipmentReport.durabilityLoss);
   const report = {
     ...equipmentReport,
     kills: { ...equipmentReport.kills },
-    loot: { ...equipmentReport.loot }
+    loot: { ...equipmentReport.loot },
+    durabilityLoss: durabilityBefore - durabilityAfter,
+    durabilityAfter,
+    maxDurability
   };
   const combatRecord = {
     type: "combat",
@@ -30,13 +38,18 @@ function recordExpeditionResult(npc, expedition) {
     battles: report.battles,
     kills: { ...report.kills },
     injuries: report.injuries,
-    description: `${npc.name}가 ${npc.equipment.name}으로 늑대 ${report.kills.wolf}마리를 쓰러뜨렸습니다.`
+    durabilityBefore,
+    durabilityAfter,
+    durabilityLoss: report.durabilityLoss,
+    description: `${npc.name}가 ${npc.equipment.name}으로 늑대 ${report.kills.wolf}마리를 쓰러뜨렸습니다. 내구도 ${durabilityBefore} → ${durabilityAfter}.`
   };
 
   return {
     ...npc,
     equipment: {
       ...npc.equipment,
+      durability: durabilityAfter,
+      maxDurability,
       history: [...(npc.equipment.history ?? []), combatRecord]
     },
     expedition: { ...expedition, report }
