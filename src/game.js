@@ -23,6 +23,21 @@ const startGameButton = document.querySelector("#start-game");
 const materialList = document.querySelector("#material-list");
 const savedGame = loadGame(window.localStorage);
 let inventory = savedGame?.inventory ?? Object.fromEntries(Object.values(MATERIALS).map((material) => [material.id, material.quantity]));
+let renderedInventory = null;
+
+function playStateFeedback(element, className = "is-updated") {
+  if (!element) return;
+  element.classList.remove(className);
+  void element.offsetWidth;
+  element.classList.add(className);
+  element.addEventListener("animationend", () => element.classList.remove(className), { once: true });
+}
+
+function setButtonDisabled(button, disabled, announceChange = true) {
+  const changed = button.disabled !== disabled;
+  button.disabled = disabled;
+  if (changed && announceChange) playStateFeedback(button, "is-state-changed");
+}
 
 function renderMaterials() {
   materialList.replaceChildren();
@@ -30,8 +45,13 @@ function renderMaterials() {
     const item = document.createElement("li");
     item.title = material.description;
     item.innerHTML = `<span>${material.name}</span><strong>${inventory[material.id]}개</strong>`;
+    if (renderedInventory && renderedInventory[material.id] !== inventory[material.id]) {
+      item.classList.add("is-updated");
+      item.addEventListener("animationend", () => item.classList.remove("is-updated"), { once: true });
+    }
     materialList.append(item);
   }
+  renderedInventory = { ...inventory };
 }
 
 renderMaterials();
@@ -139,12 +159,12 @@ function persistGame() {
 
 function restoreGameView() {
   const primaryWeapon = ironSword ?? ironDagger ?? huntingSpear;
-  craftIronSwordButton.disabled = Boolean(primaryWeapon);
-  craftIronDaggerButton.disabled = Boolean(primaryWeapon);
-  craftHuntingSpearButton.disabled = Boolean(primaryWeapon);
-  craftFangSwordButton.disabled = Boolean(fangSword);
-  craftTuskSpearButton.disabled = Boolean(tuskSpear);
-  craftTrinketDaggerButton.disabled = Boolean(trinketDagger);
+  setButtonDisabled(craftIronSwordButton, Boolean(primaryWeapon), false);
+  setButtonDisabled(craftIronDaggerButton, Boolean(primaryWeapon), false);
+  setButtonDisabled(craftHuntingSpearButton, Boolean(primaryWeapon), false);
+  setButtonDisabled(craftFangSwordButton, Boolean(fangSword), false);
+  setButtonDisabled(craftTuskSpearButton, Boolean(tuskSpear), false);
+  setButtonDisabled(craftTrinketDaggerButton, Boolean(trinketDagger), false);
   if (selectedQuest) questSelectionResult.textContent = `${selectedQuest.title} 의뢰를 선택했습니다.`;
   renderNpcTrust(visitorState);
   renderNpcTrust(lukeState);
@@ -189,10 +209,10 @@ function renderRepairOption() {
   const equipment = visitorState?.equipment;
   const durability = equipment?.durability ?? equipment?.maxDurability ?? 100;
   const maxDurability = equipment?.maxDurability ?? 100;
-  repairEquipmentButton.disabled = !equipment || durability >= maxDurability || inventory.iron < 1;
-  modifyEquipmentButton.disabled = !equipment
+  setButtonDisabled(repairEquipmentButton, !equipment || durability >= maxDurability || inventory.iron < 1);
+  setButtonDisabled(modifyEquipmentButton, !equipment
     || inventory.wolfFang < 1
-    || (equipment.modifications ?? []).some(({ id }) => id === MODIFICATION_RULES.wolfFangEdge.id);
+    || (equipment.modifications ?? []).some(({ id }) => id === MODIFICATION_RULES.wolfFangEdge.id));
 }
 
 function renderEquipmentRecords() {
@@ -275,7 +295,7 @@ closeEquipmentRecordsButton.addEventListener("click", () => {
 });
 
 function renderObjective() {
-  objectiveText.textContent = currentObjective({
+  const nextObjective = currentObjective({
     talkedToThomas,
     ironSword,
     ironDagger,
@@ -283,6 +303,9 @@ function renderObjective() {
     fangSword,
     npc: visitorState
   });
+  const changed = objectiveText.textContent && objectiveText.textContent !== nextObjective;
+  objectiveText.textContent = nextObjective;
+  if (changed) playStateFeedback(objectiveText);
 }
 
 function renderExpeditionReport() {
@@ -331,12 +354,15 @@ function renderTime() {
     ?? [visitorState, lukeState].find((npc) => npc?.expedition?.status === "returned");
   const expedition = expeditionNpc?.expedition;
   const isAway = expedition?.status === "away";
-  advanceTimeButton.disabled = !isAway;
-  timeStatus.textContent = isAway
+  const previousStatus = timeStatus.textContent;
+  setButtonDisabled(advanceTimeButton, !isAway);
+  const nextStatus = isAway
     ? `원정 경과 ${expedition.elapsedHours}/${EXPEDITION_DURATION_HOURS}시간`
     : expedition?.status === "returned"
       ? `${expeditionNpc.name} 귀환`
       : "원정 대기";
+  timeStatus.textContent = nextStatus;
+  if (previousStatus && previousStatus !== nextStatus) playStateFeedback(timeStatus);
 }
 
 advanceTimeButton.addEventListener("click", () => {
@@ -392,9 +418,9 @@ craftIronSwordButton.addEventListener("click", () => {
   playCraftSuccess(craftIronSwordButton, result);
   craftResult.textContent = result.message;
   interactionMessage.textContent = result.message;
-  craftIronSwordButton.disabled = Boolean(ironSword);
-  craftIronDaggerButton.disabled = Boolean(ironSword);
-  craftHuntingSpearButton.disabled = Boolean(ironSword);
+  setButtonDisabled(craftIronSwordButton, Boolean(ironSword));
+  setButtonDisabled(craftIronDaggerButton, Boolean(ironSword));
+  setButtonDisabled(craftHuntingSpearButton, Boolean(ironSword));
   renderMaterials();
   renderObjective();
 });
@@ -407,9 +433,9 @@ craftIronDaggerButton.addEventListener("click", () => {
   playCraftSuccess(craftIronDaggerButton, result);
   craftResult.textContent = result.message;
   interactionMessage.textContent = result.message;
-  craftIronDaggerButton.disabled = Boolean(ironDagger);
-  craftIronSwordButton.disabled = Boolean(ironDagger);
-  craftHuntingSpearButton.disabled = Boolean(ironDagger);
+  setButtonDisabled(craftIronDaggerButton, Boolean(ironDagger));
+  setButtonDisabled(craftIronSwordButton, Boolean(ironDagger));
+  setButtonDisabled(craftHuntingSpearButton, Boolean(ironDagger));
   renderMaterials();
   renderObjective();
 });
@@ -422,9 +448,9 @@ craftHuntingSpearButton.addEventListener("click", () => {
   playCraftSuccess(craftHuntingSpearButton, result);
   craftResult.textContent = result.message;
   interactionMessage.textContent = result.message;
-  craftHuntingSpearButton.disabled = Boolean(huntingSpear);
-  craftIronSwordButton.disabled = Boolean(huntingSpear);
-  craftIronDaggerButton.disabled = Boolean(huntingSpear);
+  setButtonDisabled(craftHuntingSpearButton, Boolean(huntingSpear));
+  setButtonDisabled(craftIronSwordButton, Boolean(huntingSpear));
+  setButtonDisabled(craftIronDaggerButton, Boolean(huntingSpear));
   renderMaterials();
   renderObjective();
 });
@@ -436,7 +462,7 @@ craftFangSwordButton.addEventListener("click", () => {
   playCraftSuccess(craftFangSwordButton, result);
   craftResult.textContent = result.message;
   interactionMessage.textContent = result.message;
-  craftFangSwordButton.disabled = Boolean(fangSword);
+  setButtonDisabled(craftFangSwordButton, Boolean(fangSword));
   renderMaterials();
   const discovery = discoverActivatedTrait(fangSword);
   if (discovery) {
@@ -458,7 +484,7 @@ craftTuskSpearButton.addEventListener("click", () => {
   playCraftSuccess(craftTuskSpearButton, result);
   craftResult.textContent = result.message;
   interactionMessage.textContent = result.message;
-  craftTuskSpearButton.disabled = Boolean(tuskSpear);
+  setButtonDisabled(craftTuskSpearButton, Boolean(tuskSpear));
   renderMaterials();
   const discovery = discoverActivatedTrait(tuskSpear);
   if (discovery) {
@@ -479,7 +505,7 @@ craftTrinketDaggerButton.addEventListener("click", () => {
   playCraftSuccess(craftTrinketDaggerButton, result);
   craftResult.textContent = result.message;
   interactionMessage.textContent = result.message;
-  craftTrinketDaggerButton.disabled = Boolean(trinketDagger);
+  setButtonDisabled(craftTrinketDaggerButton, Boolean(trinketDagger));
   renderMaterials();
   const discovery = discoverActivatedTrait(trinketDagger);
   if (discovery) {
