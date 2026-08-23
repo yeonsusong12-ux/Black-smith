@@ -35,6 +35,48 @@ test("핵심 진행, 재료, NPC와 장비 기록을 저장하고 복원한다",
   assert.deepEqual(loadGame(storage), state);
 });
 
+test("길드 데이터가 없는 기존 저장값은 견습 길드 상태로 마이그레이션한다", () => {
+  const legacyState = {
+    talkedToThomas: true,
+    inventory: { iron: 1, wood: 2 }
+  };
+  const storage = memoryStorage(JSON.stringify({ version: SAVE_VERSION, state: legacyState }));
+
+  assert.deepEqual(loadGame(storage), {
+    ...legacyState,
+    guildState: {
+      reputation: 0,
+      highestReputation: 0,
+      rankId: "apprentice",
+      record: {
+        completedQuests: 0,
+        successfulQuests: 0,
+        cumulativeReputation: 0,
+        highestRankId: "apprentice"
+      }
+    }
+  });
+});
+
+test("일부 길드 데이터만 있는 저장값도 누락된 길드 기록을 안전하게 보완한다", () => {
+  const storage = memoryStorage(JSON.stringify({
+    version: SAVE_VERSION,
+    state: { guildState: { reputation: 4, record: { completedQuests: 2 } } }
+  }));
+
+  assert.deepEqual(loadGame(storage).guildState, {
+    reputation: 4,
+    highestReputation: 0,
+    rankId: "apprentice",
+    record: {
+      completedQuests: 2,
+      successfulQuests: 0,
+      cumulativeReputation: 0,
+      highestRankId: "apprentice"
+    }
+  });
+});
+
 test("손상되었거나 다른 버전인 저장값은 복원하지 않는다", () => {
   assert.equal(loadGame(memoryStorage("not-json")), null);
   assert.equal(loadGame(memoryStorage(JSON.stringify({ version: SAVE_VERSION + 1, state: {} }))), null);
