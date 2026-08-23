@@ -20,6 +20,7 @@ import { closePanel, openPanel, panelIsOpen } from "./panel-transition.js";
 import { guildActivityLog, guildOverview, guildRecord, INITIAL_GUILD_STATE } from "./guild.js";
 import { guildUnlockState } from "./guild-unlocks.js";
 import { guildPromotionReport } from "./guild-promotion.js";
+import { tutorialProgress } from "./tutorial.js";
 
 const workshopElement = document.querySelector("#workshop");
 const titleScreen = document.querySelector("#title-screen");
@@ -100,6 +101,9 @@ const traitDiscoveryTitle = document.querySelector("#trait-discovery-title");
 const traitDiscoveryDescription = document.querySelector("#trait-discovery-description");
 const closeTraitDiscoveryButton = document.querySelector("#close-trait-discovery");
 const objectiveText = document.querySelector("#objective-text");
+const tutorialElement = document.querySelector("#tutorial");
+const tutorialStep = document.querySelector("#tutorial-step");
+const tutorialText = document.querySelector("#tutorial-text");
 const openEquipmentRecordsButton = document.querySelector("#open-equipment-records");
 const closeEquipmentRecordsButton = document.querySelector("#close-equipment-records");
 const equipmentRecords = document.querySelector("#equipment-records");
@@ -152,6 +156,24 @@ let selectedQuest = savedGame?.selectedQuest ?? null;
 let questProgress = normalizeQuestProgress(QUESTS, savedGame?.questProgress);
 let guildState = savedGame?.guildState ?? { ...INITIAL_GUILD_STATE };
 let latestReportNpcId = lukeState?.expedition?.report ? "luke" : "thomas";
+let tutorialState = savedGame?.tutorialState ?? { active: !savedGame, moved: false };
+
+function renderTutorial() {
+  const primaryWeapon = ironSword ?? ironDagger ?? huntingSpear;
+  const progress = tutorialProgress({
+    ...tutorialState,
+    talked: talkedToThomas,
+    crafted: Boolean(primaryWeapon || visitorState?.equipment),
+    expeditionStarted: Boolean(visitorState?.expedition)
+  });
+  tutorialElement.hidden = !progress;
+  if (!progress) {
+    if (tutorialState.active) tutorialState = { ...tutorialState, active: false };
+    return;
+  }
+  tutorialStep.textContent = `${progress.current} / ${progress.total}`;
+  tutorialText.textContent = progress.instruction;
+}
 
 function renderGuildStatus() {
   const overview = guildOverview(guildState);
@@ -228,6 +250,7 @@ function persistGame() {
     selectedQuest,
     questProgress,
     guildState,
+    tutorialState,
     equipment: { ironSword, ironDagger, huntingSpear, fangSword, tuskSpear, trinketDagger }
   });
 }
@@ -388,6 +411,7 @@ function renderObjective() {
   const changed = objectiveText.textContent && objectiveText.textContent !== nextObjective;
   objectiveText.textContent = nextObjective;
   if (changed) playStateFeedback(objectiveText);
+  renderTutorial();
 }
 
 function renderExpeditionReport() {
@@ -738,7 +762,12 @@ function frame(currentTime) {
   const deltaSeconds = Math.min((currentTime - previousTime) / 1000, 0.05);
   previousTime = currentTime;
   if (pressedKeys.size > 0) {
+    const previousPosition = position;
     position = movePlayer(position, pressedKeys, deltaSeconds);
+    if (tutorialState.active && !tutorialState.moved && (position.x !== previousPosition.x || position.y !== previousPosition.y)) {
+      tutorialState = { ...tutorialState, moved: true };
+      renderTutorial();
+    }
     renderNeeded = true;
   }
   if (renderNeeded) {
