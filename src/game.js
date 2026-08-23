@@ -132,6 +132,8 @@ const equipmentRecordTrait = document.querySelector("#equipment-record-trait");
 const equipmentRecordDurability = document.querySelector("#equipment-record-durability");
 const equipmentRecordSort = document.querySelector("#equipment-record-sort");
 const equipmentRecordCount = document.querySelector("#equipment-record-count");
+const equipmentRecordFilters = document.querySelector("#equipment-record-filters");
+const toggleEquipmentRecordFiltersButton = document.querySelector("#toggle-equipment-record-filters");
 const openEquipmentManagementButton = document.querySelector("#open-equipment-management");
 const closeEquipmentManagementButton = document.querySelector("#close-equipment-management");
 const equipmentManagement = document.querySelector("#equipment-management");
@@ -663,7 +665,7 @@ function renderEquipmentRecords() {
     const traitText = record.trait ? `${record.trait.name} · ${record.trait.description}` : "발견된 특성 없음";
     const craftedAtText = record.craftedAt ? record.craftedAt.replace("T", " ").slice(0, 16) : "기록 없음";
     const modificationText = record.modifications.map(({ name }) => name).join(", ") || "개조 없음";
-    article.innerHTML = `<strong></strong><dl><div><dt>제작일</dt><dd>${craftedAtText}</dd></div><div><dt>사용자</dt><dd>${record.userName}</dd></div><div><dt>내구도</dt><dd>${record.durability}/${record.maxDurability}</dd></div><div><dt>원정</dt><dd>${record.expeditionCount}회</dd></div><div><dt>처치</dt><dd>${record.kills}회</dd></div><div><dt>특성</dt><dd>${traitText}</dd></div><div><dt>개조</dt><dd>${modificationText}</dd></div></dl><div class="nickname-controls"></div><ol></ol>`;
+    article.innerHTML = `<header><strong></strong><span class="equipment-record-durability">내구도 ${record.durability}/${record.maxDurability}</span></header><p class="equipment-record-meta">사용자 ${record.userName} · 원정 ${record.expeditionCount}회 · 처치 ${record.kills}회</p><dl><div><dt>제작일</dt><dd>${craftedAtText}</dd></div><div><dt>특성</dt><dd>${traitText}</dd></div><div><dt>개조</dt><dd>${modificationText}</dd></div></dl><div class="nickname-controls"></div><details class="equipment-record-history"><summary>전체 이력 ${record.history.length}건</summary><ol></ol></details>`;
     article.querySelector("strong").textContent = record.nickname ? `${record.nickname} · ${record.name}` : record.name;
     const nicknameControls = article.querySelector(".nickname-controls");
     if (record.canNickname) {
@@ -713,6 +715,13 @@ function renderEquipmentRecords() {
 for (const control of [equipmentRecordType, equipmentRecordUser, equipmentRecordTrait, equipmentRecordDurability, equipmentRecordSort]) {
   control.addEventListener("change", renderEquipmentRecords);
 }
+
+toggleEquipmentRecordFiltersButton.addEventListener("click", () => {
+  const willCollapse = !equipmentRecordFilters.hidden;
+  equipmentRecordFilters.hidden = willCollapse;
+  toggleEquipmentRecordFiltersButton.setAttribute("aria-expanded", String(!willCollapse));
+  toggleEquipmentRecordFiltersButton.textContent = willCollapse ? "펼치기" : "접기";
+});
 
 function looseEquipmentItems() {
   return [ironSword, ironDagger, huntingSpear, fangSword, tuskSpear, trinketDagger].filter(Boolean);

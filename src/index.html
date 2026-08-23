@@ -239,7 +239,11 @@
             <strong id="equipment-records-title">장비 기록</strong>
             <button id="close-equipment-records" type="button" aria-label="장비 기록 닫기">닫기</button>
           </header>
-          <div class="equipment-record-filters" aria-label="장비 기록 필터와 정렬">
+          <div class="equipment-record-filter-heading">
+            <span id="equipment-record-filter-summary">필터와 정렬</span>
+            <button id="toggle-equipment-record-filters" type="button" aria-expanded="true" aria-controls="equipment-record-filters">접기</button>
+          </div>
+          <div id="equipment-record-filters" class="equipment-record-filters" aria-labelledby="equipment-record-filter-summary">
             <label>종류 <select id="equipment-record-type"><option value="all">전체</option><option value="sword">검</option><option value="dagger">단검</option><option value="spear">창</option></select></label>
             <label>사용자 <select id="equipment-record-user"><option value="all">전체</option></select></label>
             <label>특성 <select id="equipment-record-trait"><option value="all">전체</option><option value="discovered">발견됨</option><option value="undiscovered">미발견</option></select></label>
