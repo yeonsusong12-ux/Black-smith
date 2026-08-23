@@ -2,10 +2,16 @@ export function findVisitor(npcs, visitorId) {
   return npcs[visitorId] ?? null;
 }
 
+export function visitorMotionClasses(visitorId, talking = false) {
+  const classes = ["npc", "visitor", `npc-motion-${visitorId}`];
+  if (talking) classes.push("is-talking");
+  return classes;
+}
+
 export function createVisitorElement(visitor, documentObject = document) {
   const element = documentObject.createElement("div");
   element.id = visitor.id;
-  element.className = "npc visitor";
+  element.className = visitorMotionClasses(visitor.id).join(" ");
   element.dataset.npcId = visitor.id;
   element.dataset.name = visitor.name;
   element.dataset.interaction = `${visitor.name}와 대화합니다.`;

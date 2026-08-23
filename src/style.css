@@ -20,16 +20,35 @@ header p { margin: 0; color: #aa9275; }
 .anvil { right: 116px; top: 76px; width: 116px; height: 92px; background-position: 33.333% 50%; }
 .bench { right: 30px; bottom: 44px; width: 180px; height: 130px; background-position: 0 50%; }
 .forge span, .anvil span, .bench span { position: absolute; bottom: -12px; padding: 2px 5px; border-radius: 3px; background: #17100dba; text-shadow: 0 2px 3px #000; }
-.npc { position: absolute; left: 350px; top: 50px; width: 76px; height: 82px; display: grid; place-items: center; background-image: url("./assets/game-sprites.png"); background-size: 400% 300%; background-repeat: no-repeat; filter: drop-shadow(0 7px 7px #000a); }
-.npc::before { content: none; }
-#thomas { background-position: 33.333% 0; }
+.npc { position: absolute; left: 350px; top: 50px; width: 76px; height: 82px; display: grid; place-items: center; }
+.npc::before { content: ""; position: absolute; inset: 0; background-image: url("./assets/game-sprites.png"); background-size: 400% 300%; background-repeat: no-repeat; filter: drop-shadow(0 7px 7px #000a); transform-origin: 50% 100%; }
+#thomas::before { background-position: 33.333% 0; animation: thomas-idle 2.4s ease-in-out infinite; }
+#thomas.is-talking::before { animation: thomas-talk 620ms ease-in-out infinite; }
 .npc span, .npc small { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; font: 700 11px system-ui; text-shadow: 0 2px 3px #000; }
 .npc span { top: 78px; color: #edf0cf; }
 .npc small { top: 93px; color: #b8bd9b; font-size: 9px; }
 .npc .npc-status { top: 106px; color: #a9d6c0; }
 .npc .npc-trust { top: 119px; color: #e7c87d; }
 .npc .npc-equipment { top: 132px; color: #f1c46f; }
-#luke { left: 465px; top: 54px; background-position: 66.667% 0; }
+#luke { left: 465px; top: 54px; }
+#luke::before { background-position: 66.667% 0; animation: luke-idle 3.2s ease-in-out infinite; }
+#luke.is-talking::before { animation: luke-talk 780ms ease-in-out infinite; }
+@keyframes thomas-idle {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-1px) scaleY(1.018); }
+}
+@keyframes thomas-talk {
+  0%, 100% { transform: rotate(0) translateY(0); }
+  45% { transform: rotate(1.8deg) translateY(1px); }
+}
+@keyframes luke-idle {
+  0%, 35%, 100% { transform: translateX(0); }
+  48%, 62% { transform: translateX(2px) rotate(.8deg); }
+}
+@keyframes luke-talk {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  50% { transform: translateX(-2px) rotate(-2deg); }
+}
 .visitor-notice { position: absolute; top: 12px; left: 50%; translate: -50% 0; margin: 0; padding: 6px 10px; color: #dfe6bd; border: 1px solid #71805c; border-radius: 4px; background: #192015d9; font: 700 12px system-ui; }
 .objective { position: absolute; z-index: 1; left: 18px; top: 18px; width: 245px; padding: 11px 12px; border: 1px solid #b9894d; border-radius: 5px; background: #201711ed; font: 12px/1.45 system-ui; }
 .objective strong { display: block; margin-bottom: 5px; color: #f1c46f; font-size: 11px; letter-spacing: .08em; }

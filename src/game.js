@@ -500,6 +500,8 @@ function advanceDialogue(npc) {
   dialogueSpeaker.textContent = step.open ? npc.name : "";
   dialogueLine.textContent = step.line ?? "";
   interactionMessage.textContent = step.open ? `${npc.name}와 대화 중입니다.` : `${npc.name}와 대화를 마쳤습니다.`;
+  visitorElement?.classList.toggle("is-talking", step.open && npc.id === "thomas");
+  lukeElement?.classList.toggle("is-talking", step.open && npc.id === "luke");
   if (!step.open) activeDialogueNpc = null;
   pressedKeys.clear();
   renderObjective();
@@ -638,11 +640,15 @@ window.addEventListener("keydown", (event) => {
       dialogueIndex = -1;
       activeDialogueNpc = null;
       dialogueElement.hidden = true;
+      visitorElement?.classList.remove("is-talking");
+      lukeElement?.classList.remove("is-talking");
       toggleWorkbench();
     } else {
       dialogueIndex = -1;
       activeDialogueNpc = null;
       dialogueElement.hidden = true;
+      visitorElement?.classList.remove("is-talking");
+      lukeElement?.classList.remove("is-talking");
       interactionMessage.textContent = nearbyTarget?.message ?? "상호작용할 대상이 가까이에 없습니다.";
     }
   }

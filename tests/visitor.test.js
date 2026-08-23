@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { NPCS } from "../src/data/npcs.js";
 import { QUESTS } from "../src/data/quests.js";
-import { findVisitor } from "../src/visitor.js";
+import { findVisitor, visitorMotionClasses } from "../src/visitor.js";
 
 test("방문 중인 토마스의 NPC 데이터를 찾는다", () => {
   assert.deepEqual(findVisitor(NPCS, "thomas"), NPCS.thomas);
@@ -13,6 +13,12 @@ test("방문 중인 토마스의 NPC 데이터를 찾는다", () => {
 
 test("등록되지 않은 방문자는 등장하지 않는다", () => {
   assert.equal(findVisitor(NPCS, "unknown"), null);
+});
+
+test("NPC별 대기 동작과 대화 반응 상태를 구분한다", () => {
+  assert.deepEqual(visitorMotionClasses("thomas"), ["npc", "visitor", "npc-motion-thomas"]);
+  assert.deepEqual(visitorMotionClasses("luke", true), ["npc", "visitor", "npc-motion-luke", "is-talking"]);
+  assert.notDeepEqual(visitorMotionClasses("thomas"), visitorMotionClasses("luke"));
 });
 
 test("정찰꾼 루크의 방문 정보와 현재 상태를 찾는다", () => {
