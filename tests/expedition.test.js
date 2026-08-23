@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { advanceExpedition, expeditionPreview, EXPEDITION_DURATION_HOURS, startExpedition } from "../src/expedition.js";
+import { advanceExpedition, expeditionPreview, expeditionWeaponComparison, EXPEDITION_DURATION_HOURS, startExpedition } from "../src/expedition.js";
 
 test("의뢰 선택 전에 추천 무기와 예상 위험 및 내구도 손실을 계산한다", () => {
   assert.deepEqual(expeditionPreview("wolfSurvey"), {
@@ -21,6 +21,22 @@ test("보급 의뢰는 장비 필요 여부와 고정 내구도 손실을 미리
   assert.deepEqual(expeditionPreview("emergencySupply"), {
     recommendedWeapon: "장비 불필요", expectedRisk: "전투 없음", durabilityLoss: 0
   });
+});
+
+test("원정 결과에서 사용한 무기와 다른 최적 무기의 예상 결과를 비교한다", () => {
+  assert.deepEqual(expeditionWeaponComparison("boarTracking", "sword"), {
+    usedWeapon: "검",
+    alternativeWeapon: "창",
+    used: { kills: 1, injuries: 1, durabilityLoss: 24 },
+    alternative: { kills: 1, injuries: 0, durabilityLoss: 10 }
+  });
+  assert.deepEqual(expeditionWeaponComparison("goblinScoutTracking", "spear"), {
+    usedWeapon: "창",
+    alternativeWeapon: "단검",
+    used: { kills: 0, injuries: 2, durabilityLoss: 28 },
+    alternative: { kills: 1, injuries: 0, durabilityLoss: 8 }
+  });
+  assert.equal(expeditionWeaponComparison("lumberSupply", "spear"), null);
 });
 
 test("장비를 받은 토마스가 숲 원정을 떠난다", () => {

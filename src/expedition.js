@@ -137,6 +137,16 @@ const SUPPLY_REPORTS = Object.freeze({
 
 const WEAPON_NAMES = Object.freeze({ sword: "검", dagger: "단검", spear: "창" });
 
+function combatReports(questId) {
+  return questId === "boarTracking"
+    ? BOAR_REPORTS
+    : questId === "goblinScoutTracking" ? GOBLIN_REPORTS : WOLF_REPORTS;
+}
+
+function totalKills(report) {
+  return Object.values(report.kills ?? {}).reduce((total, quantity) => total + quantity, 0);
+}
+
 export function expeditionPreview(questId) {
   const supplyReport = SUPPLY_REPORTS[questId];
   if (questId === "emergencySupply") {
@@ -146,9 +156,7 @@ export function expeditionPreview(questId) {
     return { recommendedWeapon: "무기 종류 무관", expectedRisk: "부상 없음", durabilityLoss: supplyReport.durabilityLoss };
   }
 
-  const reports = questId === "boarTracking"
-    ? BOAR_REPORTS
-    : questId === "goblinScoutTracking" ? GOBLIN_REPORTS : WOLF_REPORTS;
+  const reports = combatReports(questId);
   const [weaponType, report] = Object.entries(reports).sort(([, left], [, right]) =>
     left.injuries - right.injuries || left.durabilityLoss - right.durabilityLoss
   )[0];
@@ -157,6 +165,33 @@ export function expeditionPreview(questId) {
     recommendedWeapon: WEAPON_NAMES[weaponType],
     expectedRisk: report.injuries > 0 ? `부상 ${report.injuries}회 예상` : "부상 없음",
     durabilityLoss: report.durabilityLoss
+  };
+}
+
+export function expeditionWeaponComparison(questId, usedWeaponType) {
+  if (SUPPLY_REPORTS[questId] || !WEAPON_NAMES[usedWeaponType]) return null;
+
+  const reports = combatReports(questId);
+  const usedReport = reports[usedWeaponType];
+  if (!usedReport) return null;
+
+  const [alternativeWeaponType, alternativeReport] = Object.entries(reports)
+    .filter(([weaponType]) => weaponType !== usedWeaponType)
+    .sort(([, left], [, right]) =>
+      left.injuries - right.injuries
+      || totalKills(right) - totalKills(left)
+      || left.durabilityLoss - right.durabilityLoss
+    )[0];
+
+  return {
+    usedWeapon: WEAPON_NAMES[usedWeaponType],
+    alternativeWeapon: WEAPON_NAMES[alternativeWeaponType],
+    used: { kills: totalKills(usedReport), injuries: usedReport.injuries, durabilityLoss: usedReport.durabilityLoss },
+    alternative: {
+      kills: totalKills(alternativeReport),
+      injuries: alternativeReport.injuries,
+      durabilityLoss: alternativeReport.durabilityLoss
+    }
   };
 }
 

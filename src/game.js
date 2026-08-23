@@ -10,7 +10,7 @@ import { dialogueStep } from "./dialogue.js";
 import { craft, discoverActivatedTrait, recipeAvailability, workbenchStep } from "./workbench.js";
 import { equipmentRecord, modifyEquipment, nicknameEquipment, repairEquipment } from "./equipment.js";
 import { assignManagedEquipment, equipmentManagementEntries } from "./equipment-management.js";
-import { advanceExpedition, expeditionPreview, EXPEDITION_DURATION_HOURS, startExpedition } from "./expedition.js";
+import { advanceExpedition, expeditionPreview, expeditionWeaponComparison, EXPEDITION_DURATION_HOURS, startExpedition } from "./expedition.js";
 import { currentObjective } from "./objective.js";
 import { QUESTS } from "./data/quests.js";
 import { normalizeQuestProgress, questBoardEntries, reRegisterCompletedQuest, selectQuest } from "./quest.js";
@@ -92,6 +92,7 @@ const timeStatus = document.querySelector("#time-status");
 const expeditionReport = document.querySelector("#expedition-report");
 const reportSummary = document.querySelector("#report-summary");
 const reportEquipmentImpact = document.querySelector("#report-equipment-impact");
+const reportWeaponComparison = document.querySelector("#report-weapon-comparison");
 const reportStoryClue = document.querySelector("#report-story-clue");
 const reportBattles = document.querySelector("#report-battles");
 const reportKills = document.querySelector("#report-kills");
@@ -565,6 +566,11 @@ function renderExpeditionReport() {
   reportSummary.textContent = report.summary;
   reportEquipmentImpact.hidden = !report.matchup?.reason;
   reportEquipmentImpact.textContent = report.matchup?.reason ? `장비 영향 · ${report.matchup.reason}` : "";
+  const comparison = expeditionWeaponComparison(reportingNpc.expedition.questId, report.matchup?.weaponType);
+  reportWeaponComparison.hidden = !comparison;
+  reportWeaponComparison.textContent = comparison
+    ? `다른 선택 · ${comparison.usedWeapon} 대신 ${comparison.alternativeWeapon} 사용 시 처치 ${comparison.used.kills}→${comparison.alternative.kills}, 부상 ${comparison.used.injuries}→${comparison.alternative.injuries}, 내구도 손실 ${comparison.used.durabilityLoss}→${comparison.alternative.durabilityLoss}`
+    : "";
   reportStoryClue.hidden = !report.storyClue;
   reportStoryClue.textContent = report.storyClue ? `다음 이야기 단서 · ${report.storyClue}` : "";
   reportBattles.textContent = `${report.battles}회`;
