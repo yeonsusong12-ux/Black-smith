@@ -17,7 +17,7 @@ export const NPCS = Object.freeze({
     name: "루크",
     role: "정찰꾼",
     status: "첫 방문 · 소개 대화 대기",
-    questId: "forestTrailRecon",
+    questId: "boarTracking",
     appearance: "숲빛 후드를 쓴 노련한 정찰꾼",
     dialogue: Object.freeze([
       "처음 뵙겠습니다. 숲길을 살피는 정찰꾼 루크입니다.",

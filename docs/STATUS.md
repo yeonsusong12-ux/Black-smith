@@ -35,6 +35,7 @@
 - 현재 가능한 의뢰의 의뢰인·목적·위험도·보상을 비교하고 하나를 선택하는 의뢰 UI
 - 철 1개와 나무 2개를 사용하는 사냥 창 제작법과 창 장비 데이터
 - NPC의 선호 무기와 늑대·멧돼지·고블린별 무기 유불리를 합산하는 검·단검·창 원정 상성 규칙
+- 멧돼지 추적 의뢰와 무기별 돌진 부상·장비 내구도 원정 사건
 
 ## 현재 목표
 
@@ -42,7 +43,7 @@
 
 ## 다음 작업
 
-멧돼지 추적 의뢰와 돌진으로 인한 부상·내구도 원정 사건을 추가한다.
+멧돼지 엄니 재료와 돌진 대응 특성을 제작 및 발견 흐름에 추가한다.
 
 ## 이후 예상 작업
 
@@ -50,8 +51,8 @@
 
 ## 최근 검증
 
-- `npm.cmd test`: 60개 테스트 통과
-- JavaScript 구문 검사: `src/game.js`, `src/workbench.js`, `src/objective.js`, `src/expedition.js`, `src/data/matchups.js` 통과
-- 실제 서버 실행: 별도 포트에서 `/`, `/game.js`, `/expedition.js`, `/data/matchups.js` HTTP 200 응답 확인 후 서버 종료
-- 게임 DOM: `craft-hunting-spear`, `expedition-report` 확인
-- 원정 상성: 토마스의 검·루크의 단검 선호와 늑대·멧돼지·고블린에 대한 검·단검·창 상성 계산, 늑대전 사냥 창의 별도 처치·부상·내구도 결과 연결 확인
+- `npm.cmd test`: 61개 테스트 통과
+- JavaScript 구문 검사: `src/game.js`, `src/expedition.js`, `src/data/quests.js`, `src/data/npcs.js` 통과
+- 실제 서버 실행: 별도 포트에서 `/`, `/game.js`, `/expedition.js`, `/data/quests.js` HTTP 200 응답 확인 후 서버 종료
+- 게임 DOM: `quest-board`, `quest-list`, `expedition-report`, `report-injuries`, `report-durability` 확인
+- 멧돼지 원정: 멧돼지 추적 의뢰 선택값 연결, 검·단검·창별 돌진 부상과 내구도 손실 차이, 보고서와 장비 전투 기록 반영 확인

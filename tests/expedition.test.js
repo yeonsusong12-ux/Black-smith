@@ -123,6 +123,32 @@ test("사냥 창은 늑대의 도약에 유리해 검과 단검보다 내구도 
   assert.match(returned.npc.expedition.report.summary, /사냥 창/);
 });
 
+test("멧돼지 추적 의뢰에서 창은 돌진 부상과 내구도 손실을 줄인다", () => {
+  const swordNpc = startExpedition({
+    id: "thomas",
+    name: "토마스",
+    equipment: { id: "iron-sword", name: "철검", weaponType: "sword" }
+  }, "숲", "boarTracking").npc;
+  const spearNpc = startExpedition({
+    id: "thomas",
+    name: "토마스",
+    equipment: { id: "hunting-spear", name: "사냥 창", weaponType: "spear" }
+  }, "숲", "boarTracking").npc;
+
+  const swordReturn = advanceExpedition(swordNpc, EXPEDITION_DURATION_HOURS).npc;
+  const spearReturn = advanceExpedition(spearNpc, EXPEDITION_DURATION_HOURS).npc;
+
+  assert.equal(swordReturn.expedition.questId, "boarTracking");
+  assert.equal(swordReturn.expedition.report.kills.boar, 1);
+  assert.equal(swordReturn.expedition.report.injuries, 1);
+  assert.equal(swordReturn.expedition.report.durabilityLoss, 24);
+  assert.equal(swordReturn.expedition.report.matchup.monsterId, "boar");
+  assert.equal(spearReturn.expedition.report.injuries, 0);
+  assert.equal(spearReturn.expedition.report.durabilityLoss, 10);
+  assert.match(spearReturn.expedition.report.summary, /돌진을 막아/);
+  assert.match(spearReturn.equipment.history[0].description, /멧돼지 1마리.*부상 0회.*100 → 90/);
+});
+
 test("두 번째 원정에서 장비를 잃고 후속 원정에서 같은 장비를 회수한다", () => {
   const equipment = {
     id: "iron-sword",

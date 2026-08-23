@@ -26,5 +26,19 @@ export const QUESTS = Object.freeze({
       materials: Object.freeze({ wood: 2 }),
       description: "나무 2개"
     })
+  }),
+  boarTracking: Object.freeze({
+    id: "boarTracking",
+    npcId: "luke",
+    title: "멧돼지 추적",
+    purpose: "숲길을 파헤치는 멧돼지를 추적해 돌진 경로를 확인한다.",
+    risk: Object.freeze({
+      level: "높음",
+      description: "정면 돌진을 막지 못하면 부상과 큰 장비 손상이 발생한다."
+    }),
+    reward: Object.freeze({
+      materials: Object.freeze({ wood: 2 }),
+      description: "나무 2개"
+    })
   })
 });

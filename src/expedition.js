@@ -29,6 +29,33 @@ const WOLF_REPORTS = Object.freeze({
   })
 });
 
+const BOAR_REPORTS = Object.freeze({
+  sword: Object.freeze({
+    summary: "철검으로 멧돼지의 돌진을 비껴 냈지만 충격으로 어깨를 다쳤습니다.",
+    battles: 1,
+    kills: Object.freeze({ boar: 1 }),
+    injuries: 1,
+    durabilityLoss: 24,
+    loot: Object.freeze({ wood: 2 })
+  }),
+  dagger: Object.freeze({
+    summary: "단검으로 멧돼지의 돌진을 피하려다 옆구리를 크게 다치고 장비도 손상됐습니다.",
+    battles: 1,
+    kills: Object.freeze({ boar: 0 }),
+    injuries: 2,
+    durabilityLoss: 32,
+    loot: Object.freeze({})
+  }),
+  spear: Object.freeze({
+    summary: "사냥 창의 긴 자루로 멧돼지의 돌진을 막아 부상 없이 제압했습니다.",
+    battles: 1,
+    kills: Object.freeze({ boar: 1 }),
+    injuries: 0,
+    durabilityLoss: 10,
+    loot: Object.freeze({ wood: 2 })
+  })
+});
+
 const WEAPON_TYPES_BY_ID = Object.freeze({
   "iron-sword": "sword",
   "fang-sword": "sword",
@@ -68,8 +95,11 @@ function recordExpeditionResult(npc, expedition) {
   }
 
   const weaponType = npc.equipment.weaponType ?? WEAPON_TYPES_BY_ID[npc.equipment.id] ?? "sword";
-  const matchup = weaponMatchup(npc.id, "wolf", weaponType);
-  const equipmentReport = WOLF_REPORTS[weaponType] ?? WOLF_REPORTS.sword;
+  const monsterId = expedition.questId === "boarTracking" ? "boar" : "wolf";
+  const monsterName = monsterId === "boar" ? "멧돼지" : "늑대";
+  const reports = monsterId === "boar" ? BOAR_REPORTS : WOLF_REPORTS;
+  const matchup = weaponMatchup(npc.id, monsterId, weaponType);
+  const equipmentReport = reports[weaponType] ?? reports.sword;
   const durabilityBefore = npc.equipment.durability ?? npc.equipment.maxDurability ?? 100;
   const maxDurability = npc.equipment.maxDurability ?? 100;
   const durabilityAfter = Math.max(0, durabilityBefore - equipmentReport.durabilityLoss);
@@ -91,7 +121,9 @@ function recordExpeditionResult(npc, expedition) {
     durabilityBefore,
     durabilityAfter,
     durabilityLoss: report.durabilityLoss,
-    description: `${npc.name}가 ${npc.equipment.name}으로 늑대 ${report.kills.wolf}마리를 쓰러뜨렸습니다. 내구도 ${durabilityBefore} → ${durabilityAfter}.`
+    description: monsterId === "boar"
+      ? `${npc.name}가 ${npc.equipment.name}으로 ${monsterName} ${report.kills[monsterId]}마리를 쓰러뜨렸습니다. 부상 ${report.injuries}회, 내구도 ${durabilityBefore} → ${durabilityAfter}.`
+      : `${npc.name}가 ${npc.equipment.name}으로 ${monsterName} ${report.kills[monsterId]}마리를 쓰러뜨렸습니다. 내구도 ${durabilityBefore} → ${durabilityAfter}.`
   };
   const previousExpeditions = (npc.equipment.history ?? []).filter(({ type }) => type === "combat").length;
 
@@ -135,7 +167,7 @@ function recordExpeditionResult(npc, expedition) {
   };
 }
 
-export function startExpedition(npc, destination = "숲") {
+export function startExpedition(npc, destination = "숲", questId = npc.questId) {
   if (!npc.equipment && !npc.lostEquipment) {
     return {
       departed: false,
@@ -160,6 +192,7 @@ export function startExpedition(npc, destination = "숲") {
         status: "away",
         destination,
         elapsedHours: 0,
+        ...(questId ? { questId } : {}),
         ...(npc.lostEquipment ? { kind: "recovery" } : {})
       }
     },

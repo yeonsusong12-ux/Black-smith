@@ -202,7 +202,9 @@ function renderExpeditionReport() {
 
   reportSummary.textContent = report.summary;
   reportBattles.textContent = `${report.battles}회`;
-  reportKills.textContent = `늑대 ${report.kills.wolf ?? 0}마리`;
+  reportKills.textContent = Object.entries(report.kills)
+    .map(([monsterId, quantity]) => `${monsterId === "boar" ? "멧돼지" : "늑대"} ${quantity}마리`)
+    .join(", ");
   reportInjuries.textContent = `${report.injuries}회`;
   reportDurability.textContent = `${report.durabilityAfter}/${report.maxDurability} (-${report.durabilityLoss})`;
   reportLoot.textContent = Object.entries(report.loot ?? {})
@@ -431,7 +433,7 @@ window.addEventListener("keydown", (event) => {
       if (npc.id !== "thomas") {
         advanceDialogue(npc);
       } else if (visitorState.equipment || visitorState.lostEquipment) {
-        const result = startExpedition(visitorState);
+        const result = startExpedition(visitorState, "숲", selectedQuest?.id ?? visitorState.questId);
         visitorState = result.npc;
         interactionMessage.textContent = result.message;
         if (result.departed) {
