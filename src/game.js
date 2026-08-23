@@ -16,7 +16,7 @@ import { QUESTS } from "./data/quests.js";
 import { normalizeQuestProgress, questBoardEntries, reRegisterCompletedQuest, selectQuest } from "./quest.js";
 import { claimQuestReport } from "./quest-reward.js";
 import { trustAfterDialogue } from "./trust.js";
-import { loadGame, saveGame } from "./persistence.js";
+import { exportGame, importGame, loadGame, saveGame } from "./persistence.js";
 import { closePanel, openPanel, panelIsOpen } from "./panel-transition.js";
 import { guildActivityLog, guildOverview, guildRecord, INITIAL_GUILD_STATE } from "./guild.js";
 import { guildUnlockState } from "./guild-unlocks.js";
@@ -160,6 +160,9 @@ const reduceMotionInput = document.querySelector("#reduce-motion");
 const textSizeSelect = document.querySelector("#text-size");
 const newGameButton = document.querySelector("#new-game");
 const resetSaveButton = document.querySelector("#reset-save");
+const exportSaveButton = document.querySelector("#export-save");
+const importSaveButton = document.querySelector("#import-save");
+const importSaveInput = document.querySelector("#import-save-file");
 const settingsResult = document.querySelector("#settings-result");
 
 function renderRecipeAvailability() {
@@ -206,6 +209,38 @@ resetSaveButton.addEventListener("click", () => {
   settingsResult.textContent = clearSavedGame(window.localStorage)
     ? "저장 데이터를 지웠습니다. 현재 플레이는 다음 자동 저장 전까지 유지됩니다."
     : "저장 데이터를 지우지 못했습니다.";
+});
+exportSaveButton.addEventListener("click", () => {
+  persistGame();
+  const backup = exportGame(window.localStorage);
+  if (!backup) {
+    settingsResult.textContent = "백업 파일을 만들지 못했습니다.";
+    return;
+  }
+  const link = document.createElement("a");
+  const url = URL.createObjectURL(new Blob([backup], { type: "application/json" }));
+  link.href = url;
+  link.download = `last-blacksmith-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+  settingsResult.textContent = "현재 게임 진행을 백업 파일로 내보냈습니다.";
+});
+importSaveButton.addEventListener("click", () => importSaveInput.click());
+importSaveInput.addEventListener("change", async () => {
+  const [file] = importSaveInput.files;
+  importSaveInput.value = "";
+  if (!file) return;
+  try {
+    const restored = importGame(window.localStorage, await file.text());
+    if (!restored) {
+      settingsResult.textContent = "올바른 백업 파일이 아닙니다. 현재 진행은 유지됩니다.";
+      return;
+    }
+    settingsResult.textContent = "백업을 가져왔습니다. 게임 진행을 다시 불러옵니다.";
+    window.location.reload();
+  } catch {
+    settingsResult.textContent = "백업 파일을 읽지 못했습니다. 현재 진행은 유지됩니다.";
+  }
 });
 newGameButton.addEventListener("click", () => {
   if (!window.confirm("현재 진행을 지우고 새 게임을 시작할까요?")) return;

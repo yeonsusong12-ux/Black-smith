@@ -418,6 +418,7 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 .settings-panel select, .settings-panel button { padding: 7px 11px; border: 1px solid #817365; border-radius: 4px; color: #eee4d8; background: #352f2a; cursor: pointer; }
 .settings-save-actions { display: flex; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #514941; }
 .settings-save-actions button { flex: 1; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .settings-panel output { display: block; min-height: 20px; margin-top: 12px; color: #f1c46f; }
 html[data-text-size="large"] body { zoom: 1.125; }
 html[data-text-size="extra-large"] body { zoom: 1.25; }

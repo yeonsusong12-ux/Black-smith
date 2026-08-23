@@ -273,6 +273,11 @@
             <button id="new-game" type="button">새 게임</button>
             <button id="reset-save" type="button">저장 초기화</button>
           </div>
+          <div class="settings-save-actions" aria-label="게임 진행 백업">
+            <button id="export-save" type="button">백업 내보내기</button>
+            <button id="import-save" type="button">백업 가져오기</button>
+            <input id="import-save-file" class="visually-hidden" type="file" accept="application/json,.json" />
+          </div>
           <output id="settings-result" aria-live="polite"></output>
         </section>
         <section id="material-ledger" class="material-ledger" role="dialog" aria-modal="true" aria-labelledby="material-ledger-title" hidden>

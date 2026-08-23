@@ -20,6 +20,12 @@ function migrateState(state) {
   };
 }
 
+function parseSave(serialized) {
+  const saved = JSON.parse(serialized);
+  if (saved?.version !== SAVE_VERSION || !saved.state || typeof saved.state !== "object" || Array.isArray(saved.state)) return null;
+  return migrateState(saved.state);
+}
+
 export function saveGame(storage, state) {
   try {
     storage.setItem(SAVE_KEY, JSON.stringify({ version: SAVE_VERSION, state }));
@@ -31,10 +37,26 @@ export function saveGame(storage, state) {
 
 export function loadGame(storage) {
   try {
-    const saved = JSON.parse(storage.getItem(SAVE_KEY));
-    if (saved?.version !== SAVE_VERSION || !saved.state || typeof saved.state !== "object") return null;
-    return migrateState(saved.state);
+    return parseSave(storage.getItem(SAVE_KEY));
   } catch {
     return null;
+  }
+}
+
+export function exportGame(storage) {
+  try {
+    const state = parseSave(storage.getItem(SAVE_KEY));
+    return state ? JSON.stringify({ version: SAVE_VERSION, state }, null, 2) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function importGame(storage, serialized) {
+  try {
+    const state = parseSave(serialized);
+    return state ? saveGame(storage, state) : false;
+  } catch {
+    return false;
   }
 }

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadGame, SAVE_KEY, SAVE_VERSION, saveGame } from "../src/persistence.js";
+import { exportGame, importGame, loadGame, SAVE_KEY, SAVE_VERSION, saveGame } from "../src/persistence.js";
 
 function memoryStorage(initialValue = null) {
   let value = initialValue;
@@ -90,4 +90,26 @@ test("손상되었거나 다른 버전인 저장값은 복원하지 않는다", 
 test("저장 공간 오류가 게임 진행을 중단시키지 않는다", () => {
   const storage = { setItem() { throw new Error("quota"); } };
   assert.equal(saveGame(storage, { inventory: {} }), false);
+});
+
+test("게임 진행을 JSON 백업으로 내보내고 다른 저장 공간에 가져온다", () => {
+  const source = memoryStorage();
+  const target = memoryStorage();
+  const state = { inventory: { iron: 2, wood: 1 }, talkedToThomas: true };
+  saveGame(source, state);
+
+  const backup = exportGame(source);
+  assert.equal(JSON.parse(backup).version, SAVE_VERSION);
+  assert.equal(importGame(target, backup), true);
+  assert.deepEqual(loadGame(target), loadGame(source));
+});
+
+test("손상되거나 다른 버전인 백업은 기존 진행을 덮어쓰지 않는다", () => {
+  const storage = memoryStorage();
+  saveGame(storage, { inventory: { iron: 3 } });
+  const before = exportGame(storage);
+
+  assert.equal(importGame(storage, "not-json"), false);
+  assert.equal(importGame(storage, JSON.stringify({ version: SAVE_VERSION + 1, state: {} })), false);
+  assert.equal(exportGame(storage), before);
 });
