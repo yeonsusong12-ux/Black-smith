@@ -24,6 +24,7 @@ import { guildPromotionReport } from "./guild-promotion.js";
 import { tutorialProgress } from "./tutorial.js";
 import { applySettings, clearSavedGame, loadSettings, saveSettings } from "./settings.js";
 import { adventurerStatusEntries } from "./adventurer-status.js";
+import { materialLedgerEntries, recordMaterialChange } from "./material-ledger.js";
 
 const workshopElement = document.querySelector("#workshop");
 const titleScreen = document.querySelector("#title-screen");
@@ -32,6 +33,9 @@ const materialList = document.querySelector("#material-list");
 const savedGame = loadGame(window.localStorage);
 let settings = applySettings(document.documentElement, loadSettings(window.localStorage));
 let inventory = savedGame?.inventory ?? Object.fromEntries(Object.values(MATERIALS).map((material) => [material.id, material.quantity]));
+let materialLedger = savedGame
+  ? savedGame.materialLedger
+  : recordMaterialChange([], {}, inventory, "새 대장간 초기 재료 지급");
 let renderedInventory = null;
 
 function playStateFeedback(element, className = "is-updated") {
@@ -135,6 +139,10 @@ const openAdventurerStatusButton = document.querySelector("#open-adventurer-stat
 const closeAdventurerStatusButton = document.querySelector("#close-adventurer-status");
 const adventurerStatusPanel = document.querySelector("#adventurer-status");
 const adventurerStatusList = document.querySelector("#adventurer-status-list");
+const openMaterialLedgerButton = document.querySelector("#open-material-ledger");
+const closeMaterialLedgerButton = document.querySelector("#close-material-ledger");
+const materialLedgerPanel = document.querySelector("#material-ledger");
+const materialLedgerList = document.querySelector("#material-ledger-list");
 const guildRank = document.querySelector("#guild-rank");
 const guildReputation = document.querySelector("#guild-reputation");
 const guildNextRank = document.querySelector("#guild-next-rank");
@@ -327,6 +335,7 @@ function persistGame() {
   saveGame(window.localStorage, {
     talkedToThomas,
     inventory,
+    materialLedger,
     visitorState,
     lukeState,
     selectedQuest,
@@ -336,6 +345,38 @@ function persistGame() {
     equipment: { ironSword, ironDagger, huntingSpear, fangSword, tuskSpear, trinketDagger }
   });
 }
+
+function applyMaterialInventory(nextInventory, reason) {
+  materialLedger = recordMaterialChange(materialLedger, inventory, nextInventory, reason);
+  inventory = nextInventory;
+}
+
+function renderMaterialLedger() {
+  materialLedgerList.replaceChildren();
+  for (const entry of materialLedgerEntries(materialLedger)) {
+    const item = document.createElement("li");
+    const time = new Date(entry.occurredAt).toLocaleString("ko-KR");
+    const changes = entry.changes.map(({ materialId, quantity }) => {
+      const sign = quantity > 0 ? "+" : "";
+      return `${MATERIALS[materialId]?.name ?? materialId} ${sign}${quantity}개`;
+    }).join(" · ");
+    item.innerHTML = `<time datetime="${entry.occurredAt}">${time}</time><strong>${entry.reason}</strong><span>${changes}</span>`;
+    materialLedgerList.append(item);
+  }
+  if (materialLedgerList.childElementCount === 0) {
+    const empty = document.createElement("li");
+    empty.textContent = "아직 기록된 재료 내역이 없습니다.";
+    materialLedgerList.append(empty);
+  }
+}
+
+openMaterialLedgerButton.addEventListener("click", () => {
+  renderMaterialLedger();
+  openPanel(materialLedgerPanel);
+  pressedKeys.clear();
+  closeMaterialLedgerButton.focus();
+});
+closeMaterialLedgerButton.addEventListener("click", () => closePanel(materialLedgerPanel, () => openMaterialLedgerButton.focus()));
 
 function restoreGameView() {
   const primaryWeapon = ironSword ?? ironDagger ?? huntingSpear;
@@ -702,7 +743,7 @@ advanceTimeButton.addEventListener("click", () => {
     const previousGuild = guildState;
     questProgress = reward.progress;
     guildState = reward.guild;
-    inventory = reward.inventory;
+    applyMaterialInventory(reward.inventory, `${QUESTS[completedQuestId]?.title ?? "원정"} 보상`);
     result.npc.expedition = { ...result.npc.expedition, report: reward.report };
     if (result.npc.id === "thomas") visitorState = result.npc;
     else lukeState = result.npc;
@@ -733,7 +774,7 @@ advanceTimeButton.addEventListener("click", () => {
 
 repairEquipmentButton.addEventListener("click", () => {
   const result = repairEquipment(visitorState?.equipment, inventory, REPAIR_RULES.fullRepair);
-  inventory = result.inventory;
+  applyMaterialInventory(result.inventory, `${visitorState?.equipment?.name ?? "장비"} 수리`);
   if (result.repaired) visitorState = { ...visitorState, equipment: result.item };
   craftResult.textContent = result.message;
   interactionMessage.textContent = result.message;
@@ -743,7 +784,7 @@ repairEquipmentButton.addEventListener("click", () => {
 
 modifyEquipmentButton.addEventListener("click", () => {
   const result = modifyEquipment(visitorState?.equipment, inventory, MODIFICATION_RULES.wolfFangEdge);
-  inventory = result.inventory;
+  applyMaterialInventory(result.inventory, `${visitorState?.equipment?.name ?? "장비"} 송곳니 날 개조`);
   if (result.modified) visitorState = { ...visitorState, equipment: result.item };
   craftResult.textContent = result.message;
   interactionMessage.textContent = result.message;
@@ -754,7 +795,7 @@ modifyEquipmentButton.addEventListener("click", () => {
 craftIronSwordButton.addEventListener("click", () => {
   if (ironDagger || huntingSpear) return;
   const result = craft(RECIPES.ironSword, inventory);
-  inventory = result.inventory;
+  applyMaterialInventory(result.inventory, `${RECIPES.ironSword.name} 제작`);
   ironSword = result.item ?? ironSword;
   playCraftSuccess(craftIronSwordButton, result);
   craftResult.textContent = result.message;
@@ -769,7 +810,7 @@ craftIronSwordButton.addEventListener("click", () => {
 craftIronDaggerButton.addEventListener("click", () => {
   if (ironSword || huntingSpear) return;
   const result = craft(RECIPES.ironDagger, inventory);
-  inventory = result.inventory;
+  applyMaterialInventory(result.inventory, `${RECIPES.ironDagger.name} 제작`);
   ironDagger = result.item ?? ironDagger;
   playCraftSuccess(craftIronDaggerButton, result);
   craftResult.textContent = result.message;
@@ -784,7 +825,7 @@ craftIronDaggerButton.addEventListener("click", () => {
 craftHuntingSpearButton.addEventListener("click", () => {
   if (ironSword || ironDagger) return;
   const result = craft(RECIPES.huntingSpear, inventory);
-  inventory = result.inventory;
+  applyMaterialInventory(result.inventory, `${RECIPES.huntingSpear.name} 제작`);
   huntingSpear = result.item ?? huntingSpear;
   playCraftSuccess(craftHuntingSpearButton, result);
   craftResult.textContent = result.message;
@@ -798,7 +839,7 @@ craftHuntingSpearButton.addEventListener("click", () => {
 
 craftFangSwordButton.addEventListener("click", () => {
   const result = craft(RECIPES.fangSword, inventory);
-  inventory = result.inventory;
+  applyMaterialInventory(result.inventory, `${RECIPES.fangSword.name} 제작`);
   fangSword = result.item ?? fangSword;
   playCraftSuccess(craftFangSwordButton, result);
   craftResult.textContent = result.message;
@@ -820,7 +861,7 @@ craftFangSwordButton.addEventListener("click", () => {
 
 craftTuskSpearButton.addEventListener("click", () => {
   const result = craft(RECIPES.tuskSpear, inventory);
-  inventory = result.inventory;
+  applyMaterialInventory(result.inventory, `${RECIPES.tuskSpear.name} 제작`);
   tuskSpear = result.item ?? tuskSpear;
   playCraftSuccess(craftTuskSpearButton, result);
   craftResult.textContent = result.message;
@@ -841,7 +882,7 @@ craftTuskSpearButton.addEventListener("click", () => {
 
 craftTrinketDaggerButton.addEventListener("click", () => {
   const result = craft(RECIPES.trinketDagger, inventory);
-  inventory = result.inventory;
+  applyMaterialInventory(result.inventory, `${RECIPES.trinketDagger.name} 제작`);
   trinketDagger = result.item ?? trinketDagger;
   playCraftSuccess(craftTrinketDaggerButton, result);
   craftResult.textContent = result.message;
@@ -911,6 +952,7 @@ function gameplayInputBlocked() {
     equipmentRecordsOpen: panelIsOpen(equipmentRecords),
     equipmentManagementOpen: panelIsOpen(equipmentManagement),
     adventurerStatusOpen: panelIsOpen(adventurerStatusPanel),
+    materialLedgerOpen: panelIsOpen(materialLedgerPanel),
     settingsOpen: panelIsOpen(settingsPanel)
   });
 }
@@ -1012,7 +1054,7 @@ window.addEventListener("keydown", (event) => {
     if (!titleScreen.hidden) return;
     if (!traitDiscovery.hidden || !promotionReport.hidden) return;
     if (panelIsOpen(settingsPanel)) return;
-    if (panelIsOpen(questBoard) || panelIsOpen(equipmentRecords) || panelIsOpen(equipmentManagement) || panelIsOpen(adventurerStatusPanel)) return;
+    if (panelIsOpen(questBoard) || panelIsOpen(equipmentRecords) || panelIsOpen(equipmentManagement) || panelIsOpen(adventurerStatusPanel) || panelIsOpen(materialLedgerPanel)) return;
     if (workbenchOpen) {
       toggleWorkbench();
       return;

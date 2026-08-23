@@ -7,6 +7,7 @@ function migrateState(state) {
   const guildState = state.guildState ?? {};
   return {
     ...state,
+    materialLedger: Array.isArray(state.materialLedger) ? state.materialLedger : [],
     guildState: {
       ...INITIAL_GUILD_STATE,
       ...guildState,

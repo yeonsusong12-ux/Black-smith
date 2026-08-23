@@ -15,6 +15,7 @@ test("핵심 진행, 재료, NPC와 장비 기록을 저장하고 복원한다",
   const state = {
     talkedToThomas: true,
     inventory: { iron: 1, wood: 2, wolfFang: 1 },
+    materialLedger: [{ occurredAt: "2026-08-24T08:00:00.000Z", reason: "초기 지급", changes: [{ materialId: "iron", quantity: 3 }] }],
     visitorState: {
       id: "thomas",
       trust: 3,
@@ -45,6 +46,7 @@ test("길드 데이터가 없는 기존 저장값은 견습 길드 상태로 마
 
   assert.deepEqual(loadGame(storage), {
     ...legacyState,
+    materialLedger: [],
     guildState: {
       reputation: 0,
       highestReputation: 0,
