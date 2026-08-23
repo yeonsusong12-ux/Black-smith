@@ -9,9 +9,10 @@ test("주요 패널은 서로 겹치지 않는 키보드 단축키를 제공한�
     g: "equipment-management",
     v: "adventurer-status",
     l: "material-ledger",
+    h: "guild-records",
     o: "settings-panel"
   });
-  assert.equal(new Set(Object.values(PANEL_SHORTCUTS)).size, 6);
+  assert.equal(new Set(Object.values(PANEL_SHORTCUTS)).size, 7);
 });
 
 test("입력 요소에서 패널 단축키를 가로채지 않는다", () => {

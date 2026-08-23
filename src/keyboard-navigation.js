@@ -6,6 +6,7 @@ export const PANEL_SHORTCUTS = Object.freeze({
   g: "equipment-management",
   v: "adventurer-status",
   l: "material-ledger",
+  h: "guild-records",
   o: "settings-panel"
 });
 

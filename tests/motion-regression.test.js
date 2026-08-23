@@ -7,7 +7,7 @@ const css = readFileSync(new URL("../src/style.css", import.meta.url), "utf8");
 
 test("장비 기록 화면도 이동과 배경 상호작용을 차단한다", () => {
   assert.match(game, /equipmentRecordsOpen: panelIsOpen\(equipmentRecords\)/);
-  assert.match(game, /if \(panelIsOpen\(questBoard\) \|\| panelIsOpen\(equipmentRecords\) \|\| panelIsOpen\(equipmentManagement\) \|\| panelIsOpen\(adventurerStatusPanel\) \|\| panelIsOpen\(materialLedgerPanel\)\) return;/);
+  assert.match(game, /if \(panelIsOpen\(questBoard\) \|\| panelIsOpen\(equipmentRecords\) \|\| panelIsOpen\(equipmentManagement\) \|\| panelIsOpen\(adventurerStatusPanel\) \|\| panelIsOpen\(materialLedgerPanel\) \|\| panelIsOpen\(guildRecordsPanel\)\) return;/);
   assert.match(game, /openPanel\(equipmentRecords\);\s*pressedKeys\.clear\(\);/);
 });
 

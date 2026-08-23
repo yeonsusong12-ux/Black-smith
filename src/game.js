@@ -1365,7 +1365,7 @@ window.addEventListener("keydown", (event) => {
     if (!titleScreen.hidden) return;
     if (!traitDiscovery.hidden || !promotionReport.hidden) return;
     if (panelIsOpen(settingsPanel)) return;
-    if (panelIsOpen(questBoard) || panelIsOpen(equipmentRecords) || panelIsOpen(equipmentManagement) || panelIsOpen(adventurerStatusPanel) || panelIsOpen(materialLedgerPanel)) return;
+    if (panelIsOpen(questBoard) || panelIsOpen(equipmentRecords) || panelIsOpen(equipmentManagement) || panelIsOpen(adventurerStatusPanel) || panelIsOpen(materialLedgerPanel) || panelIsOpen(guildRecordsPanel)) return;
     if (workbenchOpen) {
       toggleWorkbench();
       return;
