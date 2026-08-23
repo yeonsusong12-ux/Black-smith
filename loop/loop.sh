@@ -39,8 +39,8 @@ for ((loop_number = 1; loop_number <= MAX_LOOPS; loop_number++)); do
 
   echo "[$loop_number/$MAX_LOOPS] 새 Codex 세션 시작"
   set +e
-  codex exec --ephemeral --cd "$PROJECT_DIR" --sandbox "$CODEX_SANDBOX" \
-    --ask-for-approval "$CODEX_APPROVAL_POLICY" --color never "$PROMPT" 2>&1 | tee "$log_file"
+  codex --ask-for-approval "$CODEX_APPROVAL_POLICY" exec --ephemeral --cd "$PROJECT_DIR" \
+    --sandbox "$CODEX_SANDBOX" --color never "$PROMPT" 2>&1 | tee "$log_file"
   codex_status=${PIPESTATUS[0]}
   set -e
 
