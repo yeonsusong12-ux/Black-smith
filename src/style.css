@@ -245,6 +245,11 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 .workbench-panel strong { color: #f1c46f; font-size: 18px; }
 .workbench-panel p { color: #e4d1b5; }
 .workbench-panel small { display: block; color: #aa9275; text-align: right; }
+.workbench-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 14px 0 16px; padding-bottom: 10px; border-bottom: 1px solid #765536; }
+.workbench-tabs button { color: #cdb99c; background: #2a1c14; border-color: #765536; }
+.workbench-tabs button[aria-selected="true"] { color: #21150d; background: #e2ad62; border-color: #f1c46f; box-shadow: 0 2px 0 #9d6236; }
+.workbench-tabs button:focus-visible { outline: 3px solid #ffe08a; outline-offset: 2px; }
+.workbench-tab-panel[hidden] { display: none; }
 .recipe-filter { display: flex; align-items: center; gap: 8px; color: #e4d1b5; font: 13px system-ui; }
 .recipe-filter input { accent-color: #dca96f; }
 .workbench-panel .recipe { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 18px 0; padding: 16px; border: 1px solid #765536; border-radius: 5px; background: #2a1c14; }

@@ -108,7 +108,13 @@
         </section>
         <section id="workbench-panel" class="workbench-panel" role="dialog" aria-modal="true" aria-labelledby="workbench-title" tabindex="-1" hidden>
           <strong id="workbench-title">작업대</strong>
-          <p>보유한 재료로 장비를 만들 수 있습니다.</p>
+          <p>필요한 작업을 선택하세요.</p>
+          <div class="workbench-tabs" role="tablist" aria-label="대장장이 작업">
+            <button id="workbench-craft-tab" type="button" role="tab" aria-selected="true" aria-controls="workbench-craft-panel" tabindex="0">제작</button>
+            <button id="workbench-repair-tab" type="button" role="tab" aria-selected="false" aria-controls="workbench-repair-panel" tabindex="-1">수리</button>
+            <button id="workbench-modify-tab" type="button" role="tab" aria-selected="false" aria-controls="workbench-modify-panel" tabindex="-1">개조</button>
+          </div>
+          <div id="workbench-craft-panel" class="workbench-tab-panel" role="tabpanel" aria-labelledby="workbench-craft-tab">
           <label class="recipe-filter"><input id="craftable-only" type="checkbox"> 현재 재료로 제작 가능한 장비만 보기</label>
           <article class="recipe" data-recipe-id="iron-sword">
             <span class="item-sprite iron-sword" aria-hidden="true"></span>
@@ -164,6 +170,8 @@
             </div>
             <button id="craft-trinket-dagger" type="button">제작</button>
           </article>
+          </div>
+          <div id="workbench-repair-panel" class="workbench-tab-panel" role="tabpanel" aria-labelledby="workbench-repair-tab" hidden>
           <article class="recipe">
             <div>
               <strong>장비 수리</strong>
@@ -172,6 +180,8 @@
             </div>
             <button id="repair-equipment" type="button" disabled>수리</button>
           </article>
+          </div>
+          <div id="workbench-modify-panel" class="workbench-tab-panel" role="tabpanel" aria-labelledby="workbench-modify-tab" hidden>
           <article class="recipe">
             <div>
               <strong>송곳니 날 개조</strong>
@@ -180,6 +190,7 @@
             </div>
             <button id="modify-equipment" type="button" disabled>개조</button>
           </article>
+          </div>
           <output id="craft-result" class="craft-result" aria-live="polite"></output>
           <small><kbd>E</kbd> 또는 <kbd>Esc</kbd> · 닫기 / <kbd>Tab</kbd> · 선택 이동</small>
         </section>

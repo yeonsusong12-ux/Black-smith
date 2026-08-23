@@ -85,6 +85,7 @@ const dialogueLine = document.querySelector("#dialogue-line");
 const workbenchPanel = document.querySelector("#workbench-panel");
 const openSmithScreenButton = document.querySelector("#open-smith-screen");
 const gameMenu = document.querySelector("#game-menu");
+const workbenchTabs = [...document.querySelectorAll("#workbench-panel [role=tab]")];
 const craftableOnlyInput = document.querySelector("#craftable-only");
 const craftIronSwordButton = document.querySelector("#craft-iron-sword");
 const craftIronDaggerButton = document.querySelector("#craft-iron-dagger");
@@ -219,8 +220,30 @@ openSmithScreenButton.addEventListener("click", () => {
   workbenchOpen = true;
   renderRecipeAvailability();
   renderRepairOption();
+  selectWorkbenchTab(workbenchTabs[0]);
   openPanel(workbenchPanel);
 });
+
+function selectWorkbenchTab(selectedTab, focus = false) {
+  for (const tab of workbenchTabs) {
+    const selected = tab === selectedTab;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    document.querySelector(`#${tab.getAttribute("aria-controls")}`).hidden = !selected;
+  }
+  if (focus) selectedTab.focus();
+}
+
+for (const tab of workbenchTabs) {
+  tab.addEventListener("click", () => selectWorkbenchTab(tab));
+  tab.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const direction = event.key === "ArrowRight" ? 1 : -1;
+    const nextIndex = (workbenchTabs.indexOf(tab) + direction + workbenchTabs.length) % workbenchTabs.length;
+    selectWorkbenchTab(workbenchTabs[nextIndex], true);
+  });
+}
 
 function renderRecipeAvailability() {
   for (const recipe of Object.values(RECIPES)) {
@@ -1022,6 +1045,7 @@ function toggleWorkbench() {
   const step = workbenchStep(workbenchOpen);
   workbenchOpen = step.open;
   if (workbenchOpen) {
+    selectWorkbenchTab(workbenchTabs[0]);
     openPanel(workbenchPanel);
     craftableOnlyInput.focus();
   } else {
