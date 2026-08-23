@@ -93,16 +93,18 @@ function renderEquipmentRecords() {
     const record = equipmentRecord(item, item === visitorState?.equipment ? visitorState.name : undefined);
     const article = document.createElement("article");
     const traitText = record.trait ? `${record.trait.name} · ${record.trait.description}` : "발견된 특성 없음";
-    article.innerHTML = `<strong>${record.name}</strong><dl><div><dt>사용자</dt><dd>${record.userName}</dd></div><div><dt>원정</dt><dd>${record.expeditionCount}회</dd></div><div><dt>처치</dt><dd>${record.kills}회</dd></div><div><dt>특성</dt><dd>${traitText}</dd></div></dl><ol></ol>`;
+    const craftedAtText = record.craftedAt ? record.craftedAt.replace("T", " ").slice(0, 16) : "기록 없음";
+    article.innerHTML = `<strong>${record.name}</strong><dl><div><dt>제작일</dt><dd>${craftedAtText}</dd></div><div><dt>사용자</dt><dd>${record.userName}</dd></div><div><dt>원정</dt><dd>${record.expeditionCount}회</dd></div><div><dt>처치</dt><dd>${record.kills}회</dd></div><div><dt>특성</dt><dd>${traitText}</dd></div></dl><ol></ol>`;
     const historyList = article.querySelector("ol");
     for (const entry of record.history) {
       const line = document.createElement("li");
-      line.textContent = entry.description;
+      const occurredAt = entry.occurredAt ? `${entry.occurredAt.replace("T", " ").slice(0, 16)} · ` : "";
+      line.textContent = `${occurredAt}${entry.eventName} · ${entry.description}`;
       historyList.append(line);
     }
     if (!record.history.length) {
       const line = document.createElement("li");
-      line.textContent = "아직 원정 기록이 없습니다.";
+      line.textContent = "아직 사건 기록이 없습니다.";
       historyList.append(line);
     }
     equipmentRecordList.append(article);

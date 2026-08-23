@@ -44,7 +44,7 @@ export function discoverActivatedTrait(item) {
   };
 }
 
-export function craft(recipe, inventory) {
+export function craft(recipe, inventory, craftedAt = new Date().toISOString()) {
   const missingMaterial = Object.entries(recipe.costs).find(
     ([materialId, required]) => (inventory[materialId] ?? 0) < required
   );
@@ -64,7 +64,18 @@ export function craft(recipe, inventory) {
   }
 
   const hiddenTrait = activateHiddenTrait(recipe);
-  const item = { id: recipe.id, name: recipe.name };
+  const item = {
+    id: recipe.id,
+    name: recipe.name,
+    craftedAt,
+    history: [
+      {
+        type: "crafted",
+        occurredAt: craftedAt,
+        description: "대장간에서 제작했습니다."
+      }
+    ]
+  };
   if (hiddenTrait) item.hiddenTrait = hiddenTrait;
 
   return {

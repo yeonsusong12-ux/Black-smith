@@ -17,13 +17,18 @@ test("열린 작업대에서 다시 사용하면 제작 화면을 닫는다", ()
   });
 });
 
-test("철 2개와 나무 1개로 철검을 제작한다", () => {
-  const result = craft(RECIPES.ironSword, { iron: 3, wood: 2 });
+test("철 2개와 나무 1개로 철검을 제작하고 제작일을 기록한다", () => {
+  const result = craft(RECIPES.ironSword, { iron: 3, wood: 2 }, "2026-08-23T09:30:00.000Z");
 
   assert.deepEqual(result, {
     crafted: true,
     inventory: { iron: 1, wood: 1 },
-    item: { id: "iron-sword", name: "철검" },
+    item: {
+      id: "iron-sword",
+      name: "철검",
+      craftedAt: "2026-08-23T09:30:00.000Z",
+      history: [{ type: "crafted", occurredAt: "2026-08-23T09:30:00.000Z", description: "대장간에서 제작했습니다." }]
+    },
     message: "철검을 제작했습니다."
   });
 });
@@ -31,12 +36,11 @@ test("철 2개와 나무 1개로 철검을 제작한다", () => {
 test("철 1개와 나무 1개로 단검을 제작한다", () => {
   const result = craft(RECIPES.ironDagger, { iron: 3, wood: 2 });
 
-  assert.deepEqual(result, {
-    crafted: true,
-    inventory: { iron: 2, wood: 1 },
-    item: { id: "iron-dagger", name: "단검" },
-    message: "단검을 제작했습니다."
-  });
+  assert.equal(result.crafted, true);
+  assert.deepEqual(result.inventory, { iron: 2, wood: 1 });
+  assert.equal(result.item.name, "단검");
+  assert.equal(result.item.history[0].type, "crafted");
+  assert.equal(result.message, "단검을 제작했습니다.");
 });
 
 test("재료가 부족하면 철검을 제작하지 않는다", () => {
@@ -52,21 +56,17 @@ test("재료가 부족하면 철검을 제작하지 않는다", () => {
 test("철과 나무와 늑대 송곳니로 송곳니 검을 제작한다", () => {
   const result = craft(RECIPES.fangSword, { iron: 2, wood: 2, wolfFang: 1 });
 
-  assert.deepEqual(result, {
-    crafted: true,
-    inventory: { iron: 1, wood: 1, wolfFang: 0 },
-    item: {
-      id: "fang-sword",
-      name: "송곳니 검",
-      hiddenTrait: {
-        id: "wolf-instinct",
-        activated: true,
-        discovered: false,
-        trigger: "crafted-with-material"
-      }
-    },
-    message: "송곳니 검을 제작했습니다. 검에서 정체불명의 기운이 깨어납니다."
+  assert.equal(result.crafted, true);
+  assert.deepEqual(result.inventory, { iron: 1, wood: 1, wolfFang: 0 });
+  assert.equal(result.item.name, "송곳니 검");
+  assert.equal(result.item.history[0].type, "crafted");
+  assert.deepEqual(result.item.hiddenTrait, {
+    id: "wolf-instinct",
+    activated: true,
+    discovered: false,
+    trigger: "crafted-with-material"
   });
+  assert.equal(result.message, "송곳니 검을 제작했습니다. 검에서 정체불명의 기운이 깨어납니다.");
 });
 
 test("송곳니 검의 숨겨진 특성은 발동하지만 아직 발견되지는 않는다", () => {

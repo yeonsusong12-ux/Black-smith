@@ -24,3 +24,21 @@ test("장비 기록에서 사용자·원정·처치·특성을 요약한다", ()
 test("장비가 없으면 기록을 만들지 않는다", () => {
   assert.equal(equipmentRecord(null), null);
 });
+
+test("제작일과 수리·개조·분실·회수 사건을 시간순으로 정리한다", () => {
+  const record = equipmentRecord({
+    name: "오래된 철검",
+    craftedAt: "2026-08-20T08:00:00.000Z",
+    history: [
+      { type: "recovered", occurredAt: "2026-08-23T12:00:00.000Z", description: "숲에서 회수했습니다." },
+      { type: "repair", occurredAt: "2026-08-21T10:00:00.000Z", description: "날을 수리했습니다." },
+      { type: "crafted", occurredAt: "2026-08-20T08:00:00.000Z", description: "대장간에서 제작했습니다." },
+      { type: "lost", occurredAt: "2026-08-23T09:00:00.000Z", description: "원정 중 분실했습니다." },
+      { type: "modify", occurredAt: "2026-08-22T11:00:00.000Z", description: "손잡이를 개조했습니다." }
+    ]
+  });
+
+  assert.equal(record.craftedAt, "2026-08-20T08:00:00.000Z");
+  assert.deepEqual(record.history.map(({ type }) => type), ["crafted", "repair", "modify", "lost", "recovered"]);
+  assert.deepEqual(record.history.map(({ eventName }) => eventName), ["제작", "수리", "개조", "분실", "회수"]);
+});

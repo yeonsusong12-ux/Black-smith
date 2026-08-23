@@ -1,3 +1,25 @@
+const EVENT_LABELS = Object.freeze({
+  crafted: "제작",
+  repair: "수리",
+  modify: "개조",
+  lost: "분실",
+  recovered: "회수",
+  combat: "원정",
+  trait: "특성 발견"
+});
+
+function chronologicalHistory(history) {
+  return history
+    .map((record, index) => ({ ...record, eventName: EVENT_LABELS[record.type] ?? "기타", index }))
+    .sort((left, right) => {
+      if (!left.occurredAt && !right.occurredAt) return left.index - right.index;
+      if (!left.occurredAt) return 1;
+      if (!right.occurredAt) return -1;
+      return left.occurredAt.localeCompare(right.occurredAt) || left.index - right.index;
+    })
+    .map(({ index, ...record }) => record);
+}
+
 export function giveEquipment(item, npc) {
   if (!item) {
     return {
@@ -28,7 +50,7 @@ export function giveEquipment(item, npc) {
 export function equipmentRecord(item, userName = "사용자 없음") {
   if (!item) return null;
 
-  const history = item.history ?? [];
+  const history = chronologicalHistory(item.history ?? []);
   const expeditions = history.filter((record) => record.type === "combat");
   const kills = expeditions.reduce(
     (total, record) => total + Object.values(record.kills ?? {}).reduce((sum, count) => sum + count, 0),
@@ -38,6 +60,7 @@ export function equipmentRecord(item, userName = "사용자 없음") {
 
   return {
     name: item.name,
+    craftedAt: item.craftedAt ?? history.find((record) => record.type === "crafted")?.occurredAt ?? null,
     userName,
     expeditionCount: expeditions.length,
     kills,
