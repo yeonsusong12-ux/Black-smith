@@ -107,6 +107,21 @@ const LUMBER_REPORT = Object.freeze({
   event: "lumber-supplied"
 });
 
+const ORE_REPORT = Object.freeze({
+  summary: "숲길의 오래된 채굴장에서 철 광석을 수레에 싣고 안전하게 운반했습니다.",
+  battles: 0,
+  kills: Object.freeze({}),
+  injuries: 0,
+  durabilityLoss: 4,
+  loot: Object.freeze({ iron: 3 }),
+  event: "ore-supplied"
+});
+
+const SUPPLY_REPORTS = Object.freeze({
+  lumberSupply: LUMBER_REPORT,
+  oreSupply: ORE_REPORT
+});
+
 function recordExpeditionResult(npc, expedition) {
   if (expedition.kind === "recovery") {
     const recoveredEquipment = npc.lostEquipment;
@@ -141,14 +156,15 @@ function recordExpeditionResult(npc, expedition) {
   }
 
   const weaponType = npc.equipment.weaponType ?? WEAPON_TYPES_BY_ID[npc.equipment.id] ?? "sword";
-  const isLumberSupply = expedition.questId === "lumberSupply";
+  const supplyReport = SUPPLY_REPORTS[expedition.questId];
+  const isSupplyQuest = Boolean(supplyReport);
   const monsterId = expedition.questId === "boarTracking"
     ? "boar"
     : expedition.questId === "goblinScoutTracking" ? "goblin" : "wolf";
   const monsterName = monsterId === "boar" ? "멧돼지" : monsterId === "goblin" ? "고블린 정찰병" : "늑대";
   const reports = monsterId === "boar" ? BOAR_REPORTS : monsterId === "goblin" ? GOBLIN_REPORTS : WOLF_REPORTS;
   const matchup = weaponMatchup(npc.id, monsterId, weaponType);
-  const equipmentReport = isLumberSupply ? LUMBER_REPORT : reports[weaponType] ?? reports.sword;
+  const equipmentReport = supplyReport ?? reports[weaponType] ?? reports.sword;
   const durabilityBefore = npc.equipment.durability ?? npc.equipment.maxDurability ?? 100;
   const maxDurability = npc.equipment.maxDurability ?? 100;
   const durabilityAfter = Math.max(0, durabilityBefore - equipmentReport.durabilityLoss);
@@ -161,11 +177,11 @@ function recordExpeditionResult(npc, expedition) {
     maxDurability
   };
   if (equipmentReport.event) report.event = equipmentReport.event;
-  if (!isLumberSupply) report.matchup = matchup;
+  if (!isSupplyQuest) report.matchup = matchup;
   const trustResult = trustAfterExpedition(npc, report);
   report.trustChange = trustResult.trustChange;
   const combatRecord = {
-    type: isLumberSupply ? "supply" : "combat",
+    type: isSupplyQuest ? "supply" : "combat",
     location: expedition.destination,
     battles: report.battles,
     kills: { ...report.kills },
@@ -173,15 +189,15 @@ function recordExpeditionResult(npc, expedition) {
     durabilityBefore,
     durabilityAfter,
     durabilityLoss: report.durabilityLoss,
-    description: isLumberSupply
-      ? `${npc.name}가 ${npc.equipment.name}을(를) 지니고 벌목을 마쳤습니다. 내구도 ${durabilityBefore} → ${durabilityAfter}.`
+    description: isSupplyQuest
+      ? `${npc.name}가 ${npc.equipment.name}을(를) 지니고 ${expedition.questId === "oreSupply" ? "광석 운송" : "벌목"}을 마쳤습니다. 내구도 ${durabilityBefore} → ${durabilityAfter}.`
       : monsterId !== "wolf"
       ? `${npc.name}가 ${npc.equipment.name}으로 ${monsterName} ${report.kills[monsterId]}마리를 쓰러뜨렸습니다. 부상 ${report.injuries}회, 내구도 ${durabilityBefore} → ${durabilityAfter}.`
       : `${npc.name}가 ${npc.equipment.name}으로 ${monsterName} ${report.kills[monsterId]}마리를 쓰러뜨렸습니다. 내구도 ${durabilityBefore} → ${durabilityAfter}.`
   };
   const previousExpeditions = (npc.equipment.history ?? []).filter(({ type }) => type === "combat").length;
 
-  if (!isLumberSupply && previousExpeditions >= 1) {
+  if (!isSupplyQuest && previousExpeditions >= 1) {
     const lostRecord = {
       type: "lost",
       location: expedition.destination,

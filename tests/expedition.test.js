@@ -212,6 +212,28 @@ test("반복 벌목 의뢰는 매번 나무를 보상하고 장비를 잃지 않
   assert.equal(luke.equipment.durability, 92);
 });
 
+test("반복 광석 운송 의뢰는 매번 철을 보상하고 장비를 잃지 않는다", () => {
+  let luke = {
+    id: "luke",
+    name: "루크",
+    equipment: { id: "hunting-spear", name: "사냥 창", weaponType: "spear", history: [] }
+  };
+
+  for (let run = 0; run < 2; run += 1) {
+    luke = startExpedition(luke, "숲", "oreSupply").npc;
+    luke = advanceExpedition(luke, EXPEDITION_DURATION_HOURS).npc;
+    assert.equal(luke.expedition.report.event, "ore-supplied");
+    assert.deepEqual(luke.expedition.report.loot, { iron: 3 });
+    assert.equal(luke.expedition.report.battles, 0);
+    assert.equal(luke.lostEquipment, undefined);
+    assert.equal(luke.equipment.id, "hunting-spear");
+    assert.match(luke.equipment.history.at(-1).description, /광석 운송/);
+  }
+
+  assert.equal(luke.equipment.history.length, 2);
+  assert.equal(luke.equipment.durability, 92);
+});
+
 test("두 번째 원정에서 장비를 잃고 후속 원정에서 같은 장비를 회수한다", () => {
   const equipment = {
     id: "iron-sword",

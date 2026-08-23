@@ -6,10 +6,20 @@ import { availableQuests, selectQuest } from "../src/quest.js";
 
 test("현재 NPC가 제안하는 의뢰를 비교 목록으로 만든다", () => {
   const quests = availableQuests(QUESTS, NPCS);
+  const lumberQuest = quests.find(({ id }) => id === "lumberSupply");
+  const wolfQuest = quests.find(({ id }) => id === "wolfSurvey");
 
-  assert.deepEqual(quests.map(({ id }) => id), ["lumberSupply", "wolfSurvey", "boarTracking", "goblinScoutTracking"]);
-  assert.notEqual(quests[0].risk.level, quests[1].risk.level);
-  assert.notEqual(quests[0].reward.description, quests[1].reward.description);
+  assert.deepEqual(quests.map(({ id }) => id), ["lumberSupply", "oreSupply", "wolfSurvey", "boarTracking", "goblinScoutTracking"]);
+  assert.notEqual(lumberQuest.risk.level, wolfQuest.risk.level);
+  assert.notEqual(lumberQuest.reward.description, wolfQuest.reward.description);
+});
+
+test("광석 운송 의뢰는 반복 가능하며 철을 안정적으로 보상한다", () => {
+  const result = selectQuest(QUESTS, "oreSupply");
+
+  assert.equal(result.selectedQuest.repeatable, true);
+  assert.deepEqual(result.selectedQuest.reward.materials, { iron: 3 });
+  assert.match(result.selectedQuest.reward.description, /철 3개.*반복 가능/);
 });
 
 test("벌목 의뢰는 반복 가능하며 나무를 안정적으로 보상한다", () => {

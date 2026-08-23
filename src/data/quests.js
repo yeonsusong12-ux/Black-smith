@@ -14,6 +14,21 @@ export const QUESTS = Object.freeze({
       description: "나무 3개 · 반복 가능"
     })
   }),
+  oreSupply: Object.freeze({
+    id: "oreSupply",
+    npcId: "luke",
+    title: "대장간 광석 운송",
+    purpose: "숲길의 오래된 채굴장에서 대장간에 쓸 철 광석을 운반한다.",
+    repeatable: true,
+    risk: Object.freeze({
+      level: "낮음",
+      description: "무거운 광석 수레를 끌며 숲길의 작은 짐승을 경계하면 된다."
+    }),
+    reward: Object.freeze({
+      materials: Object.freeze({ iron: 3 }),
+      description: "철 3개 · 반복 가능"
+    })
+  }),
   wolfSurvey: Object.freeze({
     id: "wolfSurvey",
     npcId: "thomas",
