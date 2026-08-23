@@ -24,7 +24,7 @@ import { guildPromotionReport } from "./guild-promotion.js";
 import { tutorialProgress } from "./tutorial.js";
 import { applySettings, clearSavedGame, loadSettings, saveSettings } from "./settings.js";
 import { adventurerStatusEntries } from "./adventurer-status.js";
-import { materialLedgerEntries, recordMaterialChange } from "./material-ledger.js";
+import { materialLedgerDateGroups, recordMaterialChange } from "./material-ledger.js";
 import { isTypingTarget, PANEL_SHORTCUTS, trapPanelFocus } from "./keyboard-navigation.js";
 import { activeUiPriority, uiVisibility } from "./ui-priority.js";
 
@@ -475,15 +475,26 @@ function applyMaterialInventory(nextInventory, reason) {
 
 function renderMaterialLedger() {
   materialLedgerList.replaceChildren();
-  for (const entry of materialLedgerEntries(materialLedger)) {
-    const item = document.createElement("li");
-    const time = new Date(entry.occurredAt).toLocaleString("ko-KR");
-    const changes = entry.changes.map(({ materialId, quantity }) => {
-      const sign = quantity > 0 ? "+" : "";
-      return `${MATERIALS[materialId]?.name ?? materialId} ${sign}${quantity}개`;
-    }).join(" · ");
-    item.innerHTML = `<time datetime="${entry.occurredAt}">${time}</time><strong>${entry.reason}</strong><span>${changes}</span>`;
-    materialLedgerList.append(item);
+  for (const group of materialLedgerDateGroups(materialLedger)) {
+    const groupItem = document.createElement("li");
+    groupItem.className = "material-ledger-day";
+    const heading = document.createElement("h3");
+    heading.textContent = group.label;
+    const entries = document.createElement("ol");
+    for (const entry of group.entries) {
+      const item = document.createElement("li");
+      const time = new Date(entry.occurredAt).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+      const changes = entry.changes.map(({ materialId, quantity }) => {
+        const kind = quantity > 0 ? "acquired" : "spent";
+        const label = quantity > 0 ? "획득" : "소비";
+        const sign = quantity > 0 ? "+" : "−";
+        return `<span class="material-change material-change--${kind}" aria-label="${label}">${MATERIALS[materialId]?.name ?? materialId} ${sign}${Math.abs(quantity)}개</span>`;
+      }).join("");
+      item.innerHTML = `<time datetime="${entry.occurredAt}">${time}</time><strong>${entry.reason}</strong><span class="material-changes">${changes}</span>`;
+      entries.append(item);
+    }
+    groupItem.append(heading, entries);
+    materialLedgerList.append(groupItem);
   }
   if (materialLedgerList.childElementCount === 0) {
     const empty = document.createElement("li");

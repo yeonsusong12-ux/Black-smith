@@ -11,3 +11,24 @@ export function recordMaterialChange(ledger = [], before = {}, after = {}, reaso
 export function materialLedgerEntries(ledger = []) {
   return [...ledger].sort((left, right) => right.occurredAt.localeCompare(left.occurredAt));
 }
+
+export function materialLedgerDateGroups(ledger = [], locale = "ko-KR") {
+  const groups = [];
+  for (const entry of materialLedgerEntries(ledger)) {
+    const date = new Date(entry.occurredAt);
+    const dateKey = Number.isNaN(date.getTime()) ? entry.occurredAt : date.toLocaleDateString("en-CA");
+    let group = groups.at(-1);
+    if (!group || group.dateKey !== dateKey) {
+      group = {
+        dateKey,
+        label: Number.isNaN(date.getTime())
+          ? entry.occurredAt
+          : date.toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric", weekday: "short" }),
+        entries: []
+      };
+      groups.push(group);
+    }
+    group.entries.push(entry);
+  }
+  return groups;
+}
