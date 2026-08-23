@@ -26,6 +26,7 @@ test("철 2개와 나무 1개로 철검을 제작하고 제작일을 기록한�
     item: {
       id: "iron-sword",
       name: "철검",
+      weaponType: "sword",
       durability: 100,
       maxDurability: 100,
       craftedAt: "2026-08-23T09:30:00.000Z",
@@ -41,6 +42,7 @@ test("철 1개와 나무 1개로 단검을 제작한다", () => {
   assert.equal(result.crafted, true);
   assert.deepEqual(result.inventory, { iron: 2, wood: 1 });
   assert.equal(result.item.name, "단검");
+  assert.equal(result.item.weaponType, "dagger");
   assert.equal(result.item.history[0].type, "crafted");
   assert.equal(result.message, "단검을 제작했습니다.");
 });

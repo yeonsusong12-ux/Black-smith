@@ -34,6 +34,7 @@
 - 토마스와 루크의 목적·위험도·보상을 분리한 의뢰 데이터
 - 현재 가능한 의뢰의 의뢰인·목적·위험도·보상을 비교하고 하나를 선택하는 의뢰 UI
 - 철 1개와 나무 2개를 사용하는 사냥 창 제작법과 창 장비 데이터
+- NPC의 선호 무기와 늑대·멧돼지·고블린별 무기 유불리를 합산하는 검·단검·창 원정 상성 규칙
 
 ## 현재 목표
 
@@ -41,7 +42,7 @@
 
 ## 다음 작업
 
-검·단검·창이 NPC와 몬스터에 따라 다른 원정 결과를 만드는 상성 규칙을 추가한다.
+멧돼지 추적 의뢰와 돌진으로 인한 부상·내구도 원정 사건을 추가한다.
 
 ## 이후 예상 작업
 
@@ -49,8 +50,8 @@
 
 ## 최근 검증
 
-- `npm.cmd test`: 56개 테스트 통과
-- JavaScript 구문 검사: `src/game.js`, `src/workbench.js`, `src/objective.js` 통과
-- 실제 서버 실행: 별도 포트에서 `/`, `/game.js`, `/data/recipes.js` HTTP 200 응답 확인 후 서버 종료
-- 게임 DOM: `사냥 창`, `철 1개 / 나무 2개`, `craft-hunting-spear` 문구 확인
-- 사냥 창 UI: `RECIPES.huntingSpear` 제작 동작과 `weaponType: "spear"` 장비 데이터 연결 확인
+- `npm.cmd test`: 60개 테스트 통과
+- JavaScript 구문 검사: `src/game.js`, `src/workbench.js`, `src/objective.js`, `src/expedition.js`, `src/data/matchups.js` 통과
+- 실제 서버 실행: 별도 포트에서 `/`, `/game.js`, `/expedition.js`, `/data/matchups.js` HTTP 200 응답 확인 후 서버 종료
+- 게임 DOM: `craft-hunting-spear`, `expedition-report` 확인
+- 원정 상성: 토마스의 검·루크의 단검 선호와 늑대·멧돼지·고블린에 대한 검·단검·창 상성 계산, 늑대전 사냥 창의 별도 처치·부상·내구도 결과 연결 확인

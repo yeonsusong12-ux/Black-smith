@@ -58,7 +58,16 @@ test("귀환 시 원정 결과를 만들고 철검에 전투 기록을 보존한
     loot: { wolfFang: 1 },
     durabilityLoss: 12,
     durabilityAfter: 88,
-    maxDurability: 100
+    maxDurability: 100,
+    matchup: {
+      npcId: "thomas",
+      monsterId: "wolf",
+      weaponType: "sword",
+      monsterModifier: 0,
+      npcModifier: 1,
+      score: 1,
+      grade: "good"
+    }
   });
   assert.equal(returned.npc.equipment.history.length, 2);
   assert.deepEqual(returned.npc.equipment.history[1], {
@@ -96,6 +105,22 @@ test("단검을 선택하면 철검과 다른 원정 결과와 전투 기록을 
     "토마스가 단검으로 늑대 1마리를 쓰러뜨렸습니다. 내구도 100 → 80."
   );
   assert.equal(returned.npc.equipment.durability, 80);
+});
+
+test("사냥 창은 늑대의 도약에 유리해 검과 단검보다 내구도 손실이 적다", () => {
+  const departed = startExpedition({
+    id: "thomas",
+    name: "토마스",
+    equipment: { id: "hunting-spear", name: "사냥 창", weaponType: "spear" }
+  }).npc;
+
+  const returned = advanceExpedition(departed, EXPEDITION_DURATION_HOURS);
+
+  assert.equal(returned.npc.expedition.report.kills.wolf, 2);
+  assert.equal(returned.npc.expedition.report.injuries, 0);
+  assert.equal(returned.npc.expedition.report.durabilityLoss, 8);
+  assert.equal(returned.npc.expedition.report.matchup.grade, "good");
+  assert.match(returned.npc.expedition.report.summary, /사냥 창/);
 });
 
 test("두 번째 원정에서 장비를 잃고 후속 원정에서 같은 장비를 회수한다", () => {

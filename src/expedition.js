@@ -1,7 +1,9 @@
+import { weaponMatchup } from "./data/matchups.js";
+
 export const EXPEDITION_DURATION_HOURS = 6;
 
-const FOREST_REPORTS = Object.freeze({
-  "iron-sword": Object.freeze({
+const WOLF_REPORTS = Object.freeze({
+  sword: Object.freeze({
     summary: "철검의 긴 사거리를 살려 늑대 무리를 정면으로 물리쳤습니다.",
     battles: 1,
     kills: Object.freeze({ wolf: 2 }),
@@ -9,14 +11,29 @@ const FOREST_REPORTS = Object.freeze({
     durabilityLoss: 12,
     loot: Object.freeze({ wolfFang: 1 })
   }),
-  "iron-dagger": Object.freeze({
+  dagger: Object.freeze({
     summary: "단검으로 빠르게 파고들어 늑대를 쓰러뜨렸지만 팔을 다쳤습니다.",
     battles: 1,
     kills: Object.freeze({ wolf: 1 }),
     injuries: 1,
     durabilityLoss: 20,
     loot: Object.freeze({ wolfFang: 1 })
+  }),
+  spear: Object.freeze({
+    summary: "사냥 창의 긴 자루로 늑대의 도약을 막아 내며 안전하게 무리를 물리쳤습니다.",
+    battles: 1,
+    kills: Object.freeze({ wolf: 2 }),
+    injuries: 0,
+    durabilityLoss: 8,
+    loot: Object.freeze({ wolfFang: 1 })
   })
+});
+
+const WEAPON_TYPES_BY_ID = Object.freeze({
+  "iron-sword": "sword",
+  "fang-sword": "sword",
+  "iron-dagger": "dagger",
+  "hunting-spear": "spear"
 });
 
 function recordExpeditionResult(npc, expedition) {
@@ -50,7 +67,9 @@ function recordExpeditionResult(npc, expedition) {
     };
   }
 
-  const equipmentReport = FOREST_REPORTS[npc.equipment.id] ?? FOREST_REPORTS["iron-sword"];
+  const weaponType = npc.equipment.weaponType ?? WEAPON_TYPES_BY_ID[npc.equipment.id] ?? "sword";
+  const matchup = weaponMatchup(npc.id, "wolf", weaponType);
+  const equipmentReport = WOLF_REPORTS[weaponType] ?? WOLF_REPORTS.sword;
   const durabilityBefore = npc.equipment.durability ?? npc.equipment.maxDurability ?? 100;
   const maxDurability = npc.equipment.maxDurability ?? 100;
   const durabilityAfter = Math.max(0, durabilityBefore - equipmentReport.durabilityLoss);
@@ -62,6 +81,7 @@ function recordExpeditionResult(npc, expedition) {
     durabilityAfter,
     maxDurability
   };
+  report.matchup = matchup;
   const combatRecord = {
     type: "combat",
     location: expedition.destination,
