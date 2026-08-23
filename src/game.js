@@ -39,6 +39,7 @@ const dialogueSpeaker = document.querySelector("#dialogue-speaker");
 const dialogueLine = document.querySelector("#dialogue-line");
 const workbenchPanel = document.querySelector("#workbench-panel");
 const craftIronSwordButton = document.querySelector("#craft-iron-sword");
+const craftFangSwordButton = document.querySelector("#craft-fang-sword");
 const craftResult = document.querySelector("#craft-result");
 const visitorNotice = document.querySelector(".visitor-notice");
 const advanceTimeButton = document.querySelector("#advance-time");
@@ -59,6 +60,7 @@ let nearbyTarget = null;
 let dialogueIndex = -1;
 let workbenchOpen = false;
 let ironSword = null;
+let fangSword = null;
 let talkedToThomas = false;
 let visitorState = visitor;
 
@@ -112,6 +114,16 @@ craftIronSwordButton.addEventListener("click", () => {
   craftResult.textContent = result.message;
   interactionMessage.textContent = result.message;
   craftIronSwordButton.disabled = Boolean(ironSword);
+  renderMaterials();
+});
+
+craftFangSwordButton.addEventListener("click", () => {
+  const result = craft(RECIPES.fangSword, inventory);
+  inventory = result.inventory;
+  fangSword = result.item ?? fangSword;
+  craftResult.textContent = result.message;
+  interactionMessage.textContent = result.message;
+  craftFangSwordButton.disabled = Boolean(fangSword);
   renderMaterials();
 });
 

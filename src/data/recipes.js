@@ -4,5 +4,11 @@ export const RECIPES = Object.freeze({
     name: "철검",
     description: "철로 벼린 날에 나무 손잡이를 단 기본 검",
     costs: Object.freeze({ iron: 2, wood: 1 })
+  }),
+  fangSword: Object.freeze({
+    id: "fang-sword",
+    name: "송곳니 검",
+    description: "늑대 송곳니를 날에 덧대어 만든 거친 검",
+    costs: Object.freeze({ iron: 1, wood: 1, wolfFang: 1 })
   })
 });

@@ -37,3 +37,24 @@ test("재료가 부족하면 철검을 제작하지 않는다", () => {
   assert.equal(result.item, null);
   assert.equal(result.message, "철검 제작에 필요한 재료가 부족합니다.");
 });
+
+test("철과 나무와 늑대 송곳니로 송곳니 검을 제작한다", () => {
+  const result = craft(RECIPES.fangSword, { iron: 2, wood: 2, wolfFang: 1 });
+
+  assert.deepEqual(result, {
+    crafted: true,
+    inventory: { iron: 1, wood: 1, wolfFang: 0 },
+    item: { id: "fang-sword", name: "송곳니 검" },
+    message: "송곳니 검을 제작했습니다."
+  });
+});
+
+test("늑대 송곳니가 없으면 송곳니 검을 제작하지 않는다", () => {
+  const inventory = { iron: 2, wood: 2, wolfFang: 0 };
+  const result = craft(RECIPES.fangSword, inventory);
+
+  assert.equal(result.crafted, false);
+  assert.deepEqual(result.inventory, inventory);
+  assert.equal(result.item, null);
+  assert.equal(result.message, "송곳니 검 제작에 필요한 재료가 부족합니다.");
+});
