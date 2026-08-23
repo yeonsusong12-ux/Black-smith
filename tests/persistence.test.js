@@ -23,7 +23,12 @@ test("핵심 진행, 재료, NPC와 장비 기록을 저장하고 복원한다",
     },
     lukeState: { id: "luke", trust: 1 },
     questProgress: { wolfSurvey: { completedCount: 1 } },
-    guildState: { reputation: 7 }
+    guildState: {
+      reputation: 7,
+      highestReputation: 10,
+      rankId: "bronze",
+      record: { completedQuests: 6, successfulQuests: 5, cumulativeReputation: 11, highestRankId: "bronze" }
+    }
   };
 
   assert.equal(saveGame(storage, state), true);

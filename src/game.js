@@ -17,7 +17,7 @@ import { claimQuestReport } from "./quest-reward.js";
 import { trustAfterDialogue } from "./trust.js";
 import { loadGame, saveGame } from "./persistence.js";
 import { closePanel, openPanel, panelIsOpen } from "./panel-transition.js";
-import { guildOverview, INITIAL_GUILD_STATE } from "./guild.js";
+import { guildOverview, guildRecord, INITIAL_GUILD_STATE } from "./guild.js";
 import { rankMeetsRequirement } from "./guild-unlocks.js";
 import { guildPromotionReport } from "./guild-promotion.js";
 
@@ -112,6 +112,7 @@ const questSelectionResult = document.querySelector("#quest-selection-result");
 const guildRank = document.querySelector("#guild-rank");
 const guildReputation = document.querySelector("#guild-reputation");
 const guildNextRank = document.querySelector("#guild-next-rank");
+const guildRecordLabel = document.querySelector("#guild-record");
 const promotionReport = document.querySelector("#guild-promotion-report");
 const promotionTitle = document.querySelector("#guild-promotion-title");
 const promotionSummary = document.querySelector("#guild-promotion-summary");
@@ -153,11 +154,13 @@ let latestReportNpcId = lukeState?.expedition?.report ? "luke" : "thomas";
 
 function renderGuildStatus() {
   const overview = guildOverview(guildState);
+  const record = guildRecord(guildState);
   guildRank.textContent = overview.rank.name;
   guildReputation.textContent = `${overview.reputation}`;
   guildNextRank.textContent = overview.nextRank
     ? `다음 승급 · ${overview.nextRank.name}까지 명성 ${overview.reputationNeeded} 필요 (최고 ${overview.highestReputation}/${overview.nextRank.requiredReputation})`
     : "최고 등급 달성";
+  guildRecordLabel.textContent = `길드 기록 · 완료 ${record.completedQuests}회 · 성공률 ${record.successRate}% · 누적 명성 ${record.cumulativeReputation} · 최고 ${record.highestRank.name}`;
   const availableVisitorIds = new Set(availableVisitors(NPCS, overview.rank.id).map(({ id }) => id));
   for (const [npc, element] of [[visitorState, visitorElement], [lukeState, lukeElement]]) {
     if (!element || npc?.expedition?.status === "away") continue;
