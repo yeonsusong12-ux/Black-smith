@@ -88,6 +88,15 @@ const closeQuestBoardButton = document.querySelector("#close-quest-board");
 const questBoard = document.querySelector("#quest-board");
 const questList = document.querySelector("#quest-list");
 const questSelectionResult = document.querySelector("#quest-selection-result");
+
+function playCraftSuccess(button, result) {
+  if (!result.crafted) return;
+  const sprite = button.closest(".recipe")?.querySelector(".item-sprite");
+  if (!sprite) return;
+  sprite.classList.remove("is-crafted");
+  requestAnimationFrame(() => sprite.classList.add("is-crafted"));
+  sprite.addEventListener("animationend", () => sprite.classList.remove("is-crafted"), { once: true });
+}
 const interactableElements = [...document.querySelectorAll("[data-interaction]")];
 const pressedKeys = new Set();
 const movementKeys = new Set(["w", "a", "s", "d"]);
@@ -371,6 +380,7 @@ craftIronSwordButton.addEventListener("click", () => {
   const result = craft(RECIPES.ironSword, inventory);
   inventory = result.inventory;
   ironSword = result.item ?? ironSword;
+  playCraftSuccess(craftIronSwordButton, result);
   craftResult.textContent = result.message;
   interactionMessage.textContent = result.message;
   craftIronSwordButton.disabled = Boolean(ironSword);
@@ -385,6 +395,7 @@ craftIronDaggerButton.addEventListener("click", () => {
   const result = craft(RECIPES.ironDagger, inventory);
   inventory = result.inventory;
   ironDagger = result.item ?? ironDagger;
+  playCraftSuccess(craftIronDaggerButton, result);
   craftResult.textContent = result.message;
   interactionMessage.textContent = result.message;
   craftIronDaggerButton.disabled = Boolean(ironDagger);
@@ -399,6 +410,7 @@ craftHuntingSpearButton.addEventListener("click", () => {
   const result = craft(RECIPES.huntingSpear, inventory);
   inventory = result.inventory;
   huntingSpear = result.item ?? huntingSpear;
+  playCraftSuccess(craftHuntingSpearButton, result);
   craftResult.textContent = result.message;
   interactionMessage.textContent = result.message;
   craftHuntingSpearButton.disabled = Boolean(huntingSpear);
@@ -412,6 +424,7 @@ craftFangSwordButton.addEventListener("click", () => {
   const result = craft(RECIPES.fangSword, inventory);
   inventory = result.inventory;
   fangSword = result.item ?? fangSword;
+  playCraftSuccess(craftFangSwordButton, result);
   craftResult.textContent = result.message;
   interactionMessage.textContent = result.message;
   craftFangSwordButton.disabled = Boolean(fangSword);
@@ -433,6 +446,7 @@ craftTuskSpearButton.addEventListener("click", () => {
   const result = craft(RECIPES.tuskSpear, inventory);
   inventory = result.inventory;
   tuskSpear = result.item ?? tuskSpear;
+  playCraftSuccess(craftTuskSpearButton, result);
   craftResult.textContent = result.message;
   interactionMessage.textContent = result.message;
   craftTuskSpearButton.disabled = Boolean(tuskSpear);
@@ -453,6 +467,7 @@ craftTrinketDaggerButton.addEventListener("click", () => {
   const result = craft(RECIPES.trinketDagger, inventory);
   inventory = result.inventory;
   trinketDagger = result.item ?? trinketDagger;
+  playCraftSuccess(craftTrinketDaggerButton, result);
   craftResult.textContent = result.message;
   interactionMessage.textContent = result.message;
   craftTrinketDaggerButton.disabled = Boolean(trinketDagger);
