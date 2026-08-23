@@ -44,9 +44,26 @@ test("철과 나무와 늑대 송곳니로 송곳니 검을 제작한다", () =>
   assert.deepEqual(result, {
     crafted: true,
     inventory: { iron: 1, wood: 1, wolfFang: 0 },
-    item: { id: "fang-sword", name: "송곳니 검" },
-    message: "송곳니 검을 제작했습니다."
+    item: {
+      id: "fang-sword",
+      name: "송곳니 검",
+      hiddenTrait: {
+        id: "wolf-instinct",
+        activated: true,
+        discovered: false,
+        trigger: "crafted-with-material"
+      }
+    },
+    message: "송곳니 검을 제작했습니다. 검에서 정체불명의 기운이 깨어납니다."
   });
+});
+
+test("송곳니 검의 숨겨진 특성은 발동하지만 아직 발견되지는 않는다", () => {
+  const result = craft(RECIPES.fangSword, { iron: 1, wood: 1, wolfFang: 1 });
+
+  assert.equal(result.item.hiddenTrait.activated, true);
+  assert.equal(result.item.hiddenTrait.discovered, false);
+  assert.equal(result.item.hiddenTrait.id, "wolf-instinct");
 });
 
 test("늑대 송곳니가 없으면 송곳니 검을 제작하지 않는다", () => {

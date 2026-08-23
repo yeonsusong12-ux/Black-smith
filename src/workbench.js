@@ -1,3 +1,20 @@
+import { TRAITS } from "./data/traits.js";
+
+function activateHiddenTrait(recipe) {
+  const trait = Object.values(TRAITS).find(
+    (candidate) => candidate.id === recipe.hiddenTraitId
+  );
+
+  if (!trait || !recipe.costs[trait.sourceMaterialId]) return null;
+
+  return {
+    id: trait.id,
+    activated: true,
+    discovered: false,
+    trigger: trait.trigger
+  };
+}
+
 export function workbenchStep(isOpen) {
   return {
     open: !isOpen,
@@ -24,10 +41,16 @@ export function craft(recipe, inventory) {
     nextInventory[materialId] -= required;
   }
 
+  const hiddenTrait = activateHiddenTrait(recipe);
+  const item = { id: recipe.id, name: recipe.name };
+  if (hiddenTrait) item.hiddenTrait = hiddenTrait;
+
   return {
     crafted: true,
     inventory: nextInventory,
-    item: { id: recipe.id, name: recipe.name },
-    message: `${recipe.name}을 제작했습니다.`
+    item,
+    message: hiddenTrait
+      ? `${recipe.name}을 제작했습니다. 검에서 정체불명의 기운이 깨어납니다.`
+      : `${recipe.name}을 제작했습니다.`
   };
 }

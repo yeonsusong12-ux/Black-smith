@@ -9,6 +9,7 @@ export const RECIPES = Object.freeze({
     id: "fang-sword",
     name: "송곳니 검",
     description: "늑대 송곳니를 날에 덧대어 만든 거친 검",
-    costs: Object.freeze({ iron: 1, wood: 1, wolfFang: 1 })
+    costs: Object.freeze({ iron: 1, wood: 1, wolfFang: 1 }),
+    hiddenTraitId: "wolf-instinct"
   })
 });
