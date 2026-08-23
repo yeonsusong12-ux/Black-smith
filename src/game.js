@@ -1,5 +1,5 @@
 import { movePlayer, PLAYER } from "./player.js";
-import { nearestInteractable } from "./interaction.js";
+import { isGameplayInputBlocked, nearestInteractable } from "./interaction.js";
 import { NPCS } from "./data/npcs.js";
 import { MATERIALS, receiveMaterials } from "./data/materials.js";
 import { RECIPES } from "./data/recipes.js";
@@ -215,6 +215,7 @@ craftFangSwordButton.addEventListener("click", () => {
     traitDiscoveryDescription.textContent = discovery.trait.description;
     traitDiscovery.hidden = false;
     interactionMessage.textContent = discovery.message;
+    pressedKeys.clear();
     closeTraitDiscoveryButton.focus();
   }
   renderObjective();
@@ -241,7 +242,16 @@ function advanceDialogue(npc) {
   dialogueSpeaker.textContent = step.open ? npc.name : "";
   dialogueLine.textContent = step.line ?? "";
   interactionMessage.textContent = step.open ? `${npc.name}와 대화 중입니다.` : `${npc.name}와 대화를 마쳤습니다.`;
+  pressedKeys.clear();
   renderObjective();
+}
+
+function gameplayInputBlocked() {
+  return isGameplayInputBlocked({
+    dialogueOpen: !dialogueElement.hidden,
+    workbenchOpen,
+    traitDiscoveryOpen: !traitDiscovery.hidden
+  });
 }
 
 function interactionTargets() {
@@ -292,12 +302,17 @@ window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
   if (movementKeys.has(key)) {
     event.preventDefault();
-    if (!workbenchOpen) pressedKeys.add(key);
+    if (!gameplayInputBlocked()) pressedKeys.add(key);
   }
   if (key === "e" && !event.repeat) {
     event.preventDefault();
+    if (!traitDiscovery.hidden) return;
     if (workbenchOpen) {
       toggleWorkbench();
+      return;
+    }
+    if (!dialogueElement.hidden) {
+      advanceDialogue(visitorState);
       return;
     }
     const npc = nearbyTarget?.element.dataset.npcId

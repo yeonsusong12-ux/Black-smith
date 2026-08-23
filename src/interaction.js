@@ -1,5 +1,9 @@
 export const INTERACTION_RANGE = 64;
 
+export function isGameplayInputBlocked({ dialogueOpen = false, workbenchOpen = false, traitDiscoveryOpen = false } = {}) {
+  return dialogueOpen || workbenchOpen || traitDiscoveryOpen;
+}
+
 function center(rect) {
   return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
 }
