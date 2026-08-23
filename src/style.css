@@ -334,7 +334,14 @@ footer { display: flex; justify-content: space-between; align-items: center; mar
 .time-controls button:disabled { color: #766655; border-color: #514235; background: #211914; cursor: not-allowed; }
 .keys { display: flex; gap: 6px; }
 kbd { min-width: 28px; padding: 5px 7px; text-align: center; color: #ead8b7; border: 1px solid #6a4932; border-bottom-width: 3px; border-radius: 4px; background: #2a1c15; }
-@media (max-width: 840px) { #workshop { transform-origin: top left; } header { align-items: flex-start; flex-direction: column; gap: 4px; } }
+@media (max-width: 840px) {
+  #workshop { transform-origin: top left; }
+  header { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .equipment-records, .quest-board { inset: 12px; padding: 14px; }
+  .quest-list { grid-template-columns: 1fr; }
+  .nickname-controls { align-items: stretch; flex-direction: column; }
+  .nickname-controls input { min-width: 0; width: 100%; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

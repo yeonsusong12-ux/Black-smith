@@ -2,12 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { isGameplayInputBlocked, nearestInteractable } from "../src/interaction.js";
 
-test("대화, 작업대, 특성 발견, 의뢰 화면은 게임 입력을 막는다", () => {
+test("대화, 작업대, 특성 발견, 의뢰, 장비 기록 화면은 게임 입력을 막는다", () => {
   assert.equal(isGameplayInputBlocked(), false);
   assert.equal(isGameplayInputBlocked({ dialogueOpen: true }), true);
   assert.equal(isGameplayInputBlocked({ workbenchOpen: true }), true);
   assert.equal(isGameplayInputBlocked({ traitDiscoveryOpen: true }), true);
   assert.equal(isGameplayInputBlocked({ questBoardOpen: true }), true);
+  assert.equal(isGameplayInputBlocked({ equipmentRecordsOpen: true }), true);
 });
 
 const player = { x: 100, y: 100, width: 30, height: 30 };

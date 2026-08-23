@@ -124,6 +124,7 @@ const movementKeys = new Set(["w", "a", "s", "d"]);
 let position = { x: 385, y: 350 };
 let playerFacing = "right";
 let previousTime = performance.now();
+let renderNeeded = true;
 let nearbyTarget = null;
 let dialogueIndex = -1;
 let activeDialogueNpc = null;
@@ -287,6 +288,8 @@ function renderEquipmentRecords() {
 openEquipmentRecordsButton.addEventListener("click", () => {
   renderEquipmentRecords();
   openPanel(equipmentRecords);
+  pressedKeys.clear();
+  renderNeeded = true;
   closeEquipmentRecordsButton.focus();
 });
 
@@ -565,7 +568,8 @@ function gameplayInputBlocked() {
     dialogueOpen: panelIsOpen(dialogueElement),
     workbenchOpen,
     traitDiscoveryOpen: !traitDiscovery.hidden,
-    questBoardOpen: panelIsOpen(questBoard)
+    questBoardOpen: panelIsOpen(questBoard),
+    equipmentRecordsOpen: panelIsOpen(equipmentRecords)
   });
 }
 
@@ -627,8 +631,14 @@ function render() {
 function frame(currentTime) {
   const deltaSeconds = Math.min((currentTime - previousTime) / 1000, 0.05);
   previousTime = currentTime;
-  position = movePlayer(position, pressedKeys, deltaSeconds);
-  render();
+  if (pressedKeys.size > 0) {
+    position = movePlayer(position, pressedKeys, deltaSeconds);
+    renderNeeded = true;
+  }
+  if (renderNeeded) {
+    render();
+    renderNeeded = false;
+  }
   requestAnimationFrame(frame);
 }
 
@@ -636,13 +646,17 @@ window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
   if (movementKeys.has(key)) {
     event.preventDefault();
-    if (!gameplayInputBlocked()) pressedKeys.add(key);
+    if (!gameplayInputBlocked()) {
+      pressedKeys.add(key);
+      renderNeeded = true;
+    }
   }
   if (key === "e" && !event.repeat) {
     queueMicrotask(persistGame);
     event.preventDefault();
     if (!titleScreen.hidden) return;
     if (!traitDiscovery.hidden) return;
+    if (panelIsOpen(questBoard) || panelIsOpen(equipmentRecords)) return;
     if (workbenchOpen) {
       toggleWorkbench();
       return;
@@ -706,8 +720,13 @@ window.addEventListener("keydown", (event) => {
   }
 });
 
-window.addEventListener("keyup", (event) => pressedKeys.delete(event.key.toLowerCase()));
-window.addEventListener("blur", () => pressedKeys.clear());
+window.addEventListener("keyup", (event) => {
+  if (pressedKeys.delete(event.key.toLowerCase())) renderNeeded = true;
+});
+window.addEventListener("blur", () => {
+  if (pressedKeys.size > 0) renderNeeded = true;
+  pressedKeys.clear();
+});
 document.addEventListener("click", () => queueMicrotask(persistGame));
 window.addEventListener("beforeunload", persistGame);
 
