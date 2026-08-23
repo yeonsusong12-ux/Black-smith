@@ -2,7 +2,25 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { NPCS } from "../src/data/npcs.js";
 import { QUESTS } from "../src/data/quests.js";
-import { availableQuests, selectQuest } from "../src/quest.js";
+import { availableQuests, completeQuest, initialQuestProgress, normalizeQuestProgress, selectQuest } from "../src/quest.js";
+
+test("이야기 의뢰와 반복 의뢰는 종류와 반복 가능 여부가 명시되어 있다", () => {
+  assert.equal(QUESTS.wolfSurvey.type, "story");
+  assert.equal(QUESTS.wolfSurvey.repeatable, false);
+  assert.equal(QUESTS.lumberSupply.type, "repeatable");
+  assert.equal(QUESTS.lumberSupply.repeatable, true);
+  assert.ok(Object.values(QUESTS).every((quest) => typeof quest.repeatable === "boolean"));
+});
+
+test("의뢰별 완료 횟수를 누적하고 누락되거나 잘못된 저장값을 0회로 보정한다", () => {
+  const initial = initialQuestProgress(QUESTS);
+  const once = completeQuest(QUESTS, initial, "lumberSupply");
+  const twice = completeQuest(QUESTS, once, "lumberSupply");
+
+  assert.equal(twice.lumberSupply.completedCount, 2);
+  assert.equal(twice.wolfSurvey.completedCount, 0);
+  assert.equal(normalizeQuestProgress(QUESTS, { wolfSurvey: { completedCount: -2 } }).wolfSurvey.completedCount, 0);
+});
 
 test("현재 NPC가 제안하는 의뢰를 비교 목록으로 만든다", () => {
   const quests = availableQuests(QUESTS, NPCS);

@@ -12,7 +12,7 @@ import { equipmentRecord, giveEquipment, modifyEquipment, nicknameEquipment, rep
 import { advanceExpedition, EXPEDITION_DURATION_HOURS, startExpedition } from "./expedition.js";
 import { currentObjective } from "./objective.js";
 import { QUESTS } from "./data/quests.js";
-import { availableQuests, selectQuest } from "./quest.js";
+import { availableQuests, completeQuest, normalizeQuestProgress, selectQuest } from "./quest.js";
 import { trustAfterDialogue } from "./trust.js";
 import { loadGame, saveGame } from "./persistence.js";
 import { closePanel, openPanel, panelIsOpen } from "./panel-transition.js";
@@ -140,6 +140,7 @@ let talkedToThomas = savedGame?.talkedToThomas ?? false;
 let visitorState = savedGame?.visitorState ?? visitor;
 let lukeState = savedGame?.lukeState ?? luke;
 let selectedQuest = savedGame?.selectedQuest ?? null;
+let questProgress = normalizeQuestProgress(QUESTS, savedGame?.questProgress);
 let guildState = savedGame?.guildState ?? { ...INITIAL_GUILD_STATE };
 let latestReportNpcId = lukeState?.expedition?.report ? "luke" : "thomas";
 
@@ -175,6 +176,7 @@ function persistGame() {
     visitorState,
     lukeState,
     selectedQuest,
+    questProgress,
     guildState,
     equipment: { ironSword, ironDagger, huntingSpear, fangSword, tuskSpear, trinketDagger }
   });
@@ -206,7 +208,9 @@ function renderQuestBoard() {
     const npc = NPCS[quest.npcId];
     const article = document.createElement("article");
     article.classList.toggle("is-selected", selectedQuest?.id === quest.id);
-    article.innerHTML = `<h3>${quest.title}</h3><p class="quest-npc">${npc.name} · ${npc.role}</p><dl><div><dt>목적</dt><dd>${quest.purpose}</dd></div><div><dt>위험도</dt><dd><strong>${quest.risk.level}</strong> · ${quest.risk.description}</dd></div><div><dt>보상</dt><dd>${quest.reward.description}</dd></div></dl><button type="button" data-quest-id="${quest.id}">${selectedQuest?.id === quest.id ? "선택됨" : "이 의뢰 선택"}</button>`;
+    const questKind = quest.type === "repeatable" ? "반복 의뢰" : "이야기 의뢰";
+    const completedCount = questProgress[quest.id]?.completedCount ?? 0;
+    article.innerHTML = `<h3>${quest.title}</h3><p class="quest-npc">${npc.name} · ${npc.role}</p><p>${questKind} · 완료 ${completedCount}회</p><dl><div><dt>목적</dt><dd>${quest.purpose}</dd></div><div><dt>위험도</dt><dd><strong>${quest.risk.level}</strong> · ${quest.risk.description}</dd></div><div><dt>보상</dt><dd>${quest.reward.description}</dd></div></dl><button type="button" data-quest-id="${quest.id}">${selectedQuest?.id === quest.id ? "선택됨" : "이 의뢰 선택"}</button>`;
     article.querySelector("button").addEventListener("click", () => {
       const result = selectQuest(QUESTS, quest.id, rankId);
       selectedQuest = result.selectedQuest;
@@ -399,6 +403,7 @@ advanceTimeButton.addEventListener("click", () => {
   interactionMessage.textContent = result.message;
   if (result.returned) {
     latestReportNpcId = result.npc.id;
+    questProgress = completeQuest(QUESTS, questProgress, result.npc.expedition.questId);
     guildState = guildAfterQuest(guildState, result.npc.expedition.report).guild;
     renderGuildStatus();
     inventory = receiveMaterials(inventory, result.npc.expedition.report.loot);

@@ -1,5 +1,26 @@
 import { rankMeetsRequirement } from "./guild-unlocks.js";
 
+export function initialQuestProgress(quests) {
+  return Object.fromEntries(Object.keys(quests).map((questId) => [questId, { completedCount: 0 }]));
+}
+
+export function normalizeQuestProgress(quests, progress = {}) {
+  return Object.fromEntries(Object.keys(quests).map((questId) => [questId, {
+    completedCount: Math.max(0, Number.isInteger(progress?.[questId]?.completedCount)
+      ? progress[questId].completedCount
+      : 0)
+  }]));
+}
+
+export function completeQuest(quests, progress, questId) {
+  const normalized = normalizeQuestProgress(quests, progress);
+  if (!quests[questId]) return normalized;
+  return {
+    ...normalized,
+    [questId]: { completedCount: normalized[questId].completedCount + 1 }
+  };
+}
+
 export function availableQuests(quests, npcs, rankId = "gold") {
   return Object.values(quests).filter((quest) => {
     const npc = npcs[quest.npcId];
