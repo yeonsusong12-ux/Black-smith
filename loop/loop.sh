@@ -20,7 +20,7 @@ has_pending_feedback() {
   awk '
     /^## 미처리/ { in_pending = 1; next }
     /^## / { in_pending = 0 }
-    in_pending && /^- / { found = 1 }
+    in_pending && /^- / && $0 !~ /^- (현재 )?없음[.]?$/ { found = 1 }
     END { exit(found ? 0 : 1) }
   ' docs/feedback/INBOX.md
 }
