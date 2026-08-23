@@ -105,6 +105,7 @@ let talkedToThomas = savedGame?.talkedToThomas ?? false;
 let visitorState = savedGame?.visitorState ?? visitor;
 let lukeState = savedGame?.lukeState ?? luke;
 let selectedQuest = savedGame?.selectedQuest ?? null;
+let latestReportNpcId = lukeState?.expedition?.report ? "luke" : "thomas";
 
 function persistGame() {
   saveGame(window.localStorage, {
@@ -130,7 +131,10 @@ function restoreGameView() {
   renderNpcTrust(lukeState);
   const equipmentLabel = visitorElement?.querySelector(".npc-equipment");
   if (equipmentLabel && visitorState?.equipment) equipmentLabel.textContent = `장비: ${visitorState.equipment.name}`;
+  const lukeEquipmentLabel = lukeElement?.querySelector(".npc-equipment");
+  if (lukeEquipmentLabel && lukeState?.equipment) lukeEquipmentLabel.textContent = `장비: ${lukeState.equipment.name}`;
   if (visitorState?.expedition?.status === "away") visitorElement?.remove();
+  if (lukeState?.expedition?.status === "away") lukeElement?.remove();
 }
 
 function renderQuestBoard() {
@@ -174,7 +178,7 @@ function renderRepairOption() {
 }
 
 function renderEquipmentRecords() {
-  const items = [visitorState?.equipment, visitorState?.lostEquipment, ironSword, ironDagger, huntingSpear, fangSword, tuskSpear, trinketDagger]
+  const items = [visitorState?.equipment, visitorState?.lostEquipment, lukeState?.equipment, lukeState?.lostEquipment, ironSword, ironDagger, huntingSpear, fangSword, tuskSpear, trinketDagger]
     .filter(Boolean)
     .filter((item, index, all) => all.findIndex((candidate) => candidate.id === item.id) === index);
   equipmentRecordList.replaceChildren();
@@ -187,7 +191,10 @@ function renderEquipmentRecords() {
   }
 
   for (const item of items) {
-    const record = equipmentRecord(item, item === visitorState?.equipment ? visitorState.name : undefined);
+    const userName = item === visitorState?.equipment
+      ? visitorState.name
+      : item === lukeState?.equipment ? lukeState.name : undefined;
+    const record = equipmentRecord(item, userName);
     const article = document.createElement("article");
     const traitText = record.trait ? `${record.trait.name} · ${record.trait.description}` : "발견된 특성 없음";
     const craftedAtText = record.craftedAt ? record.craftedAt.replace("T", " ").slice(0, 16) : "기록 없음";
@@ -262,8 +269,9 @@ function renderObjective() {
 }
 
 function renderExpeditionReport() {
-  const report = visitorState?.expedition?.report;
-  const reportEquipment = visitorState?.equipment ?? visitorState?.lostEquipment;
+  const reportingNpc = latestReportNpcId === "luke" ? lukeState : visitorState;
+  const report = reportingNpc?.expedition?.report;
+  const reportEquipment = reportingNpc?.equipment ?? reportingNpc?.lostEquipment;
   const latestRecord = reportEquipment?.history?.at(-1);
   expeditionReport.hidden = !report;
   if (!report) return;
@@ -282,7 +290,7 @@ function renderExpeditionReport() {
   reportLoot.textContent = Object.entries(report.loot ?? {})
     .map(([materialId, quantity]) => `${MATERIALS[materialId]?.name ?? materialId} ${quantity}개`)
     .join(", ");
-  reportTrust.textContent = `${report.trustChange >= 0 ? "+" : ""}${report.trustChange} · 현재 ${visitorState.trust}`;
+  reportTrust.textContent = `${report.trustChange >= 0 ? "+" : ""}${report.trustChange} · 현재 ${reportingNpc.trust}`;
   equipmentHistory.textContent = `${reportEquipment.name} 기록 · ${latestRecord.description}`;
 }
 
@@ -293,29 +301,35 @@ function renderNpcTrust(npc) {
 }
 
 function renderTime() {
-  const expedition = visitorState?.expedition;
+  const expeditionNpc = [visitorState, lukeState].find((npc) => npc?.expedition?.status === "away")
+    ?? [visitorState, lukeState].find((npc) => npc?.expedition?.status === "returned");
+  const expedition = expeditionNpc?.expedition;
   const isAway = expedition?.status === "away";
   advanceTimeButton.disabled = !isAway;
   timeStatus.textContent = isAway
     ? `원정 경과 ${expedition.elapsedHours}/${EXPEDITION_DURATION_HOURS}시간`
     : expedition?.status === "returned"
-      ? "토마스 귀환"
+      ? `${expeditionNpc.name} 귀환`
       : "원정 대기";
 }
 
 advanceTimeButton.addEventListener("click", () => {
-  const result = advanceExpedition(visitorState, 2);
-  visitorState = result.npc;
+  const expeditionNpc = [visitorState, lukeState].find((npc) => npc?.expedition?.status === "away");
+  const result = advanceExpedition(expeditionNpc, 2);
+  if (result.npc.id === "thomas") visitorState = result.npc;
+  else lukeState = result.npc;
   interactionMessage.textContent = result.message;
   if (result.returned) {
+    latestReportNpcId = result.npc.id;
     inventory = receiveMaterials(inventory, result.npc.expedition.report.loot);
     renderMaterials();
-    workshopElement.append(visitorElement);
-    visitorNotice.textContent = visitorState.lostEquipment
-      ? `${visitorState.name}가 돌아왔지만 ${visitorState.lostEquipment.name}을 숲에 잃어버렸습니다.`
-      : `${visitorState.name}가 ${visitorState.equipment.name}을 들고 원정에서 돌아왔습니다.`;
-  } else if (visitorState.expedition?.status === "away") {
-    visitorNotice.textContent = `${visitorState.name}가 숲을 탐험 중입니다. (${visitorState.expedition.elapsedHours}/${EXPEDITION_DURATION_HOURS}시간)`;
+    const returnedElement = result.npc.id === "thomas" ? visitorElement : lukeElement;
+    workshopElement.append(returnedElement);
+    visitorNotice.textContent = result.npc.lostEquipment
+      ? `${result.npc.name}가 돌아왔지만 ${result.npc.lostEquipment.name}을 숲에 잃어버렸습니다.`
+      : `${result.npc.name}가 ${result.npc.equipment.name}을 들고 원정에서 돌아왔습니다.`;
+  } else if (result.npc.expedition?.status === "away") {
+    visitorNotice.textContent = `${result.npc.name}가 숲을 탐험 중입니다. (${result.npc.expedition.elapsedHours}/${EXPEDITION_DURATION_HOURS}시간)`;
   }
   renderTime();
   renderExpeditionReport();
@@ -491,6 +505,19 @@ function gameplayInputBlocked() {
   });
 }
 
+function looseEquipment() {
+  return [ironSword, ironDagger, huntingSpear, fangSword, tuskSpear, trinketDagger].find(Boolean) ?? null;
+}
+
+function removeLooseEquipment(item) {
+  if (item === ironSword) ironSword = null;
+  else if (item === ironDagger) ironDagger = null;
+  else if (item === huntingSpear) huntingSpear = null;
+  else if (item === fangSword) fangSword = null;
+  else if (item === tuskSpear) tuskSpear = null;
+  else if (item === trinketDagger) trinketDagger = null;
+}
+
 function interactionTargets() {
   const workshop = workshopElement.getBoundingClientRect();
   return interactableElements.filter((element) => element.isConnected).map((element) => {
@@ -559,37 +586,38 @@ window.addEventListener("keydown", (event) => {
       ? findVisitor(NPCS, nearbyTarget.element.dataset.npcId)
       : null;
     if (npc) {
-      if (npc.id !== "thomas") {
-        advanceDialogue(npc.id === "luke" ? lukeState : npc);
-      } else if (visitorState.equipment || visitorState.lostEquipment) {
-        const result = startExpedition(visitorState, "숲", selectedQuest?.id ?? visitorState.questId);
-        visitorState = result.npc;
+      const npcState = npc.id === "thomas" ? visitorState : lukeState;
+      const matchingQuest = selectedQuest?.npcId === npc.id ? selectedQuest.id : npcState.questId;
+      const dialogueComplete = npc.id === "thomas" ? talkedToThomas : (npcState.trust ?? 0) > 0;
+      if (npcState.equipment || npcState.lostEquipment) {
+        const result = startExpedition(npcState, "숲", matchingQuest);
+        if (npc.id === "thomas") visitorState = result.npc;
+        else lukeState = result.npc;
         interactionMessage.textContent = result.message;
         if (result.departed) {
           nearbyTarget.element.remove();
           nearbyTarget = null;
-          visitorNotice.textContent = visitorState.lostEquipment
-            ? `${visitorState.name}가 잃어버린 ${visitorState.lostEquipment.name} 회수에 나섰습니다.`
-            : `${visitorState.name}가 ${visitorState.equipment.name}을 들고 숲 원정을 떠났습니다.`;
+          visitorNotice.textContent = result.npc.lostEquipment
+            ? `${result.npc.name}가 잃어버린 ${result.npc.lostEquipment.name} 회수에 나섰습니다.`
+            : `${result.npc.name}가 ${result.npc.equipment.name}을 들고 숲 원정을 떠났습니다.`;
           renderTime();
           renderObjective();
         }
-      } else if (npc.id === "thomas" && talkedToThomas && (ironSword || ironDagger || huntingSpear)) {
-        const selectedWeapon = ironSword ?? ironDagger ?? huntingSpear;
-        const result = giveEquipment(selectedWeapon, visitorState);
-        if (ironSword) ironSword = result.item;
-        if (ironDagger) ironDagger = result.item;
-        if (huntingSpear) huntingSpear = result.item;
-        visitorState = result.npc;
+      } else if (dialogueComplete && looseEquipment()) {
+        const selectedWeapon = looseEquipment();
+        const result = giveEquipment(selectedWeapon, npcState);
+        removeLooseEquipment(selectedWeapon);
+        if (npc.id === "thomas") visitorState = result.npc;
+        else lukeState = result.npc;
         interactionMessage.textContent = result.message;
         dialogueIndex = -1;
         dialogueElement.hidden = true;
         const equipmentLabel = nearbyTarget.element.querySelector(".npc-equipment");
-        if (equipmentLabel) equipmentLabel.textContent = `장비: ${visitorState.equipment.name}`;
+        if (equipmentLabel) equipmentLabel.textContent = `장비: ${result.npc.equipment.name}`;
         renderRepairOption();
         renderObjective();
       } else {
-        advanceDialogue(visitorState);
+        advanceDialogue(npcState);
       }
     } else if (nearbyTarget?.element.classList.contains("bench")) {
       dialogueIndex = -1;
