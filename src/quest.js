@@ -1,13 +1,18 @@
-export function availableQuests(quests, npcs) {
+import { rankMeetsRequirement } from "./guild-unlocks.js";
+
+export function availableQuests(quests, npcs, rankId = "gold") {
   return Object.values(quests).filter((quest) => {
     const npc = npcs[quest.npcId];
-    return npc && (npc.questId === quest.id || npc.questIds?.includes(quest.id));
+    return npc
+      && rankMeetsRequirement(rankId, npc.requiredGuildRank)
+      && rankMeetsRequirement(rankId, quest.requiredGuildRank)
+      && (npc.questId === quest.id || npc.questIds?.includes(quest.id));
   });
 }
 
-export function selectQuest(quests, questId) {
+export function selectQuest(quests, questId, rankId = "gold") {
   const quest = quests[questId];
-  if (!quest) {
+  if (!quest || !rankMeetsRequirement(rankId, quest.requiredGuildRank)) {
     return { selectedQuest: null, message: "선택할 수 없는 의뢰입니다." };
   }
 

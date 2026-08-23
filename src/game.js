@@ -5,7 +5,7 @@ import { MATERIALS, receiveMaterials } from "./data/materials.js";
 import { RECIPES } from "./data/recipes.js";
 import { REPAIR_RULES } from "./data/repairs.js";
 import { MODIFICATION_RULES } from "./data/modifications.js";
-import { createVisitorElement, findVisitor } from "./visitor.js";
+import { availableVisitors, createVisitorElement, findVisitor } from "./visitor.js";
 import { dialogueStep } from "./dialogue.js";
 import { craft, discoverActivatedTrait, workbenchStep } from "./workbench.js";
 import { equipmentRecord, giveEquipment, modifyEquipment, nicknameEquipment, repairEquipment } from "./equipment.js";
@@ -17,6 +17,7 @@ import { trustAfterDialogue } from "./trust.js";
 import { loadGame, saveGame } from "./persistence.js";
 import { closePanel, openPanel, panelIsOpen } from "./panel-transition.js";
 import { guildAfterQuest, guildOverview, INITIAL_GUILD_STATE } from "./guild.js";
+import { rankMeetsRequirement } from "./guild-unlocks.js";
 
 const workshopElement = document.querySelector("#workshop");
 const titleScreen = document.querySelector("#title-screen");
@@ -58,12 +59,8 @@ function renderMaterials() {
 renderMaterials();
 const visitor = findVisitor(NPCS, "thomas");
 const visitorElement = visitor ? createVisitorElement(visitor) : null;
-if (visitor) {
-  workshopElement.append(visitorElement);
-}
 const luke = findVisitor(NPCS, "luke");
 const lukeElement = luke ? createVisitorElement(luke) : null;
-if (lukeElement) workshopElement.append(lukeElement);
 
 const player = document.querySelector("#player");
 const positionLabel = document.querySelector("#position");
@@ -122,7 +119,7 @@ function playCraftSuccess(button, result) {
   requestAnimationFrame(() => sprite.classList.add("is-crafted"));
   sprite.addEventListener("animationend", () => sprite.classList.remove("is-crafted"), { once: true });
 }
-const interactableElements = [...document.querySelectorAll("[data-interaction]")];
+const interactableElements = () => [...document.querySelectorAll("[data-interaction]")];
 const pressedKeys = new Set();
 const movementKeys = new Set(["w", "a", "s", "d"]);
 let position = { x: 385, y: 350 };
@@ -153,6 +150,16 @@ function renderGuildStatus() {
   guildNextRank.textContent = overview.nextRank
     ? `다음 승급 · ${overview.nextRank.name}까지 명성 ${overview.reputationNeeded} 필요 (최고 ${overview.highestReputation}/${overview.nextRank.requiredReputation})`
     : "최고 등급 달성";
+  const availableVisitorIds = new Set(availableVisitors(NPCS, overview.rank.id).map(({ id }) => id));
+  for (const [npc, element] of [[visitorState, visitorElement], [lukeState, lukeElement]]) {
+    if (!element || npc?.expedition?.status === "away") continue;
+    if (availableVisitorIds.has(npc.id)) workshopElement.append(element);
+    else element.remove();
+  }
+  for (const recipe of Object.values(RECIPES)) {
+    const article = document.querySelector(`[data-recipe-id="${recipe.id}"]`);
+    if (article) article.hidden = !rankMeetsRequirement(overview.rank.id, recipe.requiredGuildRank);
+  }
 }
 
 startGameButton.addEventListener("click", () => {
@@ -194,13 +201,14 @@ function restoreGameView() {
 
 function renderQuestBoard() {
   questList.replaceChildren();
-  for (const quest of availableQuests(QUESTS, NPCS)) {
+  const rankId = guildOverview(guildState).rank.id;
+  for (const quest of availableQuests(QUESTS, NPCS, rankId)) {
     const npc = NPCS[quest.npcId];
     const article = document.createElement("article");
     article.classList.toggle("is-selected", selectedQuest?.id === quest.id);
     article.innerHTML = `<h3>${quest.title}</h3><p class="quest-npc">${npc.name} · ${npc.role}</p><dl><div><dt>목적</dt><dd>${quest.purpose}</dd></div><div><dt>위험도</dt><dd><strong>${quest.risk.level}</strong> · ${quest.risk.description}</dd></div><div><dt>보상</dt><dd>${quest.reward.description}</dd></div></dl><button type="button" data-quest-id="${quest.id}">${selectedQuest?.id === quest.id ? "선택됨" : "이 의뢰 선택"}</button>`;
     article.querySelector("button").addEventListener("click", () => {
-      const result = selectQuest(QUESTS, quest.id);
+      const result = selectQuest(QUESTS, quest.id, rankId);
       selectedQuest = result.selectedQuest;
       questSelectionResult.textContent = result.message;
       interactionMessage.textContent = result.message;
@@ -605,7 +613,7 @@ function removeLooseEquipment(item) {
 
 function interactionTargets() {
   const workshop = workshopElement.getBoundingClientRect();
-  return interactableElements.filter((element) => element.isConnected).map((element) => {
+  return interactableElements().filter((element) => element.isConnected).map((element) => {
     const rect = element.getBoundingClientRect();
     return {
       element,
@@ -640,7 +648,7 @@ function render() {
         : visitorState?.equipment ? `${nearbyTarget.name} 원정 출발` : `${nearbyTarget.name}와 대화`)
       : `${nearbyTarget.name} 살펴보기`}`
     : "";
-  for (const element of interactableElements) {
+  for (const element of interactableElements()) {
     element.classList.toggle("is-nearby", element === nearbyTarget?.element);
   }
 }

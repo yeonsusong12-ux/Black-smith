@@ -1,5 +1,11 @@
+import { rankMeetsRequirement } from "./guild-unlocks.js";
+
 export function findVisitor(npcs, visitorId) {
   return npcs[visitorId] ?? null;
+}
+
+export function availableVisitors(npcs, rankId) {
+  return Object.values(npcs).filter((visitor) => rankMeetsRequirement(rankId, visitor.requiredGuildRank));
 }
 
 export function visitorMotionClasses(visitorId, talking = false) {

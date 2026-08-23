@@ -1,6 +1,7 @@
 export const NPCS = Object.freeze({
   thomas: Object.freeze({
     id: "thomas",
+    requiredGuildRank: "apprentice",
     name: "토마스",
     role: "모험가",
     trust: 0,
@@ -15,6 +16,7 @@ export const NPCS = Object.freeze({
   }),
   luke: Object.freeze({
     id: "luke",
+    requiredGuildRank: "bronze",
     name: "루크",
     role: "정찰꾼",
     trust: 0,

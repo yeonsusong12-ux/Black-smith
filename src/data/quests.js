@@ -1,6 +1,7 @@
 export const QUESTS = Object.freeze({
   lumberSupply: Object.freeze({
     id: "lumberSupply",
+    requiredGuildRank: "apprentice",
     npcId: "luke",
     title: "대장간 땔감 벌목",
     purpose: "숲 가장자리에서 대장간에 쓸 나무를 베어 운반한다.",
@@ -16,6 +17,7 @@ export const QUESTS = Object.freeze({
   }),
   oreSupply: Object.freeze({
     id: "oreSupply",
+    requiredGuildRank: "apprentice",
     npcId: "luke",
     title: "대장간 광석 운송",
     purpose: "숲길의 오래된 채굴장에서 대장간에 쓸 철 광석을 운반한다.",
@@ -31,6 +33,7 @@ export const QUESTS = Object.freeze({
   }),
   wolfSurvey: Object.freeze({
     id: "wolfSurvey",
+    requiredGuildRank: "apprentice",
     npcId: "thomas",
     title: "늘어난 늑대 조사",
     purpose: "숲에서 늑대가 늘어난 원인을 조사한다.",
@@ -45,6 +48,7 @@ export const QUESTS = Object.freeze({
   }),
   forestTrailRecon: Object.freeze({
     id: "forestTrailRecon",
+    requiredGuildRank: "bronze",
     npcId: "luke",
     title: "숲길 흔적 정찰",
     purpose: "멧돼지와 고블린이 남긴 흔적을 따라 안전한 숲길을 찾는다.",
@@ -59,6 +63,7 @@ export const QUESTS = Object.freeze({
   }),
   boarTracking: Object.freeze({
     id: "boarTracking",
+    requiredGuildRank: "silver",
     npcId: "luke",
     title: "멧돼지 추적",
     purpose: "숲길을 파헤치는 멧돼지를 추적해 돌진 경로를 확인한다.",
@@ -73,6 +78,7 @@ export const QUESTS = Object.freeze({
   }),
   goblinScoutTracking: Object.freeze({
     id: "goblinScoutTracking",
+    requiredGuildRank: "gold",
     npcId: "luke",
     title: "고블린 정찰병 추적",
     purpose: "숲길에 매복한 고블린 정찰병을 찾아 퇴로를 확보한다.",
