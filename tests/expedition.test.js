@@ -177,13 +177,16 @@ test("고블린 정찰병 추적에서 단검은 매복을 깨고 도주를 막�
   assert.equal(daggerReturn.expedition.report.kills.goblin, 1);
   assert.equal(daggerReturn.expedition.report.injuries, 0);
   assert.equal(daggerReturn.expedition.report.durabilityLoss, 8);
-  assert.deepEqual(daggerReturn.expedition.report.loot, { wood: 2, goblinTrinket: 1 });
-  assert.match(daggerReturn.expedition.report.summary, /매복.*도주.*따라잡/);
+  assert.deepEqual(daggerReturn.expedition.report.loot, { wood: 2, goblinTrinket: 1, blackEmber: 1 });
+  assert.match(daggerReturn.expedition.report.summary, /매복.*도주.*따라잡.*검은 불씨/);
+  assert.match(daggerReturn.expedition.report.storyClue, /폐광.*다음 이야기/);
   assert.match(daggerReturn.expedition.report.matchup.reason, /좁은 매복 지형.*루크가 익숙한 단검/);
   assert.equal(spearReturn.expedition.report.event, "escaped");
   assert.equal(spearReturn.expedition.report.kills.goblin, 0);
   assert.equal(spearReturn.expedition.report.injuries, 2);
   assert.equal(spearReturn.expedition.report.durabilityLoss, 28);
+  assert.equal(spearReturn.expedition.report.storyClue, undefined);
+  assert.deepEqual(spearReturn.expedition.report.loot, {});
   assert.match(spearReturn.expedition.report.summary, /매복.*도주를 허용/);
   assert.match(spearReturn.equipment.history[0].description, /고블린 정찰병 0마리.*부상 2회.*100 → 72/);
 });

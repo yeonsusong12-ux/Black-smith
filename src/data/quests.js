@@ -51,8 +51,8 @@ export const QUESTS = Object.freeze({
       description: "정찰병의 매복을 놓치면 공격을 받고 그대로 도주를 허용할 수 있다."
     }),
     reward: Object.freeze({
-      materials: Object.freeze({ wood: 2, goblinTrinket: 1 }),
-      description: "나무 2개, 고블린 장식 1개"
+      materials: Object.freeze({ wood: 2, goblinTrinket: 1, blackEmber: 1 }),
+      description: "나무 2개, 고블린 장식 1개, 검은 불씨 1개"
     })
   })
 });

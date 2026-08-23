@@ -28,6 +28,12 @@ export const MATERIALS = Object.freeze({
     name: "고블린 장식",
     description: "고블린 정찰병이 전리품을 표시하는 데 쓰던 작은 장식",
     quantity: 0
+  }),
+  blackEmber: Object.freeze({
+    id: "blackEmber",
+    name: "검은 불씨",
+    description: "꺼진 듯 보여도 검은 빛을 머금은 정체불명의 불씨",
+    quantity: 0
   })
 });
 

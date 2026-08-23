@@ -68,12 +68,13 @@ const GOBLIN_REPORTS = Object.freeze({
     event: "escaped"
   }),
   dagger: Object.freeze({
-    summary: "단검으로 매복을 역이용해 도주하던 고블린 정찰병을 따라잡았습니다.",
+    summary: "단검으로 매복을 역이용해 도주하던 고블린 정찰병을 따라잡고 검은 불씨를 회수했습니다.",
     battles: 1,
     kills: Object.freeze({ goblin: 1 }),
     injuries: 0,
     durabilityLoss: 8,
-    loot: Object.freeze({ wood: 2, goblinTrinket: 1 }),
+    loot: Object.freeze({ wood: 2, goblinTrinket: 1, blackEmber: 1 }),
+    storyClue: "검은 불씨에는 숲 너머 폐광의 문양이 새겨져 있습니다. 다음 이야기는 폐광으로 이어집니다.",
     event: "ambush-foiled"
   }),
   spear: Object.freeze({
