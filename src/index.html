@@ -47,7 +47,7 @@
           </section>
         </aside>
       </header>
-      <section id="workshop" aria-label="대장간 내부 게임 화면">
+      <section id="workshop" aria-label="대장간 내부 게임 화면" tabindex="-1">
         <aside class="objective" aria-labelledby="objective-title">
           <strong id="objective-title">현재 목표</strong>
           <output id="objective-text" aria-live="polite"></output>
@@ -102,7 +102,7 @@
           <p id="dialogue-line"></p>
           <small>E · 계속</small>
         </section>
-        <section id="workbench-panel" class="workbench-panel" aria-labelledby="workbench-title" hidden>
+        <section id="workbench-panel" class="workbench-panel" role="dialog" aria-modal="true" aria-labelledby="workbench-title" tabindex="-1" hidden>
           <strong id="workbench-title">작업대</strong>
           <p>보유한 재료로 장비를 만들 수 있습니다.</p>
           <label class="recipe-filter"><input id="craftable-only" type="checkbox"> 현재 재료로 제작 가능한 장비만 보기</label>
@@ -177,7 +177,7 @@
             <button id="modify-equipment" type="button" disabled>개조</button>
           </article>
           <output id="craft-result" class="craft-result" aria-live="polite"></output>
-          <small>E · 닫기</small>
+          <small><kbd>E</kbd> 또는 <kbd>Esc</kbd> · 닫기 / <kbd>Tab</kbd> · 선택 이동</small>
         </section>
         <section id="expedition-report" class="expedition-report" aria-labelledby="report-title" hidden>
           <strong id="report-title">숲 원정 결과</strong>
@@ -208,7 +208,7 @@
           <ul id="guild-promotion-unlocks"></ul>
           <button id="close-guild-promotion" type="button">해금 내용 확인</button>
         </section>
-        <section id="equipment-records" class="equipment-records" aria-labelledby="equipment-records-title" hidden>
+        <section id="equipment-records" class="equipment-records" role="dialog" aria-modal="true" aria-labelledby="equipment-records-title" tabindex="-1" hidden>
           <header>
             <strong id="equipment-records-title">장비 기록</strong>
             <button id="close-equipment-records" type="button" aria-label="장비 기록 닫기">닫기</button>
@@ -235,7 +235,7 @@
           <div id="equipment-management-list" class="equipment-management-list"></div>
           <output id="equipment-management-result" aria-live="polite"></output>
         </section>
-        <section id="quest-board" class="quest-board" aria-labelledby="quest-board-title" hidden>
+        <section id="quest-board" class="quest-board" role="dialog" aria-modal="true" aria-labelledby="quest-board-title" tabindex="-1" hidden>
           <header>
             <div>
               <strong id="quest-board-title">의뢰판</strong>
@@ -289,7 +289,7 @@
         </section>
       </section>
       <footer>
-        <div class="keys" aria-label="조작키"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>E</kbd></div>
+        <div class="keys" aria-label="조작키와 패널 단축키"><span><kbd>WASD</kbd> 이동</span><span><kbd>E</kbd> 상호작용</span><span><kbd>Q</kbd> 의뢰</span><span><kbd>R</kbd> 기록</span><span><kbd>G</kbd> 장비</span><span><kbd>V</kbd> 모험가</span><span><kbd>L</kbd> 장부</span><span><kbd>O</kbd> 설정</span><span><kbd>Esc</kbd> 닫기</span></div>
         <output id="interaction-message" aria-live="polite">대장간을 둘러보세요.</output>
         <div class="time-controls">
           <output id="time-status">원정 대기</output>

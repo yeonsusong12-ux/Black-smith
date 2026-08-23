@@ -25,6 +25,7 @@ import { tutorialProgress } from "./tutorial.js";
 import { applySettings, clearSavedGame, loadSettings, saveSettings } from "./settings.js";
 import { adventurerStatusEntries } from "./adventurer-status.js";
 import { materialLedgerEntries, recordMaterialChange } from "./material-ledger.js";
+import { isTypingTarget, PANEL_SHORTCUTS, trapPanelFocus } from "./keyboard-navigation.js";
 
 const workshopElement = document.querySelector("#workshop");
 const titleScreen = document.querySelector("#title-screen");
@@ -944,8 +945,13 @@ closeTraitDiscoveryButton.addEventListener("click", () => {
 function toggleWorkbench() {
   const step = workbenchStep(workbenchOpen);
   workbenchOpen = step.open;
-  if (workbenchOpen) openPanel(workbenchPanel);
-  else closePanel(workbenchPanel);
+  if (workbenchOpen) {
+    openPanel(workbenchPanel);
+    craftableOnlyInput.focus();
+  } else {
+    closePanel(workbenchPanel);
+    workshopElement.focus({ preventScroll: true });
+  }
   interactionMessage.textContent = step.message;
   pressedKeys.clear();
 }
@@ -1076,6 +1082,34 @@ function frame(currentTime) {
 
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
+  const shortcutPanels = {
+    "quest-board": [questBoard, openQuestBoardButton],
+    "equipment-records": [equipmentRecords, openEquipmentRecordsButton],
+    "equipment-management": [equipmentManagement, openEquipmentManagementButton],
+    "adventurer-status": [adventurerStatusPanel, openAdventurerStatusButton],
+    "material-ledger": [materialLedgerPanel, openMaterialLedgerButton],
+    "settings-panel": [settingsPanel, openSettingsButton]
+  };
+  const openKeyboardPanel = Object.values(shortcutPanels).map(([panel]) => panel).find(panelIsOpen);
+  if (openKeyboardPanel && trapPanelFocus(event, openKeyboardPanel)) return;
+  if (key === "escape" && !event.repeat) {
+    if (workbenchOpen) {
+      event.preventDefault();
+      toggleWorkbench();
+      return;
+    }
+    if (openKeyboardPanel) {
+      event.preventDefault();
+      openKeyboardPanel.querySelector("[id^='close-']")?.click();
+      return;
+    }
+  }
+  const shortcutPanel = shortcutPanels[PANEL_SHORTCUTS[key]];
+  if (shortcutPanel && !event.repeat && !isTypingTarget(event.target) && !gameplayInputBlocked()) {
+    event.preventDefault();
+    shortcutPanel[1].click();
+    return;
+  }
   if (movementKeys.has(key)) {
     event.preventDefault();
     if (!gameplayInputBlocked()) {
