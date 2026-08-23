@@ -613,6 +613,42 @@ kbd { min-width: 28px; padding: 5px 7px; text-align: center; color: #ead8b7; bor
   .time-controls { justify-content: space-between; margin-right: 0; }
 }
 
+@media (max-width: 480px) {
+  body { padding: 8px 8px 78px; }
+  .game-menu { left: 8px; right: 8px; bottom: 8px; }
+  .toast-notification {
+    position: fixed;
+    top: 8px;
+    bottom: auto;
+    width: max-content;
+    max-width: calc(100% - 16px);
+  }
+  .expedition-report {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    top: 56px;
+    bottom: 76px;
+    width: auto;
+    max-height: none;
+    overflow-y: auto;
+  }
+  .expedition-report-notice { position: fixed; top: 56px; right: 8px; max-width: calc(100% - 16px); }
+  .dialogue {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    top: auto;
+    bottom: 76px;
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 140px);
+    overflow-y: auto;
+  }
+  .dialogue[data-npc-id="luke"] { left: 8px; top: auto; }
+  .dialogue::before { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;
