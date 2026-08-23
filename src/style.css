@@ -43,9 +43,31 @@ header p { margin: 0; color: #aa9275; }
 .forge, .anvil, .bench { position: absolute; display: grid; place-items: center; color: #d5b996; font: 700 12px system-ui; filter: drop-shadow(0 8px 8px #0009); background-image: url("./assets/game-sprites.png"); background-size: 400% 300%; background-repeat: no-repeat; }
 .forge.is-nearby, .anvil.is-nearby, .bench.is-nearby, .npc.is-nearby { outline: 3px solid #f1c46f; outline-offset: 4px; }
 .forge { left: 42px; top: 55px; width: 160px; height: 120px; background-position: 100% 0; }
+.forge-fire { position: absolute; z-index: 0; inset: 0; overflow: visible; pointer-events: none; }
+.forge-glow { position: absolute; left: 31px; top: 17px; width: 98px; height: 78px; border-radius: 50%; background: radial-gradient(circle, #ffb13b70 0%, #e75b282e 45%, transparent 72%); filter: blur(7px); mix-blend-mode: screen; animation: forge-glow-pulse 2.6s ease-in-out infinite alternate; }
+.forge-flame { position: absolute; top: 33px; width: 25px; height: 40px; border-radius: 55% 45% 52% 48% / 72% 65% 35% 28%; background: radial-gradient(ellipse at 50% 78%, #fff0a7 0 13%, #ff9d31 38%, #dd3c18 67%, transparent 70%); filter: drop-shadow(0 0 6px #ff792b); transform-origin: 50% 100%; animation: forge-flame-pulse 820ms ease-in-out infinite alternate; }
+.flame-left { left: 57px; rotate: -7deg; animation-delay: -410ms; }
+.flame-right { left: 78px; top: 28px; rotate: 8deg; animation-duration: 1.05s; }
+.forge-smoke { position: absolute; left: 76px; top: 23px; width: 25px; height: 18px; border-radius: 50%; background: #b9aaa081; filter: blur(5px); opacity: 0; animation: forge-smoke-rise 4.4s ease-out infinite; }
+.smoke-two { left: 62px; animation-delay: -1.5s; animation-duration: 5.1s; }
+.smoke-three { left: 84px; animation-delay: -3.2s; animation-duration: 4.8s; }
+@keyframes forge-flame-pulse {
+  from { opacity: .72; transform: translateY(2px) scale(.82, .9) skewX(-3deg); }
+  to { opacity: 1; transform: translateY(-3px) scale(1.08, 1.16) skewX(4deg); }
+}
+@keyframes forge-glow-pulse {
+  from { opacity: .58; transform: scale(.9); }
+  to { opacity: 1; transform: scale(1.14); }
+}
+@keyframes forge-smoke-rise {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.65); }
+  18% { opacity: .34; }
+  72% { opacity: .15; }
+  100% { opacity: 0; transform: translate3d(18px, -72px, 0) scale(1.7); }
+}
 .anvil { right: 116px; top: 76px; width: 116px; height: 92px; background-position: 33.333% 50%; }
 .bench { right: 30px; bottom: 44px; width: 180px; height: 130px; background-position: 0 50%; }
-.forge span, .anvil span, .bench span { position: absolute; bottom: -12px; padding: 2px 5px; border-radius: 3px; background: #17100dba; text-shadow: 0 2px 3px #000; }
+.forge span, .anvil span, .bench span { position: absolute; z-index: 1; bottom: -12px; padding: 2px 5px; border-radius: 3px; background: #17100dba; text-shadow: 0 2px 3px #000; }
 .npc { position: absolute; left: 350px; top: 50px; width: 76px; height: 82px; display: grid; place-items: center; }
 .npc::before { content: ""; position: absolute; inset: 0; background-image: url("./assets/game-sprites.png"); background-size: 400% 300%; background-repeat: no-repeat; filter: drop-shadow(0 7px 7px #000a); transform-origin: 50% 100%; }
 #thomas::before { background-position: 33.333% 0; animation: thomas-idle 2.4s ease-in-out infinite; }

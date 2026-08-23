@@ -43,7 +43,17 @@
         </aside>
         <button id="open-equipment-records" class="record-button" type="button">장비 기록</button>
         <button id="open-quest-board" class="quest-button" type="button">의뢰 비교</button>
-        <div class="forge" data-name="화로" data-interaction="화로의 불길이 아직 뜨겁다."><span>화로</span></div>
+        <div class="forge" data-name="화로" data-interaction="화로의 불길이 아직 뜨겁다.">
+          <div class="forge-fire" aria-hidden="true">
+            <i class="forge-glow"></i>
+            <i class="forge-flame flame-left"></i>
+            <i class="forge-flame flame-right"></i>
+            <i class="forge-smoke smoke-one"></i>
+            <i class="forge-smoke smoke-two"></i>
+            <i class="forge-smoke smoke-three"></i>
+          </div>
+          <span>화로</span>
+        </div>
         <div class="anvil" data-name="모루" data-interaction="수없이 두드린 흔적이 남은 모루다."><span>모루</span></div>
         <div class="bench" data-name="작업대" data-interaction="장비를 만들려면 먼저 재료가 필요하다."><span>작업대</span></div>
         <p class="visitor-notice" aria-live="polite">모험가 토마스와 정찰꾼 루크가 대장간을 방문했습니다.</p>
