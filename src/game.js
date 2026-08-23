@@ -5,7 +5,7 @@ import { MATERIALS, receiveMaterials } from "./data/materials.js";
 import { RECIPES } from "./data/recipes.js";
 import { REPAIR_RULES } from "./data/repairs.js";
 import { MODIFICATION_RULES } from "./data/modifications.js";
-import { availableVisitors, createVisitorElement, findVisitor } from "./visitor.js";
+import { createVisitorElement, findVisitor } from "./visitor.js";
 import { dialogueStep } from "./dialogue.js";
 import { craft, discoverActivatedTrait, workbenchStep } from "./workbench.js";
 import { equipmentRecord, giveEquipment, modifyEquipment, nicknameEquipment, repairEquipment } from "./equipment.js";
@@ -18,7 +18,7 @@ import { trustAfterDialogue } from "./trust.js";
 import { loadGame, saveGame } from "./persistence.js";
 import { closePanel, openPanel, panelIsOpen } from "./panel-transition.js";
 import { guildOverview, guildRecord, INITIAL_GUILD_STATE } from "./guild.js";
-import { rankMeetsRequirement } from "./guild-unlocks.js";
+import { guildUnlockState } from "./guild-unlocks.js";
 import { guildPromotionReport } from "./guild-promotion.js";
 
 const workshopElement = document.querySelector("#workshop");
@@ -155,22 +155,25 @@ let latestReportNpcId = lukeState?.expedition?.report ? "luke" : "thomas";
 function renderGuildStatus() {
   const overview = guildOverview(guildState);
   const record = guildRecord(guildState);
+  const unlocks = guildUnlockState({ quests: QUESTS, npcs: NPCS, recipes: RECIPES }, overview.rank.id);
   guildRank.textContent = overview.rank.name;
   guildReputation.textContent = `${overview.reputation}`;
   guildNextRank.textContent = overview.nextRank
     ? `다음 승급 · ${overview.nextRank.name}까지 명성 ${overview.reputationNeeded} 필요 (최고 ${overview.highestReputation}/${overview.nextRank.requiredReputation})`
     : "최고 등급 달성";
   guildRecordLabel.textContent = `길드 기록 · 완료 ${record.completedQuests}회 · 성공률 ${record.successRate}% · 누적 명성 ${record.cumulativeReputation} · 최고 ${record.highestRank.name}`;
-  const availableVisitorIds = new Set(availableVisitors(NPCS, overview.rank.id).map(({ id }) => id));
+  const availableVisitorIds = new Set(unlocks.visitors.map(({ id }) => id));
   for (const [npc, element] of [[visitorState, visitorElement], [lukeState, lukeElement]]) {
     if (!element || npc?.expedition?.status === "away") continue;
     if (availableVisitorIds.has(npc.id)) workshopElement.append(element);
     else element.remove();
   }
+  const availableRecipeIds = new Set(unlocks.recipes.map(({ id }) => id));
   for (const recipe of Object.values(RECIPES)) {
     const article = document.querySelector(`[data-recipe-id="${recipe.id}"]`);
-    if (article) article.hidden = !rankMeetsRequirement(overview.rank.id, recipe.requiredGuildRank);
+    if (article) article.hidden = !availableRecipeIds.has(recipe.id);
   }
+  renderQuestBoard();
 }
 
 function showGuildPromotion(previousGuild, nextGuild) {

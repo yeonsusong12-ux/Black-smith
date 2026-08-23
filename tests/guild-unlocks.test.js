@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { NPCS } from "../src/data/npcs.js";
 import { QUESTS } from "../src/data/quests.js";
 import { RECIPES } from "../src/data/recipes.js";
-import { unlockedEntries } from "../src/guild-unlocks.js";
+import { guildUnlockState, unlockedEntries } from "../src/guild-unlocks.js";
 import { availableQuests, selectQuest } from "../src/quest.js";
 import { availableVisitors } from "../src/visitor.js";
 
@@ -26,4 +26,17 @@ test("은과 금 등급은 특수 재료 제작법을 순서대로 해금한다"
   assert.equal(unlockedEntries(RECIPES, "silver").some(({ id }) => id === "tusk-spear"), true);
   assert.equal(unlockedEntries(RECIPES, "silver").some(({ id }) => id === "trinket-dagger"), false);
   assert.equal(unlockedEntries(RECIPES, "gold").some(({ id }) => id === "trinket-dagger"), true);
+});
+
+test("등급 변경 결과를 의뢰판·NPC 방문·작업대 제작 목록에 함께 반영한다", () => {
+  const apprentice = guildUnlockState({ quests: QUESTS, npcs: NPCS, recipes: RECIPES }, "apprentice");
+  const bronze = guildUnlockState({ quests: QUESTS, npcs: NPCS, recipes: RECIPES }, "bronze");
+
+  assert.deepEqual(apprentice.quests.map(({ id }) => id), ["wolfSurvey"]);
+  assert.deepEqual(apprentice.visitors.map(({ id }) => id), ["thomas"]);
+  assert.deepEqual(apprentice.recipes.map(({ id }) => id), ["iron-sword", "iron-dagger"]);
+
+  assert.deepEqual(bronze.quests.map(({ id }) => id), ["lumberSupply", "oreSupply", "wolfSurvey", "forestTrailRecon"]);
+  assert.deepEqual(bronze.visitors.map(({ id }) => id), ["thomas", "luke"]);
+  assert.deepEqual(bronze.recipes.map(({ id }) => id), ["iron-sword", "iron-dagger", "hunting-spear", "fang-sword"]);
 });
