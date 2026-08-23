@@ -7,6 +7,7 @@ import { createVisitorElement, findVisitor } from "./visitor.js";
 import { dialogueStep } from "./dialogue.js";
 import { craft, workbenchStep } from "./workbench.js";
 import { giveEquipment } from "./equipment.js";
+import { startExpedition } from "./expedition.js";
 
 const workshopElement = document.querySelector("#workshop");
 const materialList = document.querySelector("#material-list");
@@ -38,6 +39,7 @@ const dialogueLine = document.querySelector("#dialogue-line");
 const workbenchPanel = document.querySelector("#workbench-panel");
 const craftIronSwordButton = document.querySelector("#craft-iron-sword");
 const craftResult = document.querySelector("#craft-result");
+const visitorNotice = document.querySelector(".visitor-notice");
 const interactableElements = [...document.querySelectorAll("[data-interaction]")];
 const pressedKeys = new Set();
 const movementKeys = new Set(["w", "a", "s", "d"]);
@@ -80,7 +82,7 @@ function advanceDialogue(npc) {
 
 function interactionTargets() {
   const workshop = workshopElement.getBoundingClientRect();
-  return interactableElements.map((element) => {
+  return interactableElements.filter((element) => element.isConnected).map((element) => {
     const rect = element.getBoundingClientRect();
     return {
       element,
@@ -105,7 +107,9 @@ function render() {
   );
   interactionPrompt.hidden = !nearbyTarget;
   interactionPrompt.textContent = nearbyTarget
-    ? `E · ${nearbyTarget.element.dataset.npcId ? `${nearbyTarget.name}와 대화` : `${nearbyTarget.name} 살펴보기`}`
+    ? `E · ${nearbyTarget.element.dataset.npcId
+      ? (visitorState?.equipment ? `${nearbyTarget.name} 원정 출발` : `${nearbyTarget.name}와 대화`)
+      : `${nearbyTarget.name} 살펴보기`}`
     : "";
   for (const element of interactableElements) {
     element.classList.toggle("is-nearby", element === nearbyTarget?.element);
@@ -136,7 +140,16 @@ window.addEventListener("keydown", (event) => {
       ? findVisitor(NPCS, nearbyTarget.element.dataset.npcId)
       : null;
     if (npc) {
-      if (npc.id === "thomas" && talkedToThomas && ironSword) {
+      if (visitorState.equipment) {
+        const result = startExpedition(visitorState);
+        visitorState = result.npc;
+        interactionMessage.textContent = result.message;
+        if (result.departed) {
+          nearbyTarget.element.remove();
+          nearbyTarget = null;
+          visitorNotice.textContent = `${visitorState.name}가 철검을 들고 숲 원정을 떠났습니다.`;
+        }
+      } else if (npc.id === "thomas" && talkedToThomas && ironSword) {
         const result = giveEquipment(ironSword, visitorState);
         ironSword = result.item;
         visitorState = result.npc;
