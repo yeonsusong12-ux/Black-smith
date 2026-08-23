@@ -28,9 +28,19 @@
     </section>
     <main>
       <header>
-        <p class="eyebrow">LAST BLACKSMITH</p>
-        <h1>고요한 대장간</h1>
-        <p>WASD로 이동하고, 가까운 대상 앞에서 E 키를 누르세요.</p>
+        <div class="workshop-heading">
+          <p class="eyebrow">LAST BLACKSMITH</p>
+          <h1>고요한 대장간</h1>
+          <p>WASD로 이동하고, 가까운 대상 앞에서 E 키를 누르세요.</p>
+        </div>
+        <aside class="guild-status" aria-labelledby="guild-status-title">
+          <strong id="guild-status-title">길드 현황</strong>
+          <dl>
+            <div><dt>등급</dt><dd id="guild-rank"></dd></div>
+            <div><dt>현재 명성</dt><dd id="guild-reputation"></dd></div>
+          </dl>
+          <output id="guild-next-rank" aria-live="polite"></output>
+        </aside>
       </header>
       <section id="workshop" aria-label="대장간 내부 게임 화면">
         <aside class="objective" aria-labelledby="objective-title">

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { guildAfterQuest, guildRankForReputation, INITIAL_GUILD_STATE, questReputationChange } from "../src/guild.js";
+import { guildAfterQuest, guildOverview, guildRankForReputation, INITIAL_GUILD_STATE, questReputationChange } from "../src/guild.js";
 
 test("보상을 획득한 의뢰 성공은 길드 명성을 올린다", () => {
   const result = guildAfterQuest(INITIAL_GUILD_STATE, { loot: { wood: 3 } });
@@ -46,4 +46,22 @@ test("명성이 감소해도 달성한 최고 등급은 강등되지 않는다",
     highestReputation: 10,
     rankId: "bronze"
   });
+});
+
+test("길드 현황은 현재 명성과 다음 승급까지 필요한 누적 최고 명성을 계산한다", () => {
+  const overview = guildOverview({ reputation: 9, highestReputation: 10, rankId: "bronze" });
+
+  assert.equal(overview.rank.name, "청동 길드");
+  assert.equal(overview.reputation, 9);
+  assert.equal(overview.highestReputation, 10);
+  assert.equal(overview.nextRank.name, "은 길드");
+  assert.equal(overview.reputationNeeded, 20);
+});
+
+test("금 길드는 다음 승급 조건 없이 최고 등급으로 표시된다", () => {
+  const overview = guildOverview({ reputation: 58, highestReputation: 60, rankId: "gold" });
+
+  assert.equal(overview.rank.name, "금 길드");
+  assert.equal(overview.nextRank, null);
+  assert.equal(overview.reputationNeeded, 0);
 });

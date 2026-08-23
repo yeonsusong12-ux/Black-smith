@@ -11,6 +11,23 @@ export function guildRankForReputation(reputation) {
   return GUILD_RANKS.findLast((rank) => safeReputation >= rank.requiredReputation) ?? GUILD_RANKS[0];
 }
 
+export function guildOverview(guild) {
+  const reputation = Math.max(0, guild?.reputation ?? 0);
+  const highestReputation = Math.max(guild?.highestReputation ?? reputation, reputation);
+  const rank = GUILD_RANKS.find((candidate) => candidate.id === guild?.rankId)
+    ?? guildRankForReputation(highestReputation);
+  const rankIndex = GUILD_RANKS.findIndex((candidate) => candidate.id === rank.id);
+  const nextRank = GUILD_RANKS[rankIndex + 1] ?? null;
+
+  return {
+    reputation,
+    highestReputation,
+    rank,
+    nextRank,
+    reputationNeeded: nextRank ? Math.max(0, nextRank.requiredReputation - highestReputation) : 0
+  };
+}
+
 export function questReputationChange(report) {
   if (!report || report.event === "recovered") return 0;
   if (report.event === "lost") return -1;

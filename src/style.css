@@ -35,10 +35,18 @@ main { width: min(920px, 96vw); }
 .title-copy h1 { margin: 0; color: #ffe2a3; font-size: clamp(48px, 7vw, 88px); line-height: .98; letter-spacing: -.07em; }
 .title-copy span { display: block; max-width: 440px; margin: 24px 0 30px; color: #cdb99c; font: 16px/1.7 system-ui; }
 .title-copy button { padding: 14px 24px; border: 1px solid #e3a45e; border-radius: 4px; color: #26150c; background: #e3a45e; box-shadow: 0 8px 26px #000a; font: 800 15px system-ui; cursor: pointer; }
-header { display: flex; align-items: baseline; gap: 18px; margin-bottom: 14px; }
+header { display: flex; align-items: flex-end; gap: 18px; margin-bottom: 14px; }
+.workshop-heading { display: flex; align-items: baseline; gap: 18px; }
 h1 { margin: 0; font-size: 28px; letter-spacing: -.03em; }
 header p { margin: 0; color: #aa9275; }
 .eyebrow { color: #d2763d; font: 700 11px/1.2 system-ui; letter-spacing: .18em; }
+.guild-status { min-width: 220px; margin-left: auto; padding: 9px 11px; border: 1px solid #71805c; border-radius: 5px; background: #192015ed; font: 11px/1.35 system-ui; }
+.guild-status > strong { color: #dfe6bd; letter-spacing: .08em; }
+.guild-status dl { display: flex; gap: 16px; margin: 5px 0; }
+.guild-status dl div { display: flex; gap: 5px; }
+.guild-status dt { color: #9fab88; }
+.guild-status dd { margin: 0; color: #f1c46f; font-weight: 700; }
+.guild-status output { display: block; color: #d8ccb4; }
 #workshop { position: relative; width: 800px; height: 480px; max-width: 100%; overflow: hidden; border: 3px solid #6a4932; box-shadow: 0 18px 60px #000a, inset 0 0 80px #0008; background-color: #3a2a20; background-image: linear-gradient(90deg, #ffffff08 1px, transparent 1px), linear-gradient(#ffffff08 1px, transparent 1px); background-size: 40px 40px; }
 .forge, .anvil, .bench { position: absolute; display: grid; place-items: center; color: #d5b996; font: 700 12px system-ui; filter: drop-shadow(0 8px 8px #0009); background-image: url("./assets/game-sprites.png"); background-size: 400% 300%; background-repeat: no-repeat; }
 .forge.is-nearby, .anvil.is-nearby, .bench.is-nearby, .npc.is-nearby { outline: 3px solid #f1c46f; outline-offset: 4px; }
@@ -337,6 +345,8 @@ kbd { min-width: 28px; padding: 5px 7px; text-align: center; color: #ead8b7; bor
 @media (max-width: 840px) {
   #workshop { transform-origin: top left; }
   header { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .workshop-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .guild-status { width: 100%; margin-left: 0; }
   .equipment-records, .quest-board { inset: 12px; padding: 14px; }
   .quest-list { grid-template-columns: 1fr; }
   .nickname-controls { align-items: stretch; flex-direction: column; }

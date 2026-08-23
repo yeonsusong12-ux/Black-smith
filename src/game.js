@@ -16,7 +16,7 @@ import { availableQuests, selectQuest } from "./quest.js";
 import { trustAfterDialogue } from "./trust.js";
 import { loadGame, saveGame } from "./persistence.js";
 import { closePanel, openPanel, panelIsOpen } from "./panel-transition.js";
-import { guildAfterQuest, INITIAL_GUILD_STATE } from "./guild.js";
+import { guildAfterQuest, guildOverview, INITIAL_GUILD_STATE } from "./guild.js";
 
 const workshopElement = document.querySelector("#workshop");
 const titleScreen = document.querySelector("#title-screen");
@@ -110,6 +110,9 @@ const closeQuestBoardButton = document.querySelector("#close-quest-board");
 const questBoard = document.querySelector("#quest-board");
 const questList = document.querySelector("#quest-list");
 const questSelectionResult = document.querySelector("#quest-selection-result");
+const guildRank = document.querySelector("#guild-rank");
+const guildReputation = document.querySelector("#guild-reputation");
+const guildNextRank = document.querySelector("#guild-next-rank");
 
 function playCraftSuccess(button, result) {
   if (!result.crafted) return;
@@ -142,6 +145,15 @@ let lukeState = savedGame?.lukeState ?? luke;
 let selectedQuest = savedGame?.selectedQuest ?? null;
 let guildState = savedGame?.guildState ?? { ...INITIAL_GUILD_STATE };
 let latestReportNpcId = lukeState?.expedition?.report ? "luke" : "thomas";
+
+function renderGuildStatus() {
+  const overview = guildOverview(guildState);
+  guildRank.textContent = overview.rank.name;
+  guildReputation.textContent = `${overview.reputation}`;
+  guildNextRank.textContent = overview.nextRank
+    ? `다음 승급 · ${overview.nextRank.name}까지 명성 ${overview.reputationNeeded} 필요 (최고 ${overview.highestReputation}/${overview.nextRank.requiredReputation})`
+    : "최고 등급 달성";
+}
 
 startGameButton.addEventListener("click", () => {
   titleScreen.hidden = true;
@@ -380,6 +392,7 @@ advanceTimeButton.addEventListener("click", () => {
   if (result.returned) {
     latestReportNpcId = result.npc.id;
     guildState = guildAfterQuest(guildState, result.npc.expedition.report).guild;
+    renderGuildStatus();
     inventory = receiveMaterials(inventory, result.npc.expedition.report.loot);
     renderMaterials();
     const returnedElement = result.npc.id === "thomas" ? visitorElement : lukeElement;
@@ -735,6 +748,7 @@ document.addEventListener("click", () => queueMicrotask(persistGame));
 window.addEventListener("beforeunload", persistGame);
 
 restoreGameView();
+renderGuildStatus();
 render();
 renderTime();
 renderExpeditionReport();
