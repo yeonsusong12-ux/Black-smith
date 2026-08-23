@@ -78,6 +78,7 @@ export function craft(recipe, inventory, craftedAt = new Date().toISOString()) {
       }
     ]
   };
+  if (recipe.weaponType) item.weaponType = recipe.weaponType;
   if (hiddenTrait) item.hiddenTrait = hiddenTrait;
 
   return {

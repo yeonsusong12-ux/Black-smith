@@ -2,6 +2,7 @@ export function currentObjective({
   talkedToThomas = false,
   ironSword = null,
   ironDagger = null,
+  huntingSpear = null,
   fangSword = null,
   npc = null
 } = {}) {
@@ -24,13 +25,13 @@ export function currentObjective({
     return "토마스에게 다가가 E 키로 숲 원정을 보내세요.";
   }
 
-  const starterWeapon = ironSword ?? ironDagger;
+  const starterWeapon = ironSword ?? ironDagger ?? huntingSpear;
   if (starterWeapon) {
     return `토마스에게 다가가 E 키로 ${starterWeapon.name}을 지급하세요.`;
   }
 
   if (talkedToThomas) {
-    return "작업대로 이동해 E 키를 누르고 철검이나 단검을 선택해 제작하세요.";
+    return "작업대로 이동해 E 키를 누르고 철검, 단검, 사냥 창 중 하나를 선택해 제작하세요.";
   }
 
   return "토마스에게 다가가 E 키로 대화하세요.";

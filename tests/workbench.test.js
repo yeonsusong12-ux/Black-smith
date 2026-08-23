@@ -45,6 +45,18 @@ test("철 1개와 나무 1개로 단검을 제작한다", () => {
   assert.equal(result.message, "단검을 제작했습니다.");
 });
 
+test("철 1개와 나무 2개로 사냥 창을 제작하고 창 장비 데이터를 저장한다", () => {
+  const result = craft(RECIPES.huntingSpear, { iron: 3, wood: 2 });
+
+  assert.equal(result.crafted, true);
+  assert.deepEqual(result.inventory, { iron: 2, wood: 0 });
+  assert.equal(result.item.id, "hunting-spear");
+  assert.equal(result.item.name, "사냥 창");
+  assert.equal(result.item.weaponType, "spear");
+  assert.equal(result.item.durability, 100);
+  assert.equal(result.message, "사냥 창을 제작했습니다.");
+});
+
 test("재료가 부족하면 철검을 제작하지 않는다", () => {
   const inventory = { iron: 1, wood: 2 };
   const result = craft(RECIPES.ironSword, inventory);

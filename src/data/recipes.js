@@ -11,6 +11,13 @@ export const RECIPES = Object.freeze({
     description: "가볍고 빠르게 휘두를 수 있는 짧은 철제 칼",
     costs: Object.freeze({ iron: 1, wood: 1 })
   }),
+  huntingSpear: Object.freeze({
+    id: "hunting-spear",
+    name: "사냥 창",
+    description: "긴 나무 자루 끝에 철제 창날을 단 야수 사냥용 창",
+    weaponType: "spear",
+    costs: Object.freeze({ iron: 1, wood: 2 })
+  }),
   fangSword: Object.freeze({
     id: "fang-sword",
     name: "송곳니 검",

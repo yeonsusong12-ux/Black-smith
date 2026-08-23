@@ -48,6 +48,7 @@ const dialogueLine = document.querySelector("#dialogue-line");
 const workbenchPanel = document.querySelector("#workbench-panel");
 const craftIronSwordButton = document.querySelector("#craft-iron-sword");
 const craftIronDaggerButton = document.querySelector("#craft-iron-dagger");
+const craftHuntingSpearButton = document.querySelector("#craft-hunting-spear");
 const craftFangSwordButton = document.querySelector("#craft-fang-sword");
 const repairEquipmentButton = document.querySelector("#repair-equipment");
 const modifyEquipmentButton = document.querySelector("#modify-equipment");
@@ -88,6 +89,7 @@ let activeDialogueNpc = null;
 let workbenchOpen = false;
 let ironSword = null;
 let ironDagger = null;
+let huntingSpear = null;
 let fangSword = null;
 let talkedToThomas = false;
 let visitorState = visitor;
@@ -134,7 +136,7 @@ function renderRepairOption() {
 }
 
 function renderEquipmentRecords() {
-  const items = [visitorState?.equipment, visitorState?.lostEquipment, ironSword, ironDagger, fangSword]
+  const items = [visitorState?.equipment, visitorState?.lostEquipment, ironSword, ironDagger, huntingSpear, fangSword]
     .filter(Boolean)
     .filter((item, index, all) => all.findIndex((candidate) => candidate.id === item.id) === index);
   equipmentRecordList.replaceChildren();
@@ -185,6 +187,7 @@ function renderObjective() {
     talkedToThomas,
     ironSword,
     ironDagger,
+    huntingSpear,
     fangSword,
     npc: visitorState
   });
@@ -260,7 +263,7 @@ modifyEquipmentButton.addEventListener("click", () => {
 });
 
 craftIronSwordButton.addEventListener("click", () => {
-  if (ironDagger) return;
+  if (ironDagger || huntingSpear) return;
   const result = craft(RECIPES.ironSword, inventory);
   inventory = result.inventory;
   ironSword = result.item ?? ironSword;
@@ -268,12 +271,13 @@ craftIronSwordButton.addEventListener("click", () => {
   interactionMessage.textContent = result.message;
   craftIronSwordButton.disabled = Boolean(ironSword);
   craftIronDaggerButton.disabled = Boolean(ironSword);
+  craftHuntingSpearButton.disabled = Boolean(ironSword);
   renderMaterials();
   renderObjective();
 });
 
 craftIronDaggerButton.addEventListener("click", () => {
-  if (ironSword) return;
+  if (ironSword || huntingSpear) return;
   const result = craft(RECIPES.ironDagger, inventory);
   inventory = result.inventory;
   ironDagger = result.item ?? ironDagger;
@@ -281,6 +285,21 @@ craftIronDaggerButton.addEventListener("click", () => {
   interactionMessage.textContent = result.message;
   craftIronDaggerButton.disabled = Boolean(ironDagger);
   craftIronSwordButton.disabled = Boolean(ironDagger);
+  craftHuntingSpearButton.disabled = Boolean(ironDagger);
+  renderMaterials();
+  renderObjective();
+});
+
+craftHuntingSpearButton.addEventListener("click", () => {
+  if (ironSword || ironDagger) return;
+  const result = craft(RECIPES.huntingSpear, inventory);
+  inventory = result.inventory;
+  huntingSpear = result.item ?? huntingSpear;
+  craftResult.textContent = result.message;
+  interactionMessage.textContent = result.message;
+  craftHuntingSpearButton.disabled = Boolean(huntingSpear);
+  craftIronSwordButton.disabled = Boolean(huntingSpear);
+  craftIronDaggerButton.disabled = Boolean(huntingSpear);
   renderMaterials();
   renderObjective();
 });
@@ -424,11 +443,12 @@ window.addEventListener("keydown", (event) => {
           renderTime();
           renderObjective();
         }
-      } else if (npc.id === "thomas" && talkedToThomas && (ironSword || ironDagger)) {
-        const selectedWeapon = ironSword ?? ironDagger;
+      } else if (npc.id === "thomas" && talkedToThomas && (ironSword || ironDagger || huntingSpear)) {
+        const selectedWeapon = ironSword ?? ironDagger ?? huntingSpear;
         const result = giveEquipment(selectedWeapon, visitorState);
         if (ironSword) ironSword = result.item;
         if (ironDagger) ironDagger = result.item;
+        if (huntingSpear) huntingSpear = result.item;
         visitorState = result.npc;
         interactionMessage.textContent = result.message;
         dialogueIndex = -1;
