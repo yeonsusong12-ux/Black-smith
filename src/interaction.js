@@ -1,7 +1,7 @@
 export const INTERACTION_RANGE = 64;
 
-export function isGameplayInputBlocked({ dialogueOpen = false, workbenchOpen = false, traitDiscoveryOpen = false, promotionReportOpen = false, questBoardOpen = false, equipmentRecordsOpen = false, equipmentManagementOpen = false, adventurerStatusOpen = false, materialLedgerOpen = false, settingsOpen = false } = {}) {
-  return dialogueOpen || workbenchOpen || traitDiscoveryOpen || promotionReportOpen || questBoardOpen || equipmentRecordsOpen || equipmentManagementOpen || adventurerStatusOpen || materialLedgerOpen || settingsOpen;
+export function isGameplayInputBlocked({ dialogueOpen = false, workbenchOpen = false, traitDiscoveryOpen = false, promotionReportOpen = false, questBoardOpen = false, equipmentRecordsOpen = false, equipmentManagementOpen = false, adventurerStatusOpen = false, materialLedgerOpen = false, guildRecordsOpen = false, settingsOpen = false } = {}) {
+  return dialogueOpen || workbenchOpen || traitDiscoveryOpen || promotionReportOpen || questBoardOpen || equipmentRecordsOpen || equipmentManagementOpen || adventurerStatusOpen || materialLedgerOpen || guildRecordsOpen || settingsOpen;
 }
 
 function center(rect) {

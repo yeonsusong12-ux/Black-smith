@@ -12,6 +12,7 @@ test("대화, 작업대, 특성 발견, 의뢰, 장비 기록 화면은 게임 �
   assert.equal(isGameplayInputBlocked({ equipmentManagementOpen: true }), true);
   assert.equal(isGameplayInputBlocked({ adventurerStatusOpen: true }), true);
   assert.equal(isGameplayInputBlocked({ materialLedgerOpen: true }), true);
+  assert.equal(isGameplayInputBlocked({ guildRecordsOpen: true }), true);
   assert.equal(isGameplayInputBlocked({ settingsOpen: true }), true);
 });
 

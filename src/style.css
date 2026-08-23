@@ -47,11 +47,11 @@ header p { margin: 0; color: #aa9275; }
 .guild-status dt { color: #9fab88; }
 .guild-status dd { margin: 0; color: #f1c46f; font-weight: 700; }
 .guild-status output { display: block; color: #d8ccb4; }
-.guild-record { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid #3f4937; color: #b9c4a4; }
-.guild-activity { margin-top: 6px; padding-top: 6px; border-top: 1px solid #3f4937; color: #b9c4a4; }
+.guild-record { margin: 0; padding: 14px; border: 1px solid #526246; border-radius: 5px; color: #dfe6bd; background: #20291d; }
+.guild-activity { margin-top: 16px; color: #b9c4a4; }
 .guild-activity > strong { color: #dfe6bd; }
-.guild-activity ol { max-height: 68px; margin: 4px 0 0; padding-left: 18px; overflow-y: auto; }
-.guild-activity li { margin-top: 2px; }
+.guild-activity ol { max-height: 250px; margin: 8px 0 0; padding: 0; overflow-y: auto; list-style: none; }
+.guild-activity li { margin-top: 6px; padding: 10px 12px; border-left: 3px solid #71805c; background: #20291d; }
 .workshop-viewport { max-width: 800px; }
 #workshop { position: relative; width: 800px; height: 480px; max-width: 100%; overflow: hidden; border: 3px solid #6a4932; box-shadow: 0 18px 60px #000a, inset 0 0 80px #0008; background-color: #3a2a20; background-image: linear-gradient(90deg, #ffffff08 1px, transparent 1px), linear-gradient(#ffffff08 1px, transparent 1px); background-size: 40px 40px; }
 .forge, .anvil, .bench { position: absolute; display: grid; place-items: center; color: #d5b996; font: 700 12px system-ui; filter: drop-shadow(0 8px 8px #0009); background-image: url("./assets/game-sprites.png"); background-size: 400% 300%; background-repeat: no-repeat; }
@@ -490,6 +490,12 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 .adventurer-status-list .adventurer-equipment dd { color: #f1c46f; font-weight: 700; }
 .adventurer-status-list .adventurer-return dd { color: #a9d7b1; font-weight: 700; }
 .settings-panel { position: absolute; z-index: 7; left: 50%; top: 50%; width: min(420px, calc(100% - 36px)); translate: -50% -50%; padding: 20px; border: 2px solid #8b7d70; border-radius: 7px; background: #191715fa; box-shadow: 0 14px 40px #000d; font: 14px/1.45 system-ui; }
+.guild-records { position: absolute; z-index: 7; left: 50%; top: 50%; width: min(620px, calc(100% - 36px)); max-height: calc(100% - 36px); overflow-y: auto; translate: -50% -50%; padding: 20px; border: 2px solid #71805c; border-radius: 7px; background: #192015fa; box-shadow: 0 14px 40px #000d; font: 14px/1.45 system-ui; }
+.guild-records[hidden] { display: none; }
+.guild-records > header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 18px; }
+.guild-records > header strong { color: #dfe6bd; font-size: 20px; }
+.guild-records > header p { margin: 4px 0 0; color: #9fab88; }
+.guild-records > header button { padding: 7px 11px; border: 1px solid #71805c; border-radius: 4px; color: #edf0cf; background: #303d29; cursor: pointer; }
 .settings-panel[hidden] { display: none; }
 .settings-panel > header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 18px; }
 .settings-panel > header strong { color: #f1c46f; font-size: 20px; }
@@ -522,7 +528,7 @@ kbd { min-width: 28px; padding: 5px 7px; text-align: center; color: #ead8b7; bor
   .guild-status { width: 100%; margin-left: 0; }
   .workshop-viewport { width: 100%; max-width: none; overflow-x: auto; overflow-y: hidden; border: 1px solid #6a4932; scrollbar-gutter: stable; }
   #workshop { min-width: 800px; max-width: none; border: 0; box-shadow: inset 0 0 80px #0008; }
-  .workbench-panel, .equipment-records, .equipment-management, .quest-board, .adventurer-status, .material-ledger, .settings-panel {
+  .workbench-panel, .equipment-records, .equipment-management, .quest-board, .adventurer-status, .material-ledger, .guild-records, .settings-panel {
     position: fixed;
     inset: 12px;
     width: auto;
@@ -532,8 +538,8 @@ kbd { min-width: 28px; padding: 5px 7px; text-align: center; color: #ead8b7; bor
     padding: 14px;
   }
   .dialogue { position: fixed; left: 12px; right: 12px; bottom: 12px; width: auto; translate: none; }
-  .equipment-records > header, .equipment-management > header, .quest-board > header, .adventurer-status > header, .material-ledger > header, .settings-panel > header { gap: 12px; }
-  .equipment-records > header button, .equipment-management > header button, .quest-board > header button, .adventurer-status > header button, .material-ledger > header button, .settings-panel > header button { min-height: 44px; }
+  .equipment-records > header, .equipment-management > header, .quest-board > header, .adventurer-status > header, .material-ledger > header, .guild-records > header, .settings-panel > header { gap: 12px; }
+  .equipment-records > header button, .equipment-management > header button, .quest-board > header button, .adventurer-status > header button, .material-ledger > header button, .guild-records > header button, .settings-panel > header button { min-height: 44px; }
   .material-ledger-day > ol > li { grid-template-columns: 1fr; gap: 4px; }
   .quest-list, .equipment-management-list, .adventurer-status-list { grid-template-columns: 1fr; }
   .equipment-record-filters { grid-template-columns: 1fr; }

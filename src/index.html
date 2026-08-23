@@ -40,11 +40,6 @@
             <div><dt>현재 명성</dt><dd id="guild-reputation"></dd></div>
           </dl>
           <output id="guild-next-rank" aria-live="polite"></output>
-          <p id="guild-record" class="guild-record"></p>
-          <section class="guild-activity" aria-labelledby="guild-activity-title">
-            <strong id="guild-activity-title">길드 활동 로그</strong>
-            <ol id="guild-activity-log"></ol>
-          </section>
         </aside>
       </header>
       <div class="workshop-viewport" aria-label="대장간 지도 스크롤 영역">
@@ -69,6 +64,7 @@
           <button id="open-equipment-management" class="equipment-button" type="button" data-menu-target="equipment-management">장비</button>
           <button id="open-equipment-records" class="record-button" type="button" data-menu-target="equipment-records">기록</button>
           <button id="open-material-ledger" class="material-ledger-button" type="button" data-menu-target="material-ledger">장부</button>
+          <button id="open-guild-records" class="guild-records-button" type="button" data-menu-target="guild-records">길드</button>
           <button id="open-settings" class="settings-button" type="button" data-menu-target="settings-panel">설정</button>
         </nav>
         <div class="forge" data-name="화로" data-interaction="화로의 불길이 아직 뜨겁다.">
@@ -324,6 +320,17 @@
             <button id="close-material-ledger" type="button" aria-label="재료 장부 닫기">닫기</button>
           </header>
           <ol id="material-ledger-list"></ol>
+        </section>
+        <section id="guild-records" class="guild-records" role="dialog" aria-modal="true" aria-labelledby="guild-records-title" hidden>
+          <header>
+            <div><strong id="guild-records-title">길드 기록</strong><p>길드의 성장 기록과 반복 의뢰 활동을 확인합니다.</p></div>
+            <button id="close-guild-records" type="button" aria-label="길드 기록 닫기">닫기</button>
+          </header>
+          <p id="guild-record" class="guild-record"></p>
+          <section class="guild-activity" aria-labelledby="guild-activity-title">
+            <strong id="guild-activity-title">길드 활동 로그</strong>
+            <ol id="guild-activity-log"></ol>
+          </section>
         </section>
       </section>
       </div>

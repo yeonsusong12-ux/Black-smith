@@ -155,6 +155,9 @@ const openMaterialLedgerButton = document.querySelector("#open-material-ledger")
 const closeMaterialLedgerButton = document.querySelector("#close-material-ledger");
 const materialLedgerPanel = document.querySelector("#material-ledger");
 const materialLedgerList = document.querySelector("#material-ledger-list");
+const openGuildRecordsButton = document.querySelector("#open-guild-records");
+const closeGuildRecordsButton = document.querySelector("#close-guild-records");
+const guildRecordsPanel = document.querySelector("#guild-records");
 const guildRank = document.querySelector("#guild-rank");
 const guildReputation = document.querySelector("#guild-reputation");
 const guildNextRank = document.querySelector("#guild-next-rank");
@@ -510,6 +513,13 @@ openMaterialLedgerButton.addEventListener("click", () => {
   closeMaterialLedgerButton.focus();
 });
 closeMaterialLedgerButton.addEventListener("click", () => closePanel(materialLedgerPanel, () => openMaterialLedgerButton.focus()));
+openGuildRecordsButton.addEventListener("click", () => {
+  renderGuildStatus();
+  openPanel(guildRecordsPanel);
+  pressedKeys.clear();
+  closeGuildRecordsButton.focus();
+});
+closeGuildRecordsButton.addEventListener("click", () => closePanel(guildRecordsPanel, () => openGuildRecordsButton.focus()));
 
 function restoreGameView() {
   const primaryWeapon = ironSword ?? ironDagger ?? huntingSpear;
@@ -1148,6 +1158,7 @@ function gameplayInputBlocked() {
     equipmentManagementOpen: panelIsOpen(equipmentManagement),
     adventurerStatusOpen: panelIsOpen(adventurerStatusPanel),
     materialLedgerOpen: panelIsOpen(materialLedgerPanel),
+    guildRecordsOpen: panelIsOpen(guildRecordsPanel),
     settingsOpen: panelIsOpen(settingsPanel)
   });
 }
@@ -1242,6 +1253,7 @@ window.addEventListener("keydown", (event) => {
     "equipment-management": [equipmentManagement, openEquipmentManagementButton],
     "adventurer-status": [adventurerStatusPanel, openAdventurerStatusButton],
     "material-ledger": [materialLedgerPanel, openMaterialLedgerButton],
+    "guild-records": [guildRecordsPanel, openGuildRecordsButton],
     "settings-panel": [settingsPanel, openSettingsButton]
   };
   const openKeyboardPanel = Object.values(shortcutPanels).map(([panel]) => panel).find(panelIsOpen);
