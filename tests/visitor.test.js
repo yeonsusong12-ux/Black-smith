@@ -13,3 +13,12 @@ test("방문 중인 토마스의 NPC 데이터를 찾는다", () => {
 test("등록되지 않은 방문자는 등장하지 않는다", () => {
   assert.equal(findVisitor(NPCS, "unknown"), null);
 });
+
+test("정찰꾼 루크의 방문 정보와 현재 상태를 찾는다", () => {
+  const luke = findVisitor(NPCS, "luke");
+
+  assert.equal(luke.name, "루크");
+  assert.equal(luke.role, "정찰꾼");
+  assert.equal(luke.status, "첫 방문 · 소개 대화 대기");
+  assert.equal(luke.dialogue.length, 3);
+});

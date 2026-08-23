@@ -32,6 +32,9 @@ const visitorElement = visitor ? createVisitorElement(visitor) : null;
 if (visitor) {
   workshopElement.append(visitorElement);
 }
+const luke = findVisitor(NPCS, "luke");
+const lukeElement = luke ? createVisitorElement(luke) : null;
+if (lukeElement) workshopElement.append(lukeElement);
 
 const player = document.querySelector("#player");
 const positionLabel = document.querySelector("#position");
@@ -74,6 +77,7 @@ let position = { x: 385, y: 350 };
 let previousTime = performance.now();
 let nearbyTarget = null;
 let dialogueIndex = -1;
+let activeDialogueNpc = null;
 let workbenchOpen = false;
 let ironSword = null;
 let ironDagger = null;
@@ -278,6 +282,7 @@ function toggleWorkbench() {
 }
 
 function advanceDialogue(npc) {
+  activeDialogueNpc = npc;
   const step = dialogueStep(npc.dialogue, dialogueIndex);
   dialogueIndex = step.index;
   if (!step.open && npc.id === "thomas") talkedToThomas = true;
@@ -285,6 +290,7 @@ function advanceDialogue(npc) {
   dialogueSpeaker.textContent = step.open ? npc.name : "";
   dialogueLine.textContent = step.line ?? "";
   interactionMessage.textContent = step.open ? `${npc.name}와 대화 중입니다.` : `${npc.name}와 대화를 마쳤습니다.`;
+  if (!step.open) activeDialogueNpc = null;
   pressedKeys.clear();
   renderObjective();
 }
@@ -357,14 +363,16 @@ window.addEventListener("keydown", (event) => {
       return;
     }
     if (!dialogueElement.hidden) {
-      advanceDialogue(visitorState);
+      advanceDialogue(activeDialogueNpc ?? visitorState);
       return;
     }
     const npc = nearbyTarget?.element.dataset.npcId
       ? findVisitor(NPCS, nearbyTarget.element.dataset.npcId)
       : null;
     if (npc) {
-      if (visitorState.equipment || visitorState.lostEquipment) {
+      if (npc.id !== "thomas") {
+        advanceDialogue(npc);
+      } else if (visitorState.equipment || visitorState.lostEquipment) {
         const result = startExpedition(visitorState);
         visitorState = result.npc;
         interactionMessage.textContent = result.message;
@@ -395,10 +403,12 @@ window.addEventListener("keydown", (event) => {
       }
     } else if (nearbyTarget?.element.classList.contains("bench")) {
       dialogueIndex = -1;
+      activeDialogueNpc = null;
       dialogueElement.hidden = true;
       toggleWorkbench();
     } else {
       dialogueIndex = -1;
+      activeDialogueNpc = null;
       dialogueElement.hidden = true;
       interactionMessage.textContent = nearbyTarget?.message ?? "상호작용할 대상이 가까이에 없습니다.";
     }

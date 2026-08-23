@@ -22,3 +22,15 @@ test("마지막 대사 다음에는 대화를 닫는다", () => {
 test("대사가 없는 NPC는 대화를 열지 않는다", () => {
   assert.deepEqual(dialogueStep([]), { open: false, index: -1, line: null });
 });
+
+test("루크의 소개 대화를 첫 대사부터 마지막까지 진행한다", () => {
+  let step = dialogueStep(NPCS.luke.dialogue);
+  const lines = [step.line];
+  while (step.open) {
+    step = dialogueStep(NPCS.luke.dialogue, step.index);
+    if (step.line) lines.push(step.line);
+  }
+
+  assert.deepEqual(lines, NPCS.luke.dialogue);
+  assert.deepEqual(step, { open: false, index: -1, line: null });
+});
