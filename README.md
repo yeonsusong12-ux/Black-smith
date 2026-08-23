@@ -18,4 +18,18 @@ Codex의 각 새 세션은 `loop/PROMPT.md`를 읽고 `docs/STATUS.md`의 다음
 
 ## 시작하기
 
-게임 실행법과 테스트 방법은 첫 플레이 가능 작업과 함께 추가합니다.
+## 실행
+
+Node.js 18 이상에서 다음 명령을 실행하고 `http://localhost:4173`을 연다.
+
+```text
+npm start
+```
+
+WASD 키로 대장장이를 움직인다.
+
+## 테스트
+
+```text
+npm test
+```

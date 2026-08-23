@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>마을의 마지막 대장장이</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">LAST BLACKSMITH</p>
+        <h1>고요한 대장간</h1>
+        <p>WASD 키로 대장간 안을 움직이세요.</p>
+      </header>
+      <section id="workshop" aria-label="대장간 내부 게임 화면">
+        <div class="forge" aria-hidden="true"><span>화로</span></div>
+        <div class="anvil" aria-hidden="true"><span>모루</span></div>
+        <div class="bench" aria-hidden="true"><span>작업대</span></div>
+        <div id="player" aria-label="플레이어"><span>대장장이</span></div>
+      </section>
+      <footer>
+        <div class="keys" aria-label="조작키"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
+        <output id="position" aria-live="polite"></output>
+      </footer>
+    </main>
+    <script type="module" src="./game.js"></script>
+  </body>
+</html>
