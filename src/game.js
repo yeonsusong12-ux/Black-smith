@@ -23,6 +23,7 @@ import { guildUnlockState } from "./guild-unlocks.js";
 import { guildPromotionReport } from "./guild-promotion.js";
 import { tutorialProgress } from "./tutorial.js";
 import { applySettings, clearSavedGame, loadSettings, saveSettings } from "./settings.js";
+import { adventurerStatusEntries } from "./adventurer-status.js";
 
 const workshopElement = document.querySelector("#workshop");
 const titleScreen = document.querySelector("#title-screen");
@@ -124,6 +125,10 @@ const closeQuestBoardButton = document.querySelector("#close-quest-board");
 const questBoard = document.querySelector("#quest-board");
 const questList = document.querySelector("#quest-list");
 const questSelectionResult = document.querySelector("#quest-selection-result");
+const openAdventurerStatusButton = document.querySelector("#open-adventurer-status");
+const closeAdventurerStatusButton = document.querySelector("#close-adventurer-status");
+const adventurerStatusPanel = document.querySelector("#adventurer-status");
+const adventurerStatusList = document.querySelector("#adventurer-status-list");
 const guildRank = document.querySelector("#guild-rank");
 const guildReputation = document.querySelector("#guild-reputation");
 const guildNextRank = document.querySelector("#guild-next-rank");
@@ -368,6 +373,33 @@ function renderQuestBoard() {
     questList.append(article);
   }
 }
+
+function renderAdventurerStatus() {
+  const rankId = guildOverview(guildState).rank.id;
+  const unlocks = guildUnlockState({ quests: QUESTS, npcs: NPCS, recipes: RECIPES }, rankId);
+  const entries = adventurerStatusEntries(
+    [visitorState, lukeState],
+    unlocks.visitors.map(({ id }) => id),
+    EXPEDITION_DURATION_HOURS
+  );
+  adventurerStatusList.replaceChildren(...entries.map((entry) => {
+    const article = document.createElement("article");
+    article.dataset.npcId = entry.id;
+    article.innerHTML = `<h3>${entry.name} · ${entry.role}</h3><dl><div><dt>현재 위치</dt><dd>${entry.location}</dd></div><div><dt>현재 상태</dt><dd>${entry.status}</dd></div><div><dt>다음 방문</dt><dd>${entry.nextVisit}</dd></div></dl>`;
+    return article;
+  }));
+}
+
+openAdventurerStatusButton.addEventListener("click", () => {
+  renderAdventurerStatus();
+  openPanel(adventurerStatusPanel);
+  pressedKeys.clear();
+  closeAdventurerStatusButton.focus();
+});
+
+closeAdventurerStatusButton.addEventListener("click", () => {
+  closePanel(adventurerStatusPanel, () => openAdventurerStatusButton.focus());
+});
 
 openQuestBoardButton.addEventListener("click", () => {
   renderQuestBoard();
@@ -847,6 +879,7 @@ function gameplayInputBlocked() {
     questBoardOpen: panelIsOpen(questBoard),
     equipmentRecordsOpen: panelIsOpen(equipmentRecords),
     equipmentManagementOpen: panelIsOpen(equipmentManagement),
+    adventurerStatusOpen: panelIsOpen(adventurerStatusPanel),
     settingsOpen: panelIsOpen(settingsPanel)
   });
 }
@@ -940,7 +973,7 @@ window.addEventListener("keydown", (event) => {
     if (!titleScreen.hidden) return;
     if (!traitDiscovery.hidden || !promotionReport.hidden) return;
     if (panelIsOpen(settingsPanel)) return;
-    if (panelIsOpen(questBoard) || panelIsOpen(equipmentRecords) || panelIsOpen(equipmentManagement)) return;
+    if (panelIsOpen(questBoard) || panelIsOpen(equipmentRecords) || panelIsOpen(equipmentManagement) || panelIsOpen(adventurerStatusPanel)) return;
     if (workbenchOpen) {
       toggleWorkbench();
       return;

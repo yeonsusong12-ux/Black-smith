@@ -191,6 +191,7 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 }
 .record-button { position: absolute; z-index: 2; right: 18px; bottom: 18px; padding: 8px 12px; border: 1px solid #b9894d; border-radius: 5px; color: #ffe1a0; background: #201711ed; font-weight: 700; cursor: pointer; }
 .quest-button { position: absolute; z-index: 2; right: 118px; bottom: 18px; padding: 8px 12px; border: 1px solid #71805c; border-radius: 5px; color: #dfe6bd; background: #192015ed; font-weight: 700; cursor: pointer; }
+.adventurer-status-button { position: absolute; z-index: 2; right: 198px; bottom: 58px; padding: 8px 12px; border: 1px solid #66879a; border-radius: 5px; color: #d9edf4; background: #15232bed; font-weight: 700; cursor: pointer; }
 .settings-button { position: absolute; z-index: 2; right: 216px; bottom: 18px; padding: 8px 12px; border: 1px solid #766b62; border-radius: 5px; color: #ddd4c9; background: #24211fed; font-weight: 700; cursor: pointer; }
 #player { position: absolute; left: 0; top: 0; display: grid; place-items: center; will-change: transform; }
 #player::before { content: ""; position: absolute; inset: 0; background-image: url("./assets/game-sprites.png"); background-size: 400% 300%; background-position: 0 0; background-repeat: no-repeat; filter: drop-shadow(0 5px 5px #000b); transform: scaleX(var(--player-facing, 1)); transform-origin: center bottom; }
@@ -210,8 +211,8 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 .dialogue p { min-height: 2.6em; margin: 8px 0 5px; color: #f5e8d1; line-height: 1.45; }
 .dialogue small { display: block; color: #aa9275; text-align: right; }
 .workbench-panel { position: absolute; z-index: 3; left: 50%; top: 50%; width: min(430px, calc(100% - 36px)); max-height: calc(100% - 36px); overflow-y: auto; translate: -50% -50%; padding: 20px; border: 2px solid #c28a4b; border-radius: 7px; background: #1d140ff5; box-shadow: 0 14px 40px #000c; font-family: system-ui; }
-.workbench-panel.is-opening, .equipment-records.is-opening, .equipment-management.is-opening, .quest-board.is-opening, .settings-panel.is-opening { animation: panel-enter 220ms cubic-bezier(.2, .8, .2, 1) both; }
-.workbench-panel.is-closing, .equipment-records.is-closing, .equipment-management.is-closing, .quest-board.is-closing, .settings-panel.is-closing { pointer-events: none; animation: panel-exit 180ms ease-in both; }
+.workbench-panel.is-opening, .equipment-records.is-opening, .equipment-management.is-opening, .quest-board.is-opening, .adventurer-status.is-opening, .settings-panel.is-opening { animation: panel-enter 220ms cubic-bezier(.2, .8, .2, 1) both; }
+.workbench-panel.is-closing, .equipment-records.is-closing, .equipment-management.is-closing, .quest-board.is-closing, .adventurer-status.is-closing, .settings-panel.is-closing { pointer-events: none; animation: panel-exit 180ms ease-in both; }
 @keyframes panel-enter {
   from { opacity: 0; transform: translateY(10px) scale(.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -378,6 +379,19 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 .quest-list .quest-preview { padding: 8px; border-left: 3px solid #91a778; background: #192015; }
 .quest-list .quest-preview dt { color: #b9d39d; }
 .quest-board > output { display: block; margin-top: 14px; color: #f1c46f; }
+.adventurer-status { position: absolute; z-index: 5; inset: 24px; overflow: auto; padding: 20px; border: 2px solid #66879a; border-radius: 7px; background: #10191ff7; box-shadow: 0 14px 40px #000d; font: 13px/1.45 system-ui; }
+.adventurer-status[hidden] { display: none; }
+.adventurer-status > header { display: flex; justify-content: space-between; align-items: start; gap: 16px; margin-bottom: 14px; }
+.adventurer-status > header strong { color: #d9edf4; font-size: 20px; }
+.adventurer-status > header p { margin: 4px 0 0; color: #94abb7; }
+.adventurer-status button { padding: 7px 12px; border: 1px solid #66879a; border-radius: 4px; color: #e4f2f7; background: #243a46; cursor: pointer; }
+.adventurer-status-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.adventurer-status-list article { padding: 14px; border: 1px solid #456273; border-radius: 5px; background: #18262e; }
+.adventurer-status-list h3 { margin: 0 0 10px; color: #b9dce9; }
+.adventurer-status-list dl { display: grid; gap: 8px; margin: 0; }
+.adventurer-status-list dl div { display: grid; grid-template-columns: 72px 1fr; gap: 8px; }
+.adventurer-status-list dt { color: #8fa6b2; }
+.adventurer-status-list dd { margin: 0; color: #eef7fa; }
 .settings-panel { position: absolute; z-index: 7; left: 50%; top: 50%; width: min(420px, calc(100% - 36px)); translate: -50% -50%; padding: 20px; border: 2px solid #8b7d70; border-radius: 7px; background: #191715fa; box-shadow: 0 14px 40px #000d; font: 14px/1.45 system-ui; }
 .settings-panel[hidden] { display: none; }
 .settings-panel > header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 18px; }

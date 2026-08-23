@@ -64,6 +64,7 @@
         <button id="open-equipment-records" class="record-button" type="button">장비 기록</button>
         <button id="open-equipment-management" class="equipment-button" type="button">장비 관리</button>
         <button id="open-quest-board" class="quest-button" type="button">의뢰 비교</button>
+        <button id="open-adventurer-status" class="adventurer-status-button" type="button">모험가 현황</button>
         <button id="open-settings" class="settings-button" type="button">설정</button>
         <div class="forge" data-name="화로" data-interaction="화로의 불길이 아직 뜨겁다.">
           <div class="forge-fire" aria-hidden="true">
@@ -235,6 +236,13 @@
           </header>
           <div id="quest-list" class="quest-list"></div>
           <output id="quest-selection-result" aria-live="polite">아직 선택한 의뢰가 없습니다.</output>
+        </section>
+        <section id="adventurer-status" class="adventurer-status" role="dialog" aria-modal="true" aria-labelledby="adventurer-status-title" hidden>
+          <header>
+            <div><strong id="adventurer-status-title">모험가 현황판</strong><p>모험가의 위치와 상태, 다음 방문 조건을 확인합니다.</p></div>
+            <button id="close-adventurer-status" type="button" aria-label="모험가 현황판 닫기">닫기</button>
+          </header>
+          <div id="adventurer-status-list" class="adventurer-status-list"></div>
         </section>
         <section id="settings-panel" class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
           <header>
