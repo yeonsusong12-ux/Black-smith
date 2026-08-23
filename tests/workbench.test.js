@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { RECIPES } from "../src/data/recipes.js";
-import { craft, workbenchStep } from "../src/workbench.js";
+import { craft, discoverActivatedTrait, workbenchStep } from "../src/workbench.js";
 
 test("작업대를 사용하면 제작 화면을 연다", () => {
   assert.deepEqual(workbenchStep(false), {
@@ -74,4 +74,24 @@ test("늑대 송곳니가 없으면 송곳니 검을 제작하지 않는다", ()
   assert.deepEqual(result.inventory, inventory);
   assert.equal(result.item, null);
   assert.equal(result.message, "송곳니 검 제작에 필요한 재료가 부족합니다.");
+});
+
+test("발동한 송곳니 검 특성을 발견하고 발견 상태를 저장한다", () => {
+  const crafted = craft(RECIPES.fangSword, { iron: 1, wood: 1, wolfFang: 1 });
+  const discovery = discoverActivatedTrait(crafted.item);
+
+  assert.equal(discovery.item.hiddenTrait.discovered, true);
+  assert.equal(discovery.trait.name, "늑대의 본능");
+  assert.match(discovery.trait.description, /첫 공격/);
+  assert.equal(discovery.message, "새로운 특성 발견: 늑대의 본능");
+});
+
+test("이미 발견한 특성은 다시 발견하지 않는다", () => {
+  const item = {
+    id: "fang-sword",
+    name: "송곳니 검",
+    hiddenTrait: { id: "wolf-instinct", activated: true, discovered: true }
+  };
+
+  assert.equal(discoverActivatedTrait(item), null);
 });

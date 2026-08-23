@@ -22,6 +22,24 @@ export function workbenchStep(isOpen) {
   };
 }
 
+export function discoverActivatedTrait(item) {
+  const hiddenTrait = item?.hiddenTrait;
+  const trait = Object.values(TRAITS).find(
+    (candidate) => candidate.id === hiddenTrait?.id
+  );
+
+  if (!hiddenTrait?.activated || hiddenTrait.discovered || !trait) return null;
+
+  return {
+    item: {
+      ...item,
+      hiddenTrait: { ...hiddenTrait, discovered: true }
+    },
+    trait,
+    message: `새로운 특성 발견: ${trait.name}`
+  };
+}
+
 export function craft(recipe, inventory) {
   const missingMaterial = Object.entries(recipe.costs).find(
     ([materialId, required]) => (inventory[materialId] ?? 0) < required

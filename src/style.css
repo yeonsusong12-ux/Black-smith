@@ -50,6 +50,12 @@ header p { margin: 0; color: #aa9275; }
 .expedition-report dt { color: #9fab88; font-size: 11px; }
 .expedition-report dd { margin: 3px 0 0; color: #f1c46f; font-weight: 700; }
 .expedition-report .equipment-history { margin-bottom: 0; padding-top: 9px; border-top: 1px solid #526047; color: #f1c46f; }
+.trait-discovery { position: absolute; z-index: 4; inset: 0; display: grid; place-content: center; justify-items: center; padding: 80px; text-align: center; background: radial-gradient(circle, #5b3517f5, #120d0af7 58%); font-family: system-ui; }
+.trait-discovery[hidden] { display: none; }
+.trait-discovery p { margin: 0 0 10px; color: #dca96f; font-size: 13px; font-weight: 700; letter-spacing: .12em; }
+.trait-discovery strong { color: #ffe1a0; font-size: 30px; text-shadow: 0 0 18px #e58a38; }
+.trait-discovery span { max-width: 420px; margin: 14px 0 22px; color: #ead8b7; line-height: 1.55; }
+.trait-discovery button { padding: 9px 24px; border: 1px solid #f1c46f; border-radius: 4px; color: #21150d; background: #f1c46f; font-weight: 700; cursor: pointer; }
 footer { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; color: #aa9275; font: 13px system-ui; }
 #interaction-message { flex: 1; margin: 0 20px; text-align: center; color: #d7bea0; }
 .time-controls { display: flex; align-items: center; gap: 8px; margin-right: 14px; }

@@ -5,7 +5,7 @@ import { MATERIALS, receiveMaterials } from "./data/materials.js";
 import { RECIPES } from "./data/recipes.js";
 import { createVisitorElement, findVisitor } from "./visitor.js";
 import { dialogueStep } from "./dialogue.js";
-import { craft, workbenchStep } from "./workbench.js";
+import { craft, discoverActivatedTrait, workbenchStep } from "./workbench.js";
 import { giveEquipment } from "./equipment.js";
 import { advanceExpedition, EXPEDITION_DURATION_HOURS, startExpedition } from "./expedition.js";
 
@@ -51,6 +51,10 @@ const reportKills = document.querySelector("#report-kills");
 const reportInjuries = document.querySelector("#report-injuries");
 const reportLoot = document.querySelector("#report-loot");
 const equipmentHistory = document.querySelector("#equipment-history");
+const traitDiscovery = document.querySelector("#trait-discovery");
+const traitDiscoveryTitle = document.querySelector("#trait-discovery-title");
+const traitDiscoveryDescription = document.querySelector("#trait-discovery-description");
+const closeTraitDiscoveryButton = document.querySelector("#close-trait-discovery");
 const interactableElements = [...document.querySelectorAll("[data-interaction]")];
 const pressedKeys = new Set();
 const movementKeys = new Set(["w", "a", "s", "d"]);
@@ -125,6 +129,20 @@ craftFangSwordButton.addEventListener("click", () => {
   interactionMessage.textContent = result.message;
   craftFangSwordButton.disabled = Boolean(fangSword);
   renderMaterials();
+  const discovery = discoverActivatedTrait(fangSword);
+  if (discovery) {
+    fangSword = discovery.item;
+    traitDiscoveryTitle.textContent = discovery.trait.name;
+    traitDiscoveryDescription.textContent = discovery.trait.description;
+    traitDiscovery.hidden = false;
+    interactionMessage.textContent = discovery.message;
+    closeTraitDiscoveryButton.focus();
+  }
+});
+
+closeTraitDiscoveryButton.addEventListener("click", () => {
+  traitDiscovery.hidden = true;
+  craftFangSwordButton.focus();
 });
 
 function toggleWorkbench() {
