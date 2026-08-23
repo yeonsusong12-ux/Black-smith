@@ -40,6 +40,20 @@ let materialLedger = savedGame
   ? savedGame.materialLedger
   : recordMaterialChange([], {}, inventory, "새 대장간 초기 재료 지급");
 let renderedInventory = null;
+let renderedGuildReputation = null;
+let renderedElapsedHours = null;
+let renderedTimeWasAway = false;
+
+function createDeltaIndicator(delta, unit = "") {
+  if (!Number.isFinite(delta) || delta === 0) return null;
+  const indicator = document.createElement("small");
+  const direction = delta > 0 ? "increase" : "decrease";
+  const sign = delta > 0 ? "+" : "−";
+  indicator.className = `value-delta value-delta--${direction}`;
+  indicator.textContent = `${sign}${Math.abs(delta)}${unit}`;
+  indicator.setAttribute("aria-label", `${delta > 0 ? "증가" : "감소"} ${Math.abs(delta)}${unit}`);
+  return indicator;
+}
 
 function playStateFeedback(element, className = "is-updated") {
   if (!element) return;
@@ -60,7 +74,13 @@ function renderMaterials() {
   for (const material of Object.values(MATERIALS)) {
     const item = document.createElement("li");
     item.title = material.description;
-    item.innerHTML = `<span>${material.name}</span><strong>${inventory[material.id]}개</strong>`;
+    const value = document.createElement("strong");
+    value.textContent = `${inventory[material.id]}개`;
+    const delta = renderedInventory ? inventory[material.id] - renderedInventory[material.id] : 0;
+    const indicator = createDeltaIndicator(delta);
+    if (indicator) value.append(indicator);
+    item.innerHTML = `<span>${material.name}</span>`;
+    item.append(value);
     if (renderedInventory && renderedInventory[material.id] !== inventory[material.id]) {
       item.classList.add("is-updated");
       item.addEventListener("animationend", () => item.classList.remove("is-updated"), { once: true });
@@ -436,7 +456,11 @@ function renderGuildStatus() {
   const record = guildRecord(guildState);
   const unlocks = guildUnlockState({ quests: QUESTS, npcs: NPCS, recipes: RECIPES }, overview.rank.id);
   guildRank.textContent = overview.rank.name;
+  const reputationDelta = renderedGuildReputation === null ? 0 : overview.reputation - renderedGuildReputation;
   guildReputation.textContent = `${overview.reputation}`;
+  const reputationIndicator = createDeltaIndicator(reputationDelta);
+  if (reputationIndicator) guildReputation.append(reputationIndicator);
+  renderedGuildReputation = overview.reputation;
   guildNextRank.textContent = overview.nextRank
     ? `다음 승급 · ${overview.nextRank.name}까지 명성 ${overview.reputationNeeded} 필요 (최고 ${overview.highestReputation}/${overview.nextRank.requiredReputation})`
     : "최고 등급 달성";
@@ -905,7 +929,9 @@ function renderExpeditionReport() {
     .map(([monsterId, quantity]) => `${monsterId === "boar" ? "멧돼지" : monsterId === "goblin" ? "고블린 정찰병" : "늑대"} ${quantity}마리`)
     .join(", ");
   reportInjuries.textContent = `${report.injuries}회`;
-  reportDurability.textContent = `${report.durabilityAfter}/${report.maxDurability} (-${report.durabilityLoss})`;
+  reportDurability.textContent = `${report.durabilityAfter}/${report.maxDurability}`;
+  const durabilityIndicator = createDeltaIndicator(-report.durabilityLoss);
+  if (durabilityIndicator) reportDurability.append(durabilityIndicator);
   reportLoot.textContent = Object.entries(report.loot ?? {})
     .map(([materialId, quantity]) => `${MATERIALS[materialId]?.name ?? materialId} ${quantity}개`)
     .join(", ");
@@ -948,6 +974,7 @@ function renderTime() {
     ?? [visitorState, lukeState].find((npc) => npc?.expedition?.status === "returned");
   const expedition = expeditionNpc?.expedition;
   const isAway = expedition?.status === "away";
+  const elapsedHours = expedition?.elapsedHours ?? null;
   const previousStatus = timeStatus.textContent;
   setButtonDisabled(advanceTimeButton, !isAway);
   const nextStatus = isAway
@@ -956,6 +983,11 @@ function renderTime() {
       ? `${expeditionNpc.name} 귀환`
       : "원정 대기";
   timeStatus.textContent = nextStatus;
+  const timeDelta = !renderedTimeWasAway || elapsedHours === null ? 0 : elapsedHours - renderedElapsedHours;
+  const timeIndicator = createDeltaIndicator(timeDelta, "시간");
+  if (timeIndicator) timeStatus.append(timeIndicator);
+  renderedElapsedHours = elapsedHours;
+  renderedTimeWasAway = isAway;
   if (previousStatus && previousStatus !== nextStatus) playStateFeedback(timeStatus);
 }
 

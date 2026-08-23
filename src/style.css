@@ -197,6 +197,9 @@ header p { margin: 0; color: #aa9275; }
 .materials ul { display: grid; gap: 7px; margin: 9px 0 0; padding: 0; list-style: none; }
 .materials li { display: flex; justify-content: space-between; color: #e4d1b5; }
 .materials li strong { color: #f1c46f; }
+.value-delta { display: inline-block; margin-left: 6px; padding: 1px 5px; border: 1px solid currentColor; border-radius: 999px; font: 800 10px/1.35 system-ui; vertical-align: 1px; }
+.value-delta--increase { color: #79d89a; background: #173522; }
+.value-delta--decrease { color: #f19a84; background: #3d211c; }
 .objective output.is-updated, .materials li.is-updated, #time-status.is-updated { animation: status-value-feedback 420ms ease-out both; }
 button.is-state-changed { animation: button-state-feedback 360ms ease-out both; }
 @keyframes status-value-feedback {
