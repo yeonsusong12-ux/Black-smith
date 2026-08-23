@@ -1,7 +1,7 @@
 export const INTERACTION_RANGE = 64;
 
-export function isGameplayInputBlocked({ dialogueOpen = false, workbenchOpen = false, traitDiscoveryOpen = false } = {}) {
-  return dialogueOpen || workbenchOpen || traitDiscoveryOpen;
+export function isGameplayInputBlocked({ dialogueOpen = false, workbenchOpen = false, traitDiscoveryOpen = false, questBoardOpen = false } = {}) {
+  return dialogueOpen || workbenchOpen || traitDiscoveryOpen || questBoardOpen;
 }
 
 function center(rect) {

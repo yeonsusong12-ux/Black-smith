@@ -23,6 +23,7 @@
           <ul id="material-list"></ul>
         </aside>
         <button id="open-equipment-records" class="record-button" type="button">장비 기록</button>
+        <button id="open-quest-board" class="quest-button" type="button">의뢰 비교</button>
         <div class="forge" data-name="화로" data-interaction="화로의 불길이 아직 뜨겁다."><span>화로</span></div>
         <div class="anvil" data-name="모루" data-interaction="수없이 두드린 흔적이 남은 모루다."><span>모루</span></div>
         <div class="bench" data-name="작업대" data-interaction="장비를 만들려면 먼저 재료가 필요하다."><span>작업대</span></div>
@@ -104,6 +105,17 @@
             <button id="close-equipment-records" type="button" aria-label="장비 기록 닫기">닫기</button>
           </header>
           <div id="equipment-record-list"></div>
+        </section>
+        <section id="quest-board" class="quest-board" aria-labelledby="quest-board-title" hidden>
+          <header>
+            <div>
+              <strong id="quest-board-title">현재 가능한 의뢰</strong>
+              <p>목적과 위험, 보상을 비교하고 하나를 선택하세요.</p>
+            </div>
+            <button id="close-quest-board" type="button" aria-label="의뢰 비교 닫기">닫기</button>
+          </header>
+          <div id="quest-list" class="quest-list"></div>
+          <output id="quest-selection-result" aria-live="polite">아직 선택한 의뢰가 없습니다.</output>
         </section>
       </section>
       <footer>
