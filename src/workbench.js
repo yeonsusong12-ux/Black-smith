@@ -22,6 +22,18 @@ export function workbenchStep(isOpen) {
   };
 }
 
+export function recipeAvailability(recipe, inventory) {
+  const materials = Object.entries(recipe.costs).map(([materialId, required]) => {
+    const owned = inventory[materialId] ?? 0;
+    return { materialId, required, owned, missing: Math.max(0, required - owned) };
+  });
+
+  return {
+    craftable: materials.every(({ missing }) => missing === 0),
+    materials
+  };
+}
+
 export function discoverActivatedTrait(item) {
   const hiddenTrait = item?.hiddenTrait;
   const trait = Object.values(TRAITS).find(

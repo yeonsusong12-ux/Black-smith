@@ -7,7 +7,7 @@ import { REPAIR_RULES } from "./data/repairs.js";
 import { MODIFICATION_RULES } from "./data/modifications.js";
 import { createVisitorElement, findVisitor } from "./visitor.js";
 import { dialogueStep } from "./dialogue.js";
-import { craft, discoverActivatedTrait, workbenchStep } from "./workbench.js";
+import { craft, discoverActivatedTrait, recipeAvailability, workbenchStep } from "./workbench.js";
 import { equipmentRecord, modifyEquipment, nicknameEquipment, repairEquipment } from "./equipment.js";
 import { assignManagedEquipment, equipmentManagementEntries } from "./equipment-management.js";
 import { advanceExpedition, EXPEDITION_DURATION_HOURS, startExpedition } from "./expedition.js";
@@ -60,9 +60,9 @@ function renderMaterials() {
     materialList.append(item);
   }
   renderedInventory = { ...inventory };
+  renderRecipeAvailability();
 }
 
-renderMaterials();
 const visitor = findVisitor(NPCS, "thomas");
 const visitorElement = visitor ? createVisitorElement(visitor) : null;
 const luke = findVisitor(NPCS, "luke");
@@ -76,6 +76,7 @@ const dialogueElement = document.querySelector("#dialogue");
 const dialogueSpeaker = document.querySelector("#dialogue-speaker");
 const dialogueLine = document.querySelector("#dialogue-line");
 const workbenchPanel = document.querySelector("#workbench-panel");
+const craftableOnlyInput = document.querySelector("#craftable-only");
 const craftIronSwordButton = document.querySelector("#craft-iron-sword");
 const craftIronDaggerButton = document.querySelector("#craft-iron-dagger");
 const craftHuntingSpearButton = document.querySelector("#craft-hunting-spear");
@@ -140,6 +141,28 @@ const textSizeSelect = document.querySelector("#text-size");
 const newGameButton = document.querySelector("#new-game");
 const resetSaveButton = document.querySelector("#reset-save");
 const settingsResult = document.querySelector("#settings-result");
+
+function renderRecipeAvailability() {
+  for (const recipe of Object.values(RECIPES)) {
+    const article = document.querySelector(`[data-recipe-id="${recipe.id}"]`);
+    if (!article) continue;
+    const availability = recipeAvailability(recipe, inventory);
+    article.classList.toggle("is-unavailable", !availability.craftable);
+    article.hidden = article.dataset.guildUnlocked === "false" || (craftableOnlyInput.checked && !availability.craftable);
+    const costs = article.querySelector(".recipe-costs");
+    costs.replaceChildren(document.createTextNode("필요 재료 · "), ...availability.materials.flatMap((material, index) => {
+      const label = document.createElement("span");
+      label.className = "recipe-material";
+      label.classList.toggle("is-missing", material.missing > 0);
+      label.textContent = `${MATERIALS[material.materialId]?.name ?? material.materialId} ${material.owned}/${material.required}개`;
+      if (material.missing > 0) label.setAttribute("aria-label", `${label.textContent}, ${material.missing}개 부족`);
+      return index === 0 ? [label] : [document.createTextNode(" / "), label];
+    }));
+  }
+}
+
+craftableOnlyInput.addEventListener("change", renderRecipeAvailability);
+renderMaterials();
 
 function updateSettings(nextSettings) {
   settings = applySettings(document.documentElement, nextSettings);
@@ -256,8 +279,9 @@ function renderGuildStatus() {
   const availableRecipeIds = new Set(unlocks.recipes.map(({ id }) => id));
   for (const recipe of Object.values(RECIPES)) {
     const article = document.querySelector(`[data-recipe-id="${recipe.id}"]`);
-    if (article) article.hidden = !availableRecipeIds.has(recipe.id);
+    if (article) article.dataset.guildUnlocked = String(availableRecipeIds.has(recipe.id));
   }
+  renderRecipeAvailability();
   renderQuestBoard();
 }
 

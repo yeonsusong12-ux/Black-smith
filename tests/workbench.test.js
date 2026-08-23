@@ -1,7 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { RECIPES } from "../src/data/recipes.js";
-import { craft, discoverActivatedTrait, workbenchStep } from "../src/workbench.js";
+import { craft, discoverActivatedTrait, recipeAvailability, workbenchStep } from "../src/workbench.js";
+
+test("현재 재료로 제작 가능한지와 재료별 부족 수량을 계산한다", () => {
+  assert.deepEqual(recipeAvailability(RECIPES.ironSword, { iron: 1, wood: 2 }), {
+    craftable: false,
+    materials: [
+      { materialId: "iron", required: 2, owned: 1, missing: 1 },
+      { materialId: "wood", required: 1, owned: 2, missing: 0 }
+    ]
+  });
+  assert.equal(recipeAvailability(RECIPES.ironSword, { iron: 2, wood: 1 }).craftable, true);
+});
 
 test("작업대를 사용하면 제작 화면을 연다", () => {
   assert.deepEqual(workbenchStep(false), {

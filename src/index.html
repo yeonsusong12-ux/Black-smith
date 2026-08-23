@@ -103,12 +103,13 @@
         <section id="workbench-panel" class="workbench-panel" aria-labelledby="workbench-title" hidden>
           <strong id="workbench-title">작업대</strong>
           <p>보유한 재료로 장비를 만들 수 있습니다.</p>
+          <label class="recipe-filter"><input id="craftable-only" type="checkbox"> 현재 재료로 제작 가능한 장비만 보기</label>
           <article class="recipe" data-recipe-id="iron-sword">
             <span class="item-sprite iron-sword" aria-hidden="true"></span>
             <div>
               <strong>철검</strong>
               <p>철로 벼린 날에 나무 손잡이를 단 기본 검</p>
-              <small>필요 재료 · 철 2개 / 나무 1개</small>
+              <small class="recipe-costs"></small>
             </div>
             <button id="craft-iron-sword" type="button">제작</button>
           </article>
@@ -117,7 +118,7 @@
             <div>
               <strong>단검</strong>
               <p>가볍고 빠르게 휘두를 수 있는 짧은 철제 칼</p>
-              <small>필요 재료 · 철 1개 / 나무 1개</small>
+              <small class="recipe-costs"></small>
             </div>
             <button id="craft-iron-dagger" type="button">제작</button>
           </article>
@@ -126,7 +127,7 @@
             <div>
               <strong>사냥 창</strong>
               <p>긴 나무 자루 끝에 철제 창날을 단 야수 사냥용 창</p>
-              <small>필요 재료 · 철 1개 / 나무 2개</small>
+              <small class="recipe-costs"></small>
             </div>
             <button id="craft-hunting-spear" type="button">제작</button>
           </article>
@@ -135,7 +136,7 @@
             <div>
               <strong>송곳니 검</strong>
               <p>늑대 송곳니를 날에 덧대어 만든 거친 검</p>
-              <small>필요 재료 · 철 1개 / 나무 1개 / 늑대 송곳니 1개</small>
+              <small class="recipe-costs"></small>
             </div>
             <button id="craft-fang-sword" type="button">제작</button>
           </article>
@@ -144,7 +145,7 @@
             <div>
               <strong>엄니 창</strong>
               <p>멧돼지 엄니로 충격을 흘려보내는 창</p>
-              <small>필요 재료 · 철 1개 / 나무 1개 / 멧돼지 엄니 1개</small>
+              <small class="recipe-costs"></small>
             </div>
             <button id="craft-tusk-spear" type="button">제작</button>
           </article>
@@ -153,7 +154,7 @@
             <div>
               <strong>장식 단검</strong>
               <p>고블린 장식으로 전리품의 흔적을 좇는 단검</p>
-              <small>필요 재료 · 철 1개 / 나무 1개 / 고블린 장식 1개</small>
+              <small class="recipe-costs"></small>
             </div>
             <button id="craft-trinket-dagger" type="button">제작</button>
           </article>
