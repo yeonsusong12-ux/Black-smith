@@ -43,6 +43,12 @@ const craftResult = document.querySelector("#craft-result");
 const visitorNotice = document.querySelector(".visitor-notice");
 const advanceTimeButton = document.querySelector("#advance-time");
 const timeStatus = document.querySelector("#time-status");
+const expeditionReport = document.querySelector("#expedition-report");
+const reportSummary = document.querySelector("#report-summary");
+const reportBattles = document.querySelector("#report-battles");
+const reportKills = document.querySelector("#report-kills");
+const reportInjuries = document.querySelector("#report-injuries");
+const equipmentHistory = document.querySelector("#equipment-history");
 const interactableElements = [...document.querySelectorAll("[data-interaction]")];
 const pressedKeys = new Set();
 const movementKeys = new Set(["w", "a", "s", "d"]);
@@ -54,6 +60,19 @@ let workbenchOpen = false;
 let ironSword = null;
 let talkedToThomas = false;
 let visitorState = visitor;
+
+function renderExpeditionReport() {
+  const report = visitorState?.expedition?.report;
+  const latestRecord = visitorState?.equipment?.history?.at(-1);
+  expeditionReport.hidden = !report;
+  if (!report) return;
+
+  reportSummary.textContent = report.summary;
+  reportBattles.textContent = `${report.battles}회`;
+  reportKills.textContent = `늑대 ${report.kills.wolf ?? 0}마리`;
+  reportInjuries.textContent = `${report.injuries}회`;
+  equipmentHistory.textContent = `철검 전투 기록 · ${latestRecord.description}`;
+}
 
 function renderTime() {
   const expedition = visitorState?.expedition;
@@ -77,6 +96,7 @@ advanceTimeButton.addEventListener("click", () => {
     visitorNotice.textContent = `${visitorState.name}가 숲을 탐험 중입니다. (${visitorState.expedition.elapsedHours}/${EXPEDITION_DURATION_HOURS}시간)`;
   }
   renderTime();
+  renderExpeditionReport();
 });
 
 craftIronSwordButton.addEventListener("click", () => {
@@ -206,4 +226,5 @@ window.addEventListener("blur", () => pressedKeys.clear());
 
 render();
 renderTime();
+renderExpeditionReport();
 requestAnimationFrame(frame);

@@ -1,5 +1,36 @@
 export const EXPEDITION_DURATION_HOURS = 6;
 
+const FOREST_REPORT = Object.freeze({
+  summary: "숲 가장자리에서 늑대 무리와 조우했습니다.",
+  battles: 1,
+  kills: Object.freeze({ wolf: 2 }),
+  injuries: 0
+});
+
+function recordExpeditionResult(npc, expedition) {
+  const report = {
+    ...FOREST_REPORT,
+    kills: { ...FOREST_REPORT.kills }
+  };
+  const combatRecord = {
+    type: "combat",
+    location: expedition.destination,
+    battles: report.battles,
+    kills: { ...report.kills },
+    injuries: report.injuries,
+    description: "토마스가 늑대 2마리를 쓰러뜨렸습니다."
+  };
+
+  return {
+    ...npc,
+    equipment: {
+      ...npc.equipment,
+      history: [...(npc.equipment.history ?? []), combatRecord]
+    },
+    expedition: { ...expedition, report }
+  };
+}
+
 export function startExpedition(npc, destination = "숲") {
   if (!npc.equipment) {
     return {
@@ -47,9 +78,13 @@ export function advanceExpedition(npc, hours = 1) {
     elapsedHours
   };
 
+  const nextNpc = returned
+    ? recordExpeditionResult(npc, expedition)
+    : { ...npc, expedition };
+
   return {
     returned,
-    npc: { ...npc, expedition },
+    npc: nextNpc,
     message: returned
       ? `${npc.name}이(가) ${expedition.destination} 원정에서 돌아왔습니다.`
       : `${elapsedHours}시간이 지났습니다. ${npc.name}은(는) 아직 원정 중입니다.`

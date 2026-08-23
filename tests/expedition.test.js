@@ -37,6 +37,37 @@ test("원정 시간을 진행하면 토마스가 6시간 뒤 장비를 지닌 �
   assert.equal(returned.message, "토마스이(가) 숲 원정에서 돌아왔습니다.");
 });
 
+test("귀환 시 원정 결과를 만들고 철검에 전투 기록을 보존한다", () => {
+  const departed = startExpedition({
+    id: "thomas",
+    name: "토마스",
+    equipment: {
+      id: "iron-sword",
+      name: "철검",
+      history: [{ type: "crafted", description: "대장간에서 제작했습니다." }]
+    }
+  }).npc;
+
+  const returned = advanceExpedition(departed, EXPEDITION_DURATION_HOURS);
+
+  assert.deepEqual(returned.npc.expedition.report, {
+    summary: "숲 가장자리에서 늑대 무리와 조우했습니다.",
+    battles: 1,
+    kills: { wolf: 2 },
+    injuries: 0
+  });
+  assert.equal(returned.npc.equipment.history.length, 2);
+  assert.deepEqual(returned.npc.equipment.history[1], {
+    type: "combat",
+    location: "숲",
+    battles: 1,
+    kills: { wolf: 2 },
+    injuries: 0,
+    description: "토마스가 늑대 2마리를 쓰러뜨렸습니다."
+  });
+  assert.equal(departed.equipment.history.length, 1);
+});
+
 test("원정 중이 아니면 시간을 진행해도 상태를 바꾸지 않는다", () => {
   const thomas = { id: "thomas", name: "토마스" };
   const result = advanceExpedition(thomas, 2);
