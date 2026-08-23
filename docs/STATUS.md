@@ -36,6 +36,7 @@
 - 철 1개와 나무 2개를 사용하는 사냥 창 제작법과 창 장비 데이터
 - NPC의 선호 무기와 늑대·멧돼지·고블린별 무기 유불리를 합산하는 검·단검·창 원정 상성 규칙
 - 멧돼지 추적 의뢰와 무기별 돌진 부상·장비 내구도 원정 사건
+- 멧돼지 엄니 원정 보상과 엄니 창 제작 시 `돌진 대응` 특성 발동·발견 UI
 
 ## 현재 목표
 
@@ -43,7 +44,7 @@
 
 ## 다음 작업
 
-멧돼지 엄니 재료와 돌진 대응 특성을 제작 및 발견 흐름에 추가한다.
+고블린 정찰병 추적 의뢰와 매복·도주 원정 사건을 추가한다.
 
 ## 이후 예상 작업
 
@@ -51,8 +52,8 @@
 
 ## 최근 검증
 
-- `npm.cmd test`: 61개 테스트 통과
-- JavaScript 구문 검사: `src/game.js`, `src/expedition.js`, `src/data/quests.js`, `src/data/npcs.js` 통과
-- 실제 서버 실행: 별도 포트에서 `/`, `/game.js`, `/expedition.js`, `/data/quests.js` HTTP 200 응답 확인 후 서버 종료
-- 게임 DOM: `quest-board`, `quest-list`, `expedition-report`, `report-injuries`, `report-durability` 확인
-- 멧돼지 원정: 멧돼지 추적 의뢰 선택값 연결, 검·단검·창별 돌진 부상과 내구도 손실 차이, 보고서와 장비 전투 기록 반영 확인
+- `npm.cmd test`: 63개 테스트 통과
+- JavaScript 구문 검사: `src/game.js`, `src/expedition.js`, `src/workbench.js`, `src/data/materials.js`, `src/data/recipes.js`, `src/data/traits.js`, `src/data/quests.js` 통과
+- 실제 서버 실행: 별도 포트에서 `/`, `/game.js`, `/expedition.js`, `/data/materials.js`, `/data/recipes.js`, `/data/traits.js`, `/data/quests.js` HTTP 200 응답 확인 후 서버 종료
+- 게임 DOM·리소스: `craft-tusk-spear`, `trait-discovery-title`, `멧돼지 엄니`, `돌진 대응` 확인
+- 엄니 제작 흐름: 멧돼지 의뢰 보상으로 엄니 1개 획득, 엄니 창 제작 재료 소비, 숨은 특성 발동·발견 상태와 이력 저장 확인

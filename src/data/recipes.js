@@ -27,5 +27,13 @@ export const RECIPES = Object.freeze({
     weaponType: "sword",
     costs: Object.freeze({ iron: 1, wood: 1, wolfFang: 1 }),
     hiddenTraitId: "wolf-instinct"
+  }),
+  tuskSpear: Object.freeze({
+    id: "tusk-spear",
+    name: "엄니 창",
+    description: "멧돼지 엄니를 창날 받침에 덧대 충격을 흘려보내는 창",
+    weaponType: "spear",
+    costs: Object.freeze({ iron: 1, wood: 1, boarTusk: 1 }),
+    hiddenTraitId: "charge-guard"
   })
 });

@@ -2,14 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { MATERIALS, receiveMaterials } from "../src/data/materials.js";
 
-test("초기 재료로 철과 나무를 보유하고 늑대 송곳니는 아직 없다", () => {
-  assert.deepEqual(Object.keys(MATERIALS), ["iron", "wood", "wolfFang"]);
+test("초기 재료로 철과 나무를 보유하고 전리품 재료는 아직 없다", () => {
+  assert.deepEqual(Object.keys(MATERIALS), ["iron", "wood", "wolfFang", "boarTusk"]);
   assert.equal(MATERIALS.iron.name, "철");
   assert.equal(MATERIALS.iron.quantity, 3);
   assert.equal(MATERIALS.wood.name, "나무");
   assert.equal(MATERIALS.wood.quantity, 2);
   assert.equal(MATERIALS.wolfFang.name, "늑대 송곳니");
   assert.equal(MATERIALS.wolfFang.quantity, 0);
+  assert.equal(MATERIALS.boarTusk.name, "멧돼지 엄니");
+  assert.equal(MATERIALS.boarTusk.quantity, 0);
 });
 
 test("재료 데이터는 콘텐츠 로직에서 변경할 수 없다", () => {
@@ -17,6 +19,15 @@ test("재료 데이터는 콘텐츠 로직에서 변경할 수 없다", () => {
   assert.equal(Object.isFrozen(MATERIALS.iron), true);
   assert.equal(Object.isFrozen(MATERIALS.wood), true);
   assert.equal(Object.isFrozen(MATERIALS.wolfFang), true);
+  assert.equal(Object.isFrozen(MATERIALS.boarTusk), true);
+});
+
+test("멧돼지 원정 전리품으로 엄니를 획득한다", () => {
+  const inventory = { iron: 1, wood: 1, wolfFang: 0, boarTusk: 0 };
+  const received = receiveMaterials(inventory, { boarTusk: 1 });
+
+  assert.equal(received.boarTusk, 1);
+  assert.equal(inventory.boarTusk, 0);
 });
 
 test("원정 전리품으로 늑대 송곳니를 획득한다", () => {

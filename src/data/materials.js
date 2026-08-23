@@ -16,6 +16,12 @@ export const MATERIALS = Object.freeze({
     name: "늑대 송곳니",
     description: "숲의 늑대에게서 얻은 날카로운 송곳니",
     quantity: 0
+  }),
+  boarTusk: Object.freeze({
+    id: "boarTusk",
+    name: "멧돼지 엄니",
+    description: "멧돼지의 돌진을 견뎌 낸 단단하고 굽은 엄니",
+    quantity: 0
   })
 });
 

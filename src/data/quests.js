@@ -37,8 +37,8 @@ export const QUESTS = Object.freeze({
       description: "정면 돌진을 막지 못하면 부상과 큰 장비 손상이 발생한다."
     }),
     reward: Object.freeze({
-      materials: Object.freeze({ wood: 2 }),
-      description: "나무 2개"
+      materials: Object.freeze({ wood: 2, boarTusk: 1 }),
+      description: "나무 2개, 멧돼지 엄니 1개"
     })
   })
 });

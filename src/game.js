@@ -50,6 +50,7 @@ const craftIronSwordButton = document.querySelector("#craft-iron-sword");
 const craftIronDaggerButton = document.querySelector("#craft-iron-dagger");
 const craftHuntingSpearButton = document.querySelector("#craft-hunting-spear");
 const craftFangSwordButton = document.querySelector("#craft-fang-sword");
+const craftTuskSpearButton = document.querySelector("#craft-tusk-spear");
 const repairEquipmentButton = document.querySelector("#repair-equipment");
 const modifyEquipmentButton = document.querySelector("#modify-equipment");
 const craftResult = document.querySelector("#craft-result");
@@ -91,6 +92,7 @@ let ironSword = null;
 let ironDagger = null;
 let huntingSpear = null;
 let fangSword = null;
+let tuskSpear = null;
 let talkedToThomas = false;
 let visitorState = visitor;
 let selectedQuest = null;
@@ -136,7 +138,7 @@ function renderRepairOption() {
 }
 
 function renderEquipmentRecords() {
-  const items = [visitorState?.equipment, visitorState?.lostEquipment, ironSword, ironDagger, huntingSpear, fangSword]
+  const items = [visitorState?.equipment, visitorState?.lostEquipment, ironSword, ironDagger, huntingSpear, fangSword, tuskSpear]
     .filter(Boolean)
     .filter((item, index, all) => all.findIndex((candidate) => candidate.id === item.id) === index);
   equipmentRecordList.replaceChildren();
@@ -325,6 +327,26 @@ craftFangSwordButton.addEventListener("click", () => {
     closeTraitDiscoveryButton.focus();
   }
   renderObjective();
+});
+
+craftTuskSpearButton.addEventListener("click", () => {
+  const result = craft(RECIPES.tuskSpear, inventory);
+  inventory = result.inventory;
+  tuskSpear = result.item ?? tuskSpear;
+  craftResult.textContent = result.message;
+  interactionMessage.textContent = result.message;
+  craftTuskSpearButton.disabled = Boolean(tuskSpear);
+  renderMaterials();
+  const discovery = discoverActivatedTrait(tuskSpear);
+  if (discovery) {
+    tuskSpear = discovery.item;
+    traitDiscoveryTitle.textContent = discovery.trait.name;
+    traitDiscoveryDescription.textContent = discovery.trait.description;
+    traitDiscovery.hidden = false;
+    interactionMessage.textContent = discovery.message;
+    pressedKeys.clear();
+    closeTraitDiscoveryButton.focus();
+  }
 });
 
 closeTraitDiscoveryButton.addEventListener("click", () => {

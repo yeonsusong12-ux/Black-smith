@@ -143,8 +143,10 @@ test("멧돼지 추적 의뢰에서 창은 돌진 부상과 내구도 손실을 
   assert.equal(swordReturn.expedition.report.injuries, 1);
   assert.equal(swordReturn.expedition.report.durabilityLoss, 24);
   assert.equal(swordReturn.expedition.report.matchup.monsterId, "boar");
+  assert.deepEqual(swordReturn.expedition.report.loot, { wood: 2, boarTusk: 1 });
   assert.equal(spearReturn.expedition.report.injuries, 0);
   assert.equal(spearReturn.expedition.report.durabilityLoss, 10);
+  assert.deepEqual(spearReturn.expedition.report.loot, { wood: 2, boarTusk: 1 });
   assert.match(spearReturn.expedition.report.summary, /돌진을 막아/);
   assert.match(spearReturn.equipment.history[0].description, /멧돼지 1마리.*부상 0회.*100 → 90/);
 });

@@ -36,7 +36,7 @@ const BOAR_REPORTS = Object.freeze({
     kills: Object.freeze({ boar: 1 }),
     injuries: 1,
     durabilityLoss: 24,
-    loot: Object.freeze({ wood: 2 })
+    loot: Object.freeze({ wood: 2, boarTusk: 1 })
   }),
   dagger: Object.freeze({
     summary: "단검으로 멧돼지의 돌진을 피하려다 옆구리를 크게 다치고 장비도 손상됐습니다.",
@@ -52,13 +52,14 @@ const BOAR_REPORTS = Object.freeze({
     kills: Object.freeze({ boar: 1 }),
     injuries: 0,
     durabilityLoss: 10,
-    loot: Object.freeze({ wood: 2 })
+    loot: Object.freeze({ wood: 2, boarTusk: 1 })
   })
 });
 
 const WEAPON_TYPES_BY_ID = Object.freeze({
   "iron-sword": "sword",
   "fang-sword": "sword",
+  "tusk-spear": "spear",
   "iron-dagger": "dagger",
   "hunting-spear": "spear"
 });

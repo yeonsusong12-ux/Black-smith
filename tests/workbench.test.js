@@ -122,3 +122,22 @@ test("이미 발견한 특성은 다시 발견하지 않는다", () => {
 
   assert.equal(discoverActivatedTrait(item), null);
 });
+
+test("멧돼지 엄니로 엄니 창을 제작하고 돌진 대응 특성을 발견한다", () => {
+  const crafted = craft(RECIPES.tuskSpear, { iron: 1, wood: 1, boarTusk: 1 });
+
+  assert.equal(crafted.crafted, true);
+  assert.deepEqual(crafted.inventory, { iron: 0, wood: 0, boarTusk: 0 });
+  assert.equal(crafted.item.weaponType, "spear");
+  assert.deepEqual(crafted.item.hiddenTrait, {
+    id: "charge-guard",
+    activated: true,
+    discovered: false,
+    trigger: "crafted-with-material"
+  });
+
+  const discovery = discoverActivatedTrait(crafted.item);
+  assert.equal(discovery.item.hiddenTrait.discovered, true);
+  assert.equal(discovery.trait.name, "돌진 대응");
+  assert.match(discovery.trait.description, /부상과 장비 손상/);
+});
