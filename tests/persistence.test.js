@@ -21,7 +21,8 @@ test("핵심 진행, 재료, NPC와 장비 기록을 저장하고 복원한다",
       equipment: { id: "iron-sword", history: [{ type: "combat", kills: { wolf: 2 } }] },
       expedition: { status: "returned", elapsedHours: 6 }
     },
-    lukeState: { id: "luke", trust: 1 }
+    lukeState: { id: "luke", trust: 1 },
+    guildState: { reputation: 7 }
   };
 
   assert.equal(saveGame(storage, state), true);

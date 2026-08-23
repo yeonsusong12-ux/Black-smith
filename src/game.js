@@ -16,6 +16,7 @@ import { availableQuests, selectQuest } from "./quest.js";
 import { trustAfterDialogue } from "./trust.js";
 import { loadGame, saveGame } from "./persistence.js";
 import { closePanel, openPanel, panelIsOpen } from "./panel-transition.js";
+import { guildAfterQuest, INITIAL_GUILD_STATE } from "./guild.js";
 
 const workshopElement = document.querySelector("#workshop");
 const titleScreen = document.querySelector("#title-screen");
@@ -139,6 +140,7 @@ let talkedToThomas = savedGame?.talkedToThomas ?? false;
 let visitorState = savedGame?.visitorState ?? visitor;
 let lukeState = savedGame?.lukeState ?? luke;
 let selectedQuest = savedGame?.selectedQuest ?? null;
+let guildState = savedGame?.guildState ?? { ...INITIAL_GUILD_STATE };
 let latestReportNpcId = lukeState?.expedition?.report ? "luke" : "thomas";
 
 startGameButton.addEventListener("click", () => {
@@ -154,6 +156,7 @@ function persistGame() {
     visitorState,
     lukeState,
     selectedQuest,
+    guildState,
     equipment: { ironSword, ironDagger, huntingSpear, fangSword, tuskSpear, trinketDagger }
   });
 }
@@ -376,6 +379,7 @@ advanceTimeButton.addEventListener("click", () => {
   interactionMessage.textContent = result.message;
   if (result.returned) {
     latestReportNpcId = result.npc.id;
+    guildState = guildAfterQuest(guildState, result.npc.expedition.report).guild;
     inventory = receiveMaterials(inventory, result.npc.expedition.report.loot);
     renderMaterials();
     const returnedElement = result.npc.id === "thomas" ? visitorElement : lukeElement;
