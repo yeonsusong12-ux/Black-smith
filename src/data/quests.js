@@ -1,4 +1,19 @@
 export const QUESTS = Object.freeze({
+  lumberSupply: Object.freeze({
+    id: "lumberSupply",
+    npcId: "luke",
+    title: "대장간 땔감 벌목",
+    purpose: "숲 가장자리에서 대장간에 쓸 나무를 베어 운반한다.",
+    repeatable: true,
+    risk: Object.freeze({
+      level: "낮음",
+      description: "숲 가장자리의 작은 짐승을 경계하면 된다."
+    }),
+    reward: Object.freeze({
+      materials: Object.freeze({ wood: 3 }),
+      description: "나무 3개 · 반복 가능"
+    })
+  }),
   wolfSurvey: Object.freeze({
     id: "wolfSurvey",
     npcId: "thomas",
