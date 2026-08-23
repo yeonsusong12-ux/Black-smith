@@ -32,7 +32,15 @@
         <section id="workbench-panel" class="workbench-panel" aria-labelledby="workbench-title" hidden>
           <strong id="workbench-title">작업대</strong>
           <p>보유한 재료로 장비를 만들 수 있습니다.</p>
-          <div class="empty-recipe">제작법을 준비하는 중입니다.</div>
+          <article class="recipe">
+            <div>
+              <strong>철검</strong>
+              <p>철로 벼린 날에 나무 손잡이를 단 기본 검</p>
+              <small>필요 재료 · 철 2개 / 나무 1개</small>
+            </div>
+            <button id="craft-iron-sword" type="button">제작</button>
+          </article>
+          <output id="craft-result" class="craft-result" aria-live="polite"></output>
           <small>E · 닫기</small>
         </section>
       </section>

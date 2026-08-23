@@ -2,18 +2,26 @@ import { movePlayer, PLAYER } from "./player.js";
 import { nearestInteractable } from "./interaction.js";
 import { NPCS } from "./data/npcs.js";
 import { MATERIALS } from "./data/materials.js";
+import { RECIPES } from "./data/recipes.js";
 import { createVisitorElement, findVisitor } from "./visitor.js";
 import { dialogueStep } from "./dialogue.js";
-import { workbenchStep } from "./workbench.js";
+import { craft, workbenchStep } from "./workbench.js";
 
 const workshopElement = document.querySelector("#workshop");
 const materialList = document.querySelector("#material-list");
-for (const material of Object.values(MATERIALS)) {
-  const item = document.createElement("li");
-  item.title = material.description;
-  item.innerHTML = `<span>${material.name}</span><strong>${material.quantity}개</strong>`;
-  materialList.append(item);
+let inventory = Object.fromEntries(Object.values(MATERIALS).map((material) => [material.id, material.quantity]));
+
+function renderMaterials() {
+  materialList.replaceChildren();
+  for (const material of Object.values(MATERIALS)) {
+    const item = document.createElement("li");
+    item.title = material.description;
+    item.innerHTML = `<span>${material.name}</span><strong>${inventory[material.id]}개</strong>`;
+    materialList.append(item);
+  }
 }
+
+renderMaterials();
 const visitor = findVisitor(NPCS, "thomas");
 if (visitor) {
   workshopElement.append(createVisitorElement(visitor));
@@ -27,6 +35,8 @@ const dialogueElement = document.querySelector("#dialogue");
 const dialogueSpeaker = document.querySelector("#dialogue-speaker");
 const dialogueLine = document.querySelector("#dialogue-line");
 const workbenchPanel = document.querySelector("#workbench-panel");
+const craftIronSwordButton = document.querySelector("#craft-iron-sword");
+const craftResult = document.querySelector("#craft-result");
 const interactableElements = [...document.querySelectorAll("[data-interaction]")];
 const pressedKeys = new Set();
 const movementKeys = new Set(["w", "a", "s", "d"]);
@@ -35,6 +45,17 @@ let previousTime = performance.now();
 let nearbyTarget = null;
 let dialogueIndex = -1;
 let workbenchOpen = false;
+let ironSword = null;
+
+craftIronSwordButton.addEventListener("click", () => {
+  const result = craft(RECIPES.ironSword, inventory);
+  inventory = result.inventory;
+  ironSword = result.item ?? ironSword;
+  craftResult.textContent = result.message;
+  interactionMessage.textContent = result.message;
+  craftIronSwordButton.disabled = Boolean(ironSword);
+  renderMaterials();
+});
 
 function toggleWorkbench() {
   const step = workbenchStep(workbenchOpen);
