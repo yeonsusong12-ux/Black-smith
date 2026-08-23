@@ -216,6 +216,11 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 .dialogue strong { color: #f1c46f; }
 .dialogue p { max-width: 30ch; min-height: 2.6em; margin: 7px 0 5px; color: #f5e8d1; line-height: 1.6; overflow-wrap: anywhere; word-break: keep-all; }
 .dialogue small { display: block; color: #aa9275; text-align: right; }
+.menu-panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 0 18px; }
+.menu-panel-header > div { min-width: 0; }
+.menu-panel-header > strong, .menu-panel-header > div > strong { display: block; font-size: 20px; line-height: 1.25; }
+.menu-panel-header p { margin: 4px 0 0; }
+.menu-panel-header .menu-panel-back { flex: 0 0 auto; min-width: 64px; padding: 7px 11px; }
 .workbench-panel { position: absolute; z-index: 3; left: 50%; top: 50%; width: min(430px, calc(100% - 36px)); max-height: calc(100% - 36px); overflow-y: auto; translate: -50% -50%; padding: 20px; border: 2px solid #c28a4b; border-radius: 7px; background: #1d140ff5; box-shadow: 0 14px 40px #000c; font-family: system-ui; }
 .workbench-panel.is-opening, .equipment-records.is-opening, .equipment-management.is-opening, .quest-board.is-opening, .adventurer-status.is-opening, .material-ledger.is-opening, .settings-panel.is-opening { animation: panel-enter 220ms cubic-bezier(.2, .8, .2, 1) both; }
 .workbench-panel.is-closing, .equipment-records.is-closing, .equipment-management.is-closing, .quest-board.is-closing, .adventurer-status.is-closing, .material-ledger.is-closing, .settings-panel.is-closing { pointer-events: none; animation: panel-exit 180ms ease-in both; }
@@ -255,6 +260,8 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 }
 .workbench-panel strong { color: #f1c46f; font-size: 18px; }
 .workbench-panel p { color: #e4d1b5; }
+.workbench-panel .menu-panel-header > div > strong { font-size: 20px; }
+.workbench-panel .menu-panel-header p { margin: 4px 0 0; color: #aa9275; }
 .workbench-panel small { display: block; color: #aa9275; text-align: right; }
 .workbench-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 14px 0 16px; padding-bottom: 10px; border-bottom: 1px solid #765536; }
 .workbench-tabs button { color: #cdb99c; background: #2a1c14; border-color: #765536; }
@@ -541,8 +548,8 @@ kbd { min-width: 28px; padding: 5px 7px; text-align: center; color: #ead8b7; bor
     translate: none;
     padding: 14px;
   }
-  .equipment-records > header, .equipment-management > header, .quest-board > header, .adventurer-status > header, .material-ledger > header, .guild-records > header, .settings-panel > header { gap: 12px; }
-  .equipment-records > header button, .equipment-management > header button, .quest-board > header button, .adventurer-status > header button, .material-ledger > header button, .guild-records > header button, .settings-panel > header button { min-height: 44px; }
+  .menu-panel-header { gap: 12px; margin-bottom: 14px; }
+  .menu-panel-header .menu-panel-back { min-height: 44px; }
   .material-ledger-day > ol > li { grid-template-columns: 1fr; gap: 4px; }
   .quest-list, .equipment-management-list, .adventurer-status-list { grid-template-columns: 1fr; }
   .equipment-record-filters { grid-template-columns: 1fr; }

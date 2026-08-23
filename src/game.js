@@ -85,6 +85,7 @@ const dialogueElement = document.querySelector("#dialogue");
 const dialogueSpeaker = document.querySelector("#dialogue-speaker");
 const dialogueLine = document.querySelector("#dialogue-line");
 const workbenchPanel = document.querySelector("#workbench-panel");
+const closeWorkbenchButton = document.querySelector("#close-workbench");
 const openSmithScreenButton = document.querySelector("#open-smith-screen");
 const gameMenu = document.querySelector("#game-menu");
 const workbenchTabs = [...document.querySelectorAll("#workbench-panel [role=tab]")];
@@ -230,6 +231,11 @@ openSmithScreenButton.addEventListener("click", () => {
   renderRepairOption();
   selectWorkbenchTab(workbenchTabs[0]);
   openPanel(workbenchPanel);
+});
+
+closeWorkbenchButton.addEventListener("click", () => {
+  workbenchOpen = false;
+  closePanel(workbenchPanel, () => openSmithScreenButton.focus());
 });
 
 function selectWorkbenchTab(selectedTab, focus = false) {

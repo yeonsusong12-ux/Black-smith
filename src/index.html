@@ -100,8 +100,10 @@
           <small>E · 계속</small>
         </section>
         <section id="workbench-panel" class="workbench-panel" role="dialog" aria-modal="true" aria-labelledby="workbench-title" tabindex="-1" hidden>
-          <strong id="workbench-title">작업대</strong>
-          <p>필요한 작업을 선택하세요.</p>
+          <header class="menu-panel-header">
+            <div><strong id="workbench-title">작업대</strong><p>필요한 작업을 선택하세요.</p></div>
+            <button id="close-workbench" class="menu-panel-back" type="button" aria-label="작업대 닫기">뒤로</button>
+          </header>
           <div class="workbench-tabs" role="tablist" aria-label="대장장이 작업">
             <button id="workbench-craft-tab" type="button" role="tab" aria-selected="true" aria-controls="workbench-craft-panel" tabindex="0">제작</button>
             <button id="workbench-repair-tab" type="button" role="tab" aria-selected="false" aria-controls="workbench-repair-panel" tabindex="-1">수리</button>
@@ -228,9 +230,9 @@
           <button id="close-guild-promotion" type="button">해금 내용 확인</button>
         </section>
         <section id="equipment-records" class="equipment-records" role="dialog" aria-modal="true" aria-labelledby="equipment-records-title" tabindex="-1" hidden>
-          <header>
+          <header class="menu-panel-header">
             <strong id="equipment-records-title">장비 기록</strong>
-            <button id="close-equipment-records" type="button" aria-label="장비 기록 닫기">닫기</button>
+            <button id="close-equipment-records" class="menu-panel-back" type="button" aria-label="장비 기록 닫기">뒤로</button>
           </header>
           <div class="equipment-record-filter-heading">
             <span id="equipment-record-filter-summary">필터와 정렬</span>
@@ -247,12 +249,12 @@
           <div id="equipment-record-list"></div>
         </section>
         <section id="equipment-management" class="equipment-management" role="dialog" aria-modal="true" aria-labelledby="equipment-management-title" hidden>
-          <header>
+          <header class="menu-panel-header">
             <div>
               <strong id="equipment-management-title">장비 관리</strong>
               <p>보유 장비를 비교하고 지급할 모험가를 선택하세요.</p>
             </div>
-            <button id="close-equipment-management" type="button" aria-label="장비 관리 닫기">닫기</button>
+            <button id="close-equipment-management" class="menu-panel-back" type="button" aria-label="장비 관리 닫기">뒤로</button>
           </header>
           <div class="equipment-recipient-bar">
             <div><span>지급 대상</span><strong>누구에게 줄까요?</strong></div>
@@ -262,12 +264,12 @@
           <output id="equipment-management-result" aria-live="polite"></output>
         </section>
         <section id="quest-board" class="quest-board" role="dialog" aria-modal="true" aria-labelledby="quest-board-title" tabindex="-1" hidden>
-          <header>
+          <header class="menu-panel-header">
             <div>
               <strong id="quest-board-title">의뢰판</strong>
               <p>목적과 위험, 보상을 비교하고 하나를 선택하세요.</p>
             </div>
-            <button id="close-quest-board" type="button" aria-label="의뢰 비교 닫기">닫기</button>
+            <button id="close-quest-board" class="menu-panel-back" type="button" aria-label="의뢰 비교 닫기">뒤로</button>
           </header>
           <div id="quest-npc-tabs" class="quest-npc-tabs" role="tablist" aria-label="의뢰인 선택">
             <button id="quest-tab-thomas" type="button" role="tab" aria-controls="quest-list" aria-selected="true" data-npc-id="thomas">토마스</button>
@@ -278,19 +280,19 @@
           <output id="quest-selection-result" aria-live="polite">아직 선택한 의뢰가 없습니다.</output>
         </section>
         <section id="adventurer-status" class="adventurer-status" role="dialog" aria-modal="true" aria-labelledby="adventurer-status-title" hidden>
-          <header>
+          <header class="menu-panel-header">
             <div><strong id="adventurer-status-title">모험가 현황판</strong><p>장비와 현재 행동, 귀환 시간을 한눈에 확인합니다.</p></div>
-            <button id="close-adventurer-status" type="button" aria-label="모험가 현황판 닫기">닫기</button>
+            <button id="close-adventurer-status" class="menu-panel-back" type="button" aria-label="모험가 현황판 닫기">뒤로</button>
           </header>
           <div id="adventurer-status-list" class="adventurer-status-list"></div>
         </section>
         <section id="settings-panel" class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
-          <header>
+          <header class="menu-panel-header">
             <div>
               <strong id="settings-title">설정</strong>
               <p>화면 표시와 저장 데이터를 관리합니다.</p>
             </div>
-            <button id="close-settings" type="button" aria-label="설정 닫기">닫기</button>
+            <button id="close-settings" class="menu-panel-back" type="button" aria-label="설정 닫기">뒤로</button>
           </header>
           <label class="settings-toggle"><input id="reduce-motion" type="checkbox" /> 장식 모션 감소</label>
           <label>글자 크기
@@ -312,16 +314,16 @@
           <output id="settings-result" aria-live="polite"></output>
         </section>
         <section id="material-ledger" class="material-ledger" role="dialog" aria-modal="true" aria-labelledby="material-ledger-title" hidden>
-          <header>
+          <header class="menu-panel-header">
             <div><strong id="material-ledger-title">재료 장부</strong><p>재료 획득과 소비 내역을 최신순으로 확인합니다.</p></div>
-            <button id="close-material-ledger" type="button" aria-label="재료 장부 닫기">닫기</button>
+            <button id="close-material-ledger" class="menu-panel-back" type="button" aria-label="재료 장부 닫기">뒤로</button>
           </header>
           <ol id="material-ledger-list"></ol>
         </section>
         <section id="guild-records" class="guild-records" role="dialog" aria-modal="true" aria-labelledby="guild-records-title" hidden>
-          <header>
+          <header class="menu-panel-header">
             <div><strong id="guild-records-title">길드 기록</strong><p>길드의 성장 기록과 반복 의뢰 활동을 확인합니다.</p></div>
-            <button id="close-guild-records" type="button" aria-label="길드 기록 닫기">닫기</button>
+            <button id="close-guild-records" class="menu-panel-back" type="button" aria-label="길드 기록 닫기">뒤로</button>
           </header>
           <p id="guild-record" class="guild-record"></p>
           <section class="guild-activity" aria-labelledby="guild-activity-title">
