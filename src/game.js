@@ -14,10 +14,12 @@ import { currentObjective } from "./objective.js";
 import { QUESTS } from "./data/quests.js";
 import { availableQuests, selectQuest } from "./quest.js";
 import { trustAfterDialogue } from "./trust.js";
+import { loadGame, saveGame } from "./persistence.js";
 
 const workshopElement = document.querySelector("#workshop");
 const materialList = document.querySelector("#material-list");
-let inventory = Object.fromEntries(Object.values(MATERIALS).map((material) => [material.id, material.quantity]));
+const savedGame = loadGame(window.localStorage);
+let inventory = savedGame?.inventory ?? Object.fromEntries(Object.values(MATERIALS).map((material) => [material.id, material.quantity]));
 
 function renderMaterials() {
   materialList.replaceChildren();
@@ -93,16 +95,43 @@ let nearbyTarget = null;
 let dialogueIndex = -1;
 let activeDialogueNpc = null;
 let workbenchOpen = false;
-let ironSword = null;
-let ironDagger = null;
-let huntingSpear = null;
-let fangSword = null;
-let tuskSpear = null;
-let trinketDagger = null;
-let talkedToThomas = false;
-let visitorState = visitor;
-let lukeState = luke;
-let selectedQuest = null;
+let ironSword = savedGame?.equipment?.ironSword ?? null;
+let ironDagger = savedGame?.equipment?.ironDagger ?? null;
+let huntingSpear = savedGame?.equipment?.huntingSpear ?? null;
+let fangSword = savedGame?.equipment?.fangSword ?? null;
+let tuskSpear = savedGame?.equipment?.tuskSpear ?? null;
+let trinketDagger = savedGame?.equipment?.trinketDagger ?? null;
+let talkedToThomas = savedGame?.talkedToThomas ?? false;
+let visitorState = savedGame?.visitorState ?? visitor;
+let lukeState = savedGame?.lukeState ?? luke;
+let selectedQuest = savedGame?.selectedQuest ?? null;
+
+function persistGame() {
+  saveGame(window.localStorage, {
+    talkedToThomas,
+    inventory,
+    visitorState,
+    lukeState,
+    selectedQuest,
+    equipment: { ironSword, ironDagger, huntingSpear, fangSword, tuskSpear, trinketDagger }
+  });
+}
+
+function restoreGameView() {
+  const primaryWeapon = ironSword ?? ironDagger ?? huntingSpear;
+  craftIronSwordButton.disabled = Boolean(primaryWeapon);
+  craftIronDaggerButton.disabled = Boolean(primaryWeapon);
+  craftHuntingSpearButton.disabled = Boolean(primaryWeapon);
+  craftFangSwordButton.disabled = Boolean(fangSword);
+  craftTuskSpearButton.disabled = Boolean(tuskSpear);
+  craftTrinketDaggerButton.disabled = Boolean(trinketDagger);
+  if (selectedQuest) questSelectionResult.textContent = `${selectedQuest.title} 의뢰를 선택했습니다.`;
+  renderNpcTrust(visitorState);
+  renderNpcTrust(lukeState);
+  const equipmentLabel = visitorElement?.querySelector(".npc-equipment");
+  if (equipmentLabel && visitorState?.equipment) equipmentLabel.textContent = `장비: ${visitorState.equipment.name}`;
+  if (visitorState?.expedition?.status === "away") visitorElement?.remove();
+}
 
 function renderQuestBoard() {
   questList.replaceChildren();
@@ -515,6 +544,7 @@ window.addEventListener("keydown", (event) => {
     if (!gameplayInputBlocked()) pressedKeys.add(key);
   }
   if (key === "e" && !event.repeat) {
+    queueMicrotask(persistGame);
     event.preventDefault();
     if (!traitDiscovery.hidden) return;
     if (workbenchOpen) {
@@ -577,7 +607,10 @@ window.addEventListener("keydown", (event) => {
 
 window.addEventListener("keyup", (event) => pressedKeys.delete(event.key.toLowerCase()));
 window.addEventListener("blur", () => pressedKeys.clear());
+document.addEventListener("click", () => queueMicrotask(persistGame));
+window.addEventListener("beforeunload", persistGame);
 
+restoreGameView();
 render();
 renderTime();
 renderExpeditionReport();
