@@ -335,3 +335,20 @@ footer { display: flex; justify-content: space-between; align-items: center; mar
 .keys { display: flex; gap: 6px; }
 kbd { min-width: 28px; padding: 5px 7px; text-align: center; color: #ead8b7; border: 1px solid #6a4932; border-bottom-width: 3px; border-radius: 4px; background: #2a1c15; }
 @media (max-width: 840px) { #workshop { transform-origin: top left; } header { align-items: flex-start; flex-direction: column; gap: 4px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+
+  .title-atmosphere,
+  .forge-fire,
+  .anvil-reaction,
+  .bench-motion {
+    display: none;
+  }
+}
