@@ -311,6 +311,15 @@ function renderExpeditionReport() {
   equipmentHistory.textContent = `${reportEquipment.name} 기록 · ${latestRecord.description}`;
 }
 
+function playExpeditionReportReveal() {
+  expeditionReport.classList.remove("is-revealing");
+  void expeditionReport.offsetWidth;
+  expeditionReport.classList.add("is-revealing");
+  equipmentHistory.addEventListener("animationend", () => {
+    expeditionReport.classList.remove("is-revealing");
+  }, { once: true });
+}
+
 function renderNpcTrust(npc) {
   const element = document.querySelector(`#${npc.id}`);
   const label = element?.querySelector(".npc-trust");
@@ -350,6 +359,7 @@ advanceTimeButton.addEventListener("click", () => {
   }
   renderTime();
   renderExpeditionReport();
+  if (result.returned) playExpeditionReportReveal();
   renderRepairOption();
   renderObjective();
 });

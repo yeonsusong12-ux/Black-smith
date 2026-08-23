@@ -245,12 +245,44 @@ header p { margin: 0; color: #aa9275; }
 .expedition-report dt { color: #9fab88; font-size: 11px; }
 .expedition-report dd { margin: 3px 0 0; color: #f1c46f; font-weight: 700; }
 .expedition-report .equipment-history { margin-bottom: 0; padding-top: 9px; border-top: 1px solid #526047; color: #f1c46f; }
+.expedition-report.is-revealing { animation: report-reveal 280ms ease-out both; }
+.expedition-report.is-revealing > p { animation: report-step-reveal 320ms 140ms ease-out both; }
+.expedition-report.is-revealing dl div { animation: report-step-reveal 300ms ease-out both; }
+.expedition-report.is-revealing dl div:nth-child(1) { animation-delay: 260ms; }
+.expedition-report.is-revealing dl div:nth-child(2) { animation-delay: 320ms; }
+.expedition-report.is-revealing dl div:nth-child(3) { animation-delay: 380ms; }
+.expedition-report.is-revealing dl div:nth-child(4) { animation-delay: 440ms; }
+.expedition-report.is-revealing dl div:nth-child(5) { animation-delay: 500ms; }
+.expedition-report.is-revealing dl div:nth-child(6) { animation-delay: 560ms; }
+.expedition-report.is-revealing .equipment-history { animation: report-step-reveal 320ms 660ms ease-out both; }
+@keyframes report-reveal {
+  from { opacity: 0; transform: translateX(14px) scale(.98); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes report-step-reveal {
+  from { opacity: 0; transform: translateY(7px); filter: brightness(1.5); }
+  to { opacity: 1; transform: translateY(0); filter: brightness(1); }
+}
 .trait-discovery { position: absolute; z-index: 4; inset: 0; display: grid; place-content: center; justify-items: center; padding: 80px; text-align: center; background: radial-gradient(circle, #5b3517f5, #120d0af7 58%); font-family: system-ui; }
 .trait-discovery[hidden] { display: none; }
-.trait-discovery p { margin: 0 0 10px; color: #dca96f; font-size: 13px; font-weight: 700; letter-spacing: .12em; }
-.trait-discovery strong { color: #ffe1a0; font-size: 30px; text-shadow: 0 0 18px #e58a38; }
-.trait-discovery span { max-width: 420px; margin: 14px 0 22px; color: #ead8b7; line-height: 1.55; }
-.trait-discovery button { padding: 9px 24px; border: 1px solid #f1c46f; border-radius: 4px; color: #21150d; background: #f1c46f; font-weight: 700; cursor: pointer; }
+.trait-discovery:not([hidden]) { animation: trait-backdrop-reveal 420ms ease-out both; }
+.trait-discovery p { margin: 0 0 10px; color: #dca96f; font-size: 13px; font-weight: 700; letter-spacing: .12em; animation: trait-step-reveal 300ms 180ms ease-out both; }
+.trait-discovery strong { color: #ffe1a0; font-size: 30px; text-shadow: 0 0 18px #e58a38; animation: trait-name-reveal 520ms 360ms cubic-bezier(.2, .85, .2, 1) both; }
+.trait-discovery span { max-width: 420px; margin: 14px 0 22px; color: #ead8b7; line-height: 1.55; animation: trait-step-reveal 320ms 680ms ease-out both; }
+.trait-discovery button { padding: 9px 24px; border: 1px solid #f1c46f; border-radius: 4px; color: #21150d; background: #f1c46f; font-weight: 700; cursor: pointer; animation: trait-step-reveal 280ms 860ms ease-out both; }
+@keyframes trait-backdrop-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes trait-step-reveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes trait-name-reveal {
+  0% { opacity: 0; transform: scale(.72); filter: brightness(2); }
+  65% { opacity: 1; transform: scale(1.08); filter: brightness(1.35); }
+  100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+}
 .equipment-records { position: absolute; z-index: 5; inset: 24px; overflow: auto; padding: 20px; border: 2px solid #b9894d; border-radius: 7px; background: #17100df7; box-shadow: 0 14px 40px #000d; font: 13px/1.45 system-ui; }
 .equipment-records[hidden] { display: none; }
 .equipment-records > header { display: flex; justify-content: space-between; margin-bottom: 14px; }
