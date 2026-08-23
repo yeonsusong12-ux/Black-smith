@@ -583,7 +583,7 @@ function renderAdventurerStatus() {
   adventurerStatusList.replaceChildren(...entries.map((entry) => {
     const article = document.createElement("article");
     article.dataset.npcId = entry.id;
-    article.innerHTML = `<h3>${entry.name} · ${entry.role}</h3><dl><div><dt>현재 위치</dt><dd>${entry.location}</dd></div><div><dt>현재 상태</dt><dd>${entry.status}</dd></div><div><dt>다음 방문</dt><dd>${entry.nextVisit}</dd></div></dl>`;
+    article.innerHTML = `<header><span class="adventurer-portrait" aria-hidden="true">${entry.name.slice(0, 1)}</span><div><h3>${entry.name}</h3><p>${entry.role}</p></div></header><dl><div class="adventurer-equipment"><dt>장비</dt><dd>${entry.equipment}</dd></div><div><dt>현재 행동</dt><dd>${entry.action}</dd></div><div class="adventurer-return"><dt>귀환 시간</dt><dd>${entry.returnTime}</dd></div></dl>`;
     return article;
   }));
 }
