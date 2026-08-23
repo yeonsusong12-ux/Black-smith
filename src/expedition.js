@@ -9,7 +9,7 @@ const WOLF_REPORTS = Object.freeze({
     battles: 1,
     kills: Object.freeze({ wolf: 2 }),
     injuries: 0,
-    durabilityLoss: 12,
+    durabilityLoss: 10,
     loot: Object.freeze({ wolfFang: 1 })
   }),
   dagger: Object.freeze({

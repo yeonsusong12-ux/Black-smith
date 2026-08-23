@@ -118,8 +118,8 @@ test("귀환 시 원정 결과를 만들고 철검에 전투 기록을 보존한
     kills: { wolf: 2 },
     injuries: 0,
     loot: { wolfFang: 1 },
-    durabilityLoss: 12,
-    durabilityAfter: 88,
+    durabilityLoss: 10,
+    durabilityAfter: 90,
     maxDurability: 100,
     matchup: {
       npcId: "thomas",
@@ -141,11 +141,11 @@ test("귀환 시 원정 결과를 만들고 철검에 전투 기록을 보존한
     kills: { wolf: 2 },
     injuries: 0,
     durabilityBefore: 100,
-    durabilityAfter: 88,
-    durabilityLoss: 12,
-    description: "토마스가 철검으로 늑대 2마리를 쓰러뜨렸습니다. 내구도 100 → 88."
+    durabilityAfter: 90,
+    durabilityLoss: 10,
+    description: "토마스가 철검으로 늑대 2마리를 쓰러뜨렸습니다. 내구도 100 → 90."
   });
-  assert.equal(returned.npc.equipment.durability, 88);
+  assert.equal(returned.npc.equipment.durability, 90);
   assert.equal(returned.npc.equipment.maxDurability, 100);
   assert.equal(returned.npc.trust, 2);
   assert.equal(returned.npc.expedition.report.trustChange, 2);
