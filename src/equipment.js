@@ -24,3 +24,24 @@ export function giveEquipment(item, npc) {
     message: `${npc.name}에게 ${item.name}을(를) 지급했습니다.`
   };
 }
+
+export function equipmentRecord(item, userName = "사용자 없음") {
+  if (!item) return null;
+
+  const history = item.history ?? [];
+  const expeditions = history.filter((record) => record.type === "combat");
+  const kills = expeditions.reduce(
+    (total, record) => total + Object.values(record.kills ?? {}).reduce((sum, count) => sum + count, 0),
+    0
+  );
+  const trait = item.hiddenTrait?.discovered ? item.hiddenTrait : null;
+
+  return {
+    name: item.name,
+    userName,
+    expeditionCount: expeditions.length,
+    kills,
+    trait,
+    history
+  };
+}

@@ -33,7 +33,11 @@ export function discoverActivatedTrait(item) {
   return {
     item: {
       ...item,
-      hiddenTrait: { ...hiddenTrait, discovered: true }
+      hiddenTrait: { ...hiddenTrait, discovered: true, name: trait.name, description: trait.description },
+      history: [
+        ...(item.history ?? []),
+        { type: "trait", traitId: trait.id, description: `특성 ${trait.name}을 발견했습니다.` }
+      ]
     },
     trait,
     message: `새로운 특성 발견: ${trait.name}`

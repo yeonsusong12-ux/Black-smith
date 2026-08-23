@@ -6,7 +6,7 @@ import { RECIPES } from "./data/recipes.js";
 import { createVisitorElement, findVisitor } from "./visitor.js";
 import { dialogueStep } from "./dialogue.js";
 import { craft, discoverActivatedTrait, workbenchStep } from "./workbench.js";
-import { giveEquipment } from "./equipment.js";
+import { equipmentRecord, giveEquipment } from "./equipment.js";
 import { advanceExpedition, EXPEDITION_DURATION_HOURS, startExpedition } from "./expedition.js";
 import { currentObjective } from "./objective.js";
 
@@ -58,6 +58,10 @@ const traitDiscoveryTitle = document.querySelector("#trait-discovery-title");
 const traitDiscoveryDescription = document.querySelector("#trait-discovery-description");
 const closeTraitDiscoveryButton = document.querySelector("#close-trait-discovery");
 const objectiveText = document.querySelector("#objective-text");
+const openEquipmentRecordsButton = document.querySelector("#open-equipment-records");
+const closeEquipmentRecordsButton = document.querySelector("#close-equipment-records");
+const equipmentRecords = document.querySelector("#equipment-records");
+const equipmentRecordList = document.querySelector("#equipment-record-list");
 const interactableElements = [...document.querySelectorAll("[data-interaction]")];
 const pressedKeys = new Set();
 const movementKeys = new Set(["w", "a", "s", "d"]);
@@ -71,6 +75,50 @@ let ironDagger = null;
 let fangSword = null;
 let talkedToThomas = false;
 let visitorState = visitor;
+
+function renderEquipmentRecords() {
+  const items = [visitorState?.equipment, ironSword, ironDagger, fangSword]
+    .filter(Boolean)
+    .filter((item, index, all) => all.findIndex((candidate) => candidate.id === item.id) === index);
+  equipmentRecordList.replaceChildren();
+
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "아직 제작한 장비가 없습니다.";
+    equipmentRecordList.append(empty);
+    return;
+  }
+
+  for (const item of items) {
+    const record = equipmentRecord(item, item === visitorState?.equipment ? visitorState.name : undefined);
+    const article = document.createElement("article");
+    const traitText = record.trait ? `${record.trait.name} · ${record.trait.description}` : "발견된 특성 없음";
+    article.innerHTML = `<strong>${record.name}</strong><dl><div><dt>사용자</dt><dd>${record.userName}</dd></div><div><dt>원정</dt><dd>${record.expeditionCount}회</dd></div><div><dt>처치</dt><dd>${record.kills}회</dd></div><div><dt>특성</dt><dd>${traitText}</dd></div></dl><ol></ol>`;
+    const historyList = article.querySelector("ol");
+    for (const entry of record.history) {
+      const line = document.createElement("li");
+      line.textContent = entry.description;
+      historyList.append(line);
+    }
+    if (!record.history.length) {
+      const line = document.createElement("li");
+      line.textContent = "아직 원정 기록이 없습니다.";
+      historyList.append(line);
+    }
+    equipmentRecordList.append(article);
+  }
+}
+
+openEquipmentRecordsButton.addEventListener("click", () => {
+  renderEquipmentRecords();
+  equipmentRecords.hidden = false;
+  closeEquipmentRecordsButton.focus();
+});
+
+closeEquipmentRecordsButton.addEventListener("click", () => {
+  equipmentRecords.hidden = true;
+  openEquipmentRecordsButton.focus();
+});
 
 function renderObjective() {
   objectiveText.textContent = currentObjective({

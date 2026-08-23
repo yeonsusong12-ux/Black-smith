@@ -22,6 +22,7 @@
           <strong id="materials-title">재료 보관함</strong>
           <ul id="material-list"></ul>
         </aside>
+        <button id="open-equipment-records" class="record-button" type="button">장비 기록</button>
         <div class="forge" data-name="화로" data-interaction="화로의 불길이 아직 뜨겁다."><span>화로</span></div>
         <div class="anvil" data-name="모루" data-interaction="수없이 두드린 흔적이 남은 모루다."><span>모루</span></div>
         <div class="bench" data-name="작업대" data-interaction="장비를 만들려면 먼저 재료가 필요하다."><span>작업대</span></div>
@@ -79,6 +80,13 @@
           <strong id="trait-discovery-title"></strong>
           <span id="trait-discovery-description"></span>
           <button id="close-trait-discovery" type="button">확인</button>
+        </section>
+        <section id="equipment-records" class="equipment-records" aria-labelledby="equipment-records-title" hidden>
+          <header>
+            <strong id="equipment-records-title">장비 기록</strong>
+            <button id="close-equipment-records" type="button" aria-label="장비 기록 닫기">닫기</button>
+          </header>
+          <div id="equipment-record-list"></div>
         </section>
       </section>
       <footer>

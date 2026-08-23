@@ -27,6 +27,7 @@ header p { margin: 0; color: #aa9275; }
 .materials ul { display: grid; gap: 7px; margin: 9px 0 0; padding: 0; list-style: none; }
 .materials li { display: flex; justify-content: space-between; color: #e4d1b5; }
 .materials li strong { color: #f1c46f; }
+.record-button { position: absolute; z-index: 2; right: 18px; bottom: 18px; padding: 8px 12px; border: 1px solid #b9894d; border-radius: 5px; color: #ffe1a0; background: #201711ed; font-weight: 700; cursor: pointer; }
 #player { position: absolute; left: 0; top: 0; display: grid; place-items: center; border: 2px solid #ffe0a1; border-radius: 50% 50% 42% 42%; background: #bd5d32; box-shadow: 0 5px 12px #000b; will-change: transform; }
 #player::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #f0c49b; }
 #player span { position: absolute; top: 36px; white-space: nowrap; color: #f5e8d1; font: 700 11px system-ui; text-shadow: 0 2px 3px #000; }
@@ -59,6 +60,18 @@ header p { margin: 0; color: #aa9275; }
 .trait-discovery strong { color: #ffe1a0; font-size: 30px; text-shadow: 0 0 18px #e58a38; }
 .trait-discovery span { max-width: 420px; margin: 14px 0 22px; color: #ead8b7; line-height: 1.55; }
 .trait-discovery button { padding: 9px 24px; border: 1px solid #f1c46f; border-radius: 4px; color: #21150d; background: #f1c46f; font-weight: 700; cursor: pointer; }
+.equipment-records { position: absolute; z-index: 5; inset: 24px; overflow: auto; padding: 20px; border: 2px solid #b9894d; border-radius: 7px; background: #17100df7; box-shadow: 0 14px 40px #000d; font: 13px/1.45 system-ui; }
+.equipment-records[hidden] { display: none; }
+.equipment-records > header { display: flex; justify-content: space-between; margin-bottom: 14px; }
+.equipment-records > header strong { color: #ffe1a0; font-size: 20px; }
+.equipment-records button { padding: 6px 12px; border: 1px solid #a77946; border-radius: 4px; color: #ead8b7; background: #3a271b; cursor: pointer; }
+.equipment-records article { margin-top: 12px; padding: 14px; border: 1px solid #765536; border-radius: 5px; background: #2a1c14; }
+.equipment-records article > strong { color: #f1c46f; font-size: 17px; }
+.equipment-records dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.equipment-records dl div { padding: 8px; background: #1d140f; }
+.equipment-records dt { color: #aa9275; font-size: 11px; }
+.equipment-records dd { margin: 3px 0 0; color: #f5e8d1; }
+.equipment-records ol { margin-bottom: 0; padding-left: 20px; color: #d8ccb4; }
 footer { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; color: #aa9275; font: 13px system-ui; }
 #interaction-message { flex: 1; margin: 0 20px; text-align: center; color: #d7bea0; }
 .time-controls { display: flex; align-items: center; gap: 8px; margin-right: 14px; }
