@@ -210,8 +210,8 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 .dialogue p { min-height: 2.6em; margin: 8px 0 5px; color: #f5e8d1; line-height: 1.45; }
 .dialogue small { display: block; color: #aa9275; text-align: right; }
 .workbench-panel { position: absolute; z-index: 3; left: 50%; top: 50%; width: min(430px, calc(100% - 36px)); max-height: calc(100% - 36px); overflow-y: auto; translate: -50% -50%; padding: 20px; border: 2px solid #c28a4b; border-radius: 7px; background: #1d140ff5; box-shadow: 0 14px 40px #000c; font-family: system-ui; }
-.workbench-panel.is-opening, .equipment-records.is-opening, .quest-board.is-opening, .settings-panel.is-opening { animation: panel-enter 220ms cubic-bezier(.2, .8, .2, 1) both; }
-.workbench-panel.is-closing, .equipment-records.is-closing, .quest-board.is-closing, .settings-panel.is-closing { pointer-events: none; animation: panel-exit 180ms ease-in both; }
+.workbench-panel.is-opening, .equipment-records.is-opening, .equipment-management.is-opening, .quest-board.is-opening, .settings-panel.is-opening { animation: panel-enter 220ms cubic-bezier(.2, .8, .2, 1) both; }
+.workbench-panel.is-closing, .equipment-records.is-closing, .equipment-management.is-closing, .quest-board.is-closing, .settings-panel.is-closing { pointer-events: none; animation: panel-exit 180ms ease-in both; }
 @keyframes panel-enter {
   from { opacity: 0; transform: translateY(10px) scale(.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -335,6 +335,18 @@ button.is-state-changed { animation: button-state-feedback 360ms ease-out both; 
 .equipment-records dt { color: #aa9275; font-size: 11px; }
 .equipment-records dd { margin: 3px 0 0; color: #f5e8d1; }
 .equipment-records ol { margin-bottom: 0; padding-left: 20px; color: #d8ccb4; }
+.equipment-button { position: absolute; z-index: 2; right: 278px; bottom: 18px; padding: 8px 12px; border: 1px solid #9b7445; border-radius: 5px; color: #f4d394; background: #251a12ed; font-weight: 700; cursor: pointer; }
+.equipment-management { position: absolute; z-index: 5; inset: 24px; overflow: auto; padding: 20px; border: 2px solid #b9894d; border-radius: 7px; background: #17100df7; box-shadow: 0 14px 40px #000d; font: 13px/1.45 system-ui; }
+.equipment-management[hidden] { display: none; }
+.equipment-management > header { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.equipment-management > header strong { color: #ffe1a0; font-size: 20px; }
+.equipment-management button, .equipment-management select { padding: 7px 12px; border: 1px solid #a77946; border-radius: 4px; color: #ead8b7; background: #3a271b; }
+.equipment-management-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
+.equipment-management-list article { padding: 14px; border: 1px solid #765536; border-radius: 5px; background: #2a1c14; }
+.equipment-management-list article > strong { color: #f1c46f; font-size: 17px; }
+.equipment-management-list dl { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.equipment-management-list dt { color: #aa9275; font-size: 11px; }
+.equipment-management-list dd { margin: 2px 0; color: #f5e8d1; }
 .nickname-controls { display: flex; align-items: center; gap: 8px; color: #aa9275; }
 .nickname-controls input { min-width: 180px; padding: 6px 8px; border: 1px solid #765536; border-radius: 4px; color: #f5e8d1; background: #1d140f; }
 .nickname-controls span { color: #f1c46f; }
@@ -386,7 +398,7 @@ kbd { min-width: 28px; padding: 5px 7px; text-align: center; color: #ead8b7; bor
   header { align-items: flex-start; flex-direction: column; gap: 4px; }
   .workshop-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
   .guild-status { width: 100%; margin-left: 0; }
-  .equipment-records, .quest-board { inset: 12px; padding: 14px; }
+  .equipment-records, .equipment-management, .quest-board { inset: 12px; padding: 14px; }
   .quest-list { grid-template-columns: 1fr; }
   .nickname-controls { align-items: stretch; flex-direction: column; }
   .nickname-controls input { min-width: 0; width: 100%; }

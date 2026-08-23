@@ -62,6 +62,7 @@
           <ul id="material-list"></ul>
         </aside>
         <button id="open-equipment-records" class="record-button" type="button">장비 기록</button>
+        <button id="open-equipment-management" class="equipment-button" type="button">장비 관리</button>
         <button id="open-quest-board" class="quest-button" type="button">의뢰 비교</button>
         <button id="open-settings" class="settings-button" type="button">설정</button>
         <div class="forge" data-name="화로" data-interaction="화로의 불길이 아직 뜨겁다.">
@@ -209,6 +210,18 @@
             <button id="close-equipment-records" type="button" aria-label="장비 기록 닫기">닫기</button>
           </header>
           <div id="equipment-record-list"></div>
+        </section>
+        <section id="equipment-management" class="equipment-management" role="dialog" aria-modal="true" aria-labelledby="equipment-management-title" hidden>
+          <header>
+            <div>
+              <strong id="equipment-management-title">장비 관리</strong>
+              <p>보유 장비를 비교하고 지급할 모험가를 선택하세요.</p>
+            </div>
+            <button id="close-equipment-management" type="button" aria-label="장비 관리 닫기">닫기</button>
+          </header>
+          <label>지급 대상 <select id="equipment-recipient"></select></label>
+          <div id="equipment-management-list" class="equipment-management-list"></div>
+          <output id="equipment-management-result" aria-live="polite"></output>
         </section>
         <section id="quest-board" class="quest-board" aria-labelledby="quest-board-title" hidden>
           <header>

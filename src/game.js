@@ -8,7 +8,8 @@ import { MODIFICATION_RULES } from "./data/modifications.js";
 import { createVisitorElement, findVisitor } from "./visitor.js";
 import { dialogueStep } from "./dialogue.js";
 import { craft, discoverActivatedTrait, workbenchStep } from "./workbench.js";
-import { equipmentRecord, giveEquipment, modifyEquipment, nicknameEquipment, repairEquipment } from "./equipment.js";
+import { equipmentRecord, modifyEquipment, nicknameEquipment, repairEquipment } from "./equipment.js";
+import { assignManagedEquipment, equipmentManagementEntries } from "./equipment-management.js";
 import { advanceExpedition, EXPEDITION_DURATION_HOURS, startExpedition } from "./expedition.js";
 import { currentObjective } from "./objective.js";
 import { QUESTS } from "./data/quests.js";
@@ -110,6 +111,12 @@ const openEquipmentRecordsButton = document.querySelector("#open-equipment-recor
 const closeEquipmentRecordsButton = document.querySelector("#close-equipment-records");
 const equipmentRecords = document.querySelector("#equipment-records");
 const equipmentRecordList = document.querySelector("#equipment-record-list");
+const openEquipmentManagementButton = document.querySelector("#open-equipment-management");
+const closeEquipmentManagementButton = document.querySelector("#close-equipment-management");
+const equipmentManagement = document.querySelector("#equipment-management");
+const equipmentManagementList = document.querySelector("#equipment-management-list");
+const equipmentManagementResult = document.querySelector("#equipment-management-result");
+const equipmentRecipient = document.querySelector("#equipment-recipient");
 const openQuestBoardButton = document.querySelector("#open-quest-board");
 const closeQuestBoardButton = document.querySelector("#close-quest-board");
 const questBoard = document.querySelector("#quest-board");
@@ -426,6 +433,75 @@ function renderEquipmentRecords() {
   }
 }
 
+function looseEquipmentItems() {
+  return [ironSword, ironDagger, huntingSpear, fangSword, tuskSpear, trinketDagger].filter(Boolean);
+}
+
+function eligibleEquipmentRecipients() {
+  return [visitorState, lukeState].filter((npc) => npc
+    && !npc.equipment
+    && npc.expedition?.status !== "away"
+    && (npc.id === "thomas" ? talkedToThomas : (npc.trust ?? 0) > 0));
+}
+
+function renderEquipmentManagement(preferredNpcId = equipmentRecipient.value) {
+  const recipients = eligibleEquipmentRecipients();
+  equipmentRecipient.replaceChildren(...recipients.map((npc) => {
+    const option = document.createElement("option");
+    option.value = npc.id;
+    option.textContent = `${npc.name} · ${npc.role}`;
+    option.selected = npc.id === preferredNpcId;
+    return option;
+  }));
+  equipmentRecipient.disabled = recipients.length === 0;
+
+  const items = looseEquipmentItems();
+  const entries = equipmentManagementEntries(items);
+  equipmentManagementList.replaceChildren();
+  if (!entries.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "지급할 수 있는 보유 장비가 없습니다.";
+    equipmentManagementList.append(empty);
+  }
+  for (const entry of entries) {
+    const article = document.createElement("article");
+    article.innerHTML = `<strong></strong><dl><div><dt>종류</dt><dd>${entry.weaponType}</dd></div><div><dt>내구도</dt><dd>${entry.durability}/${entry.maxDurability}</dd></div><div><dt>원정</dt><dd>${entry.expeditions}회</dd></div><div><dt>처치</dt><dd>${entry.kills}회</dd></div><div><dt>특성</dt><dd>${entry.trait}</dd></div></dl><button type="button">선택해 지급</button>`;
+    article.querySelector("strong").textContent = entry.name;
+    const button = article.querySelector("button");
+    button.disabled = recipients.length === 0;
+    button.addEventListener("click", () => {
+      const npc = recipients.find(({ id }) => id === equipmentRecipient.value);
+      if (!npc) return;
+      const result = assignManagedEquipment(looseEquipmentItems(), entry.item.id, npc);
+      if (result.given) {
+        removeLooseEquipment(entry.item);
+        if (npc.id === "thomas") visitorState = result.npc;
+        else lukeState = result.npc;
+        const npcElement = npc.id === "thomas" ? visitorElement : lukeElement;
+        const label = npcElement?.querySelector(".npc-equipment");
+        if (label) label.textContent = `장비: ${result.npc.equipment.name}`;
+        renderRepairOption();
+        renderObjective();
+      }
+      equipmentManagementResult.textContent = result.message;
+      interactionMessage.textContent = result.message;
+      renderEquipmentManagement();
+    });
+    equipmentManagementList.append(article);
+  }
+  if (!recipients.length) equipmentManagementResult.textContent = "대화를 마치고 장비가 없는 모험가가 있어야 지급할 수 있습니다.";
+}
+
+function openEquipmentManagement(preferredNpcId) {
+  renderEquipmentManagement(preferredNpcId);
+  openPanel(equipmentManagement);
+  pressedKeys.clear();
+  closeEquipmentManagementButton.focus();
+}
+
+openEquipmentManagementButton.addEventListener("click", () => openEquipmentManagement());
+closeEquipmentManagementButton.addEventListener("click", () => closePanel(equipmentManagement, () => openEquipmentManagementButton.focus()));
+
 openEquipmentRecordsButton.addEventListener("click", () => {
   renderEquipmentRecords();
   openPanel(equipmentRecords);
@@ -739,6 +815,7 @@ function gameplayInputBlocked() {
     promotionReportOpen: !promotionReport.hidden,
     questBoardOpen: panelIsOpen(questBoard),
     equipmentRecordsOpen: panelIsOpen(equipmentRecords),
+    equipmentManagementOpen: panelIsOpen(equipmentManagement),
     settingsOpen: panelIsOpen(settingsPanel)
   });
 }
@@ -832,7 +909,7 @@ window.addEventListener("keydown", (event) => {
     if (!titleScreen.hidden) return;
     if (!traitDiscovery.hidden || !promotionReport.hidden) return;
     if (panelIsOpen(settingsPanel)) return;
-    if (panelIsOpen(questBoard) || panelIsOpen(equipmentRecords)) return;
+    if (panelIsOpen(questBoard) || panelIsOpen(equipmentRecords) || panelIsOpen(equipmentManagement)) return;
     if (workbenchOpen) {
       toggleWorkbench();
       return;
@@ -868,18 +945,7 @@ window.addEventListener("keydown", (event) => {
           renderObjective();
         }
       } else if (dialogueComplete && looseEquipment()) {
-        const selectedWeapon = looseEquipment();
-        const result = giveEquipment(selectedWeapon, npcState);
-        removeLooseEquipment(selectedWeapon);
-        if (npc.id === "thomas") visitorState = result.npc;
-        else lukeState = result.npc;
-        interactionMessage.textContent = result.message;
-        dialogueIndex = -1;
-        closePanel(dialogueElement);
-        const equipmentLabel = nearbyTarget.element.querySelector(".npc-equipment");
-        if (equipmentLabel) equipmentLabel.textContent = `장비: ${result.npc.equipment.name}`;
-        renderRepairOption();
-        renderObjective();
+        openEquipmentManagement(npc.id);
       } else {
         advanceDialogue(npcState);
       }
