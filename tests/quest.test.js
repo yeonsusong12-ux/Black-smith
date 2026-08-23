@@ -18,6 +18,8 @@ test("목록에서 고블린 정찰병 추적 의뢰를 선택한다", () => {
   assert.equal(result.selectedQuest.id, "goblinScoutTracking");
   assert.match(result.message, /고블린 정찰병 추적.*선택/);
   assert.match(result.selectedQuest.risk.description, /매복.*도주/);
+  assert.deepEqual(result.selectedQuest.reward.materials, { wood: 2, goblinTrinket: 1 });
+  assert.match(result.selectedQuest.reward.description, /고블린 장식/);
 });
 
 test("목록에서 멧돼지 추적 의뢰를 선택한다", () => {

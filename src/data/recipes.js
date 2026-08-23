@@ -35,5 +35,13 @@ export const RECIPES = Object.freeze({
     weaponType: "spear",
     costs: Object.freeze({ iron: 1, wood: 1, boarTusk: 1 }),
     hiddenTraitId: "charge-guard"
+  }),
+  trinketDagger: Object.freeze({
+    id: "trinket-dagger",
+    name: "장식 단검",
+    description: "고블린 장식을 손잡이에 달아 전리품의 흔적을 좇는 단검",
+    weaponType: "dagger",
+    costs: Object.freeze({ iron: 1, wood: 1, goblinTrinket: 1 }),
+    hiddenTraitId: "loot-sense"
   })
 });

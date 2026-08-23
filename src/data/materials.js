@@ -22,6 +22,12 @@ export const MATERIALS = Object.freeze({
     name: "멧돼지 엄니",
     description: "멧돼지의 돌진을 견뎌 낸 단단하고 굽은 엄니",
     quantity: 0
+  }),
+  goblinTrinket: Object.freeze({
+    id: "goblinTrinket",
+    name: "고블린 장식",
+    description: "고블린 정찰병이 전리품을 표시하는 데 쓰던 작은 장식",
+    quantity: 0
   })
 });
 

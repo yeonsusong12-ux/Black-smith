@@ -51,6 +51,7 @@ const craftIronDaggerButton = document.querySelector("#craft-iron-dagger");
 const craftHuntingSpearButton = document.querySelector("#craft-hunting-spear");
 const craftFangSwordButton = document.querySelector("#craft-fang-sword");
 const craftTuskSpearButton = document.querySelector("#craft-tusk-spear");
+const craftTrinketDaggerButton = document.querySelector("#craft-trinket-dagger");
 const repairEquipmentButton = document.querySelector("#repair-equipment");
 const modifyEquipmentButton = document.querySelector("#modify-equipment");
 const craftResult = document.querySelector("#craft-result");
@@ -93,6 +94,7 @@ let ironDagger = null;
 let huntingSpear = null;
 let fangSword = null;
 let tuskSpear = null;
+let trinketDagger = null;
 let talkedToThomas = false;
 let visitorState = visitor;
 let selectedQuest = null;
@@ -138,7 +140,7 @@ function renderRepairOption() {
 }
 
 function renderEquipmentRecords() {
-  const items = [visitorState?.equipment, visitorState?.lostEquipment, ironSword, ironDagger, huntingSpear, fangSword, tuskSpear]
+  const items = [visitorState?.equipment, visitorState?.lostEquipment, ironSword, ironDagger, huntingSpear, fangSword, tuskSpear, trinketDagger]
     .filter(Boolean)
     .filter((item, index, all) => all.findIndex((candidate) => candidate.id === item.id) === index);
   equipmentRecordList.replaceChildren();
@@ -340,6 +342,26 @@ craftTuskSpearButton.addEventListener("click", () => {
   const discovery = discoverActivatedTrait(tuskSpear);
   if (discovery) {
     tuskSpear = discovery.item;
+    traitDiscoveryTitle.textContent = discovery.trait.name;
+    traitDiscoveryDescription.textContent = discovery.trait.description;
+    traitDiscovery.hidden = false;
+    interactionMessage.textContent = discovery.message;
+    pressedKeys.clear();
+    closeTraitDiscoveryButton.focus();
+  }
+});
+
+craftTrinketDaggerButton.addEventListener("click", () => {
+  const result = craft(RECIPES.trinketDagger, inventory);
+  inventory = result.inventory;
+  trinketDagger = result.item ?? trinketDagger;
+  craftResult.textContent = result.message;
+  interactionMessage.textContent = result.message;
+  craftTrinketDaggerButton.disabled = Boolean(trinketDagger);
+  renderMaterials();
+  const discovery = discoverActivatedTrait(trinketDagger);
+  if (discovery) {
+    trinketDagger = discovery.item;
     traitDiscoveryTitle.textContent = discovery.trait.name;
     traitDiscoveryDescription.textContent = discovery.trait.description;
     traitDiscovery.hidden = false;

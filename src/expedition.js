@@ -72,7 +72,7 @@ const GOBLIN_REPORTS = Object.freeze({
     kills: Object.freeze({ goblin: 1 }),
     injuries: 0,
     durabilityLoss: 8,
-    loot: Object.freeze({ wood: 2 }),
+    loot: Object.freeze({ wood: 2, goblinTrinket: 1 }),
     event: "ambush-foiled"
   }),
   spear: Object.freeze({
@@ -90,6 +90,7 @@ const WEAPON_TYPES_BY_ID = Object.freeze({
   "iron-sword": "sword",
   "fang-sword": "sword",
   "tusk-spear": "spear",
+  "trinket-dagger": "dagger",
   "iron-dagger": "dagger",
   "hunting-spear": "spear"
 });

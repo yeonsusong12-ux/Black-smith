@@ -12,5 +12,12 @@ export const TRAITS = Object.freeze({
     sourceMaterialId: "boarTusk",
     trigger: "crafted-with-material",
     description: "굽은 엄니가 충격을 흘려보내 돌진 공격에 맞설 때 부상과 장비 손상을 줄입니다."
+  }),
+  lootSense: Object.freeze({
+    id: "loot-sense",
+    name: "전리품 탐지",
+    sourceMaterialId: "goblinTrinket",
+    trigger: "crafted-with-material",
+    description: "고블린 장식이 주변 전리품의 미세한 흔적에 반응해 찾기 어려운 보상을 드러냅니다."
   })
 });

@@ -141,3 +141,22 @@ test("멧돼지 엄니로 엄니 창을 제작하고 돌진 대응 특성을 발
   assert.equal(discovery.trait.name, "돌진 대응");
   assert.match(discovery.trait.description, /부상과 장비 손상/);
 });
+
+test("고블린 장식으로 장식 단검을 제작하고 전리품 탐지 특성을 발견한다", () => {
+  const crafted = craft(RECIPES.trinketDagger, { iron: 1, wood: 1, goblinTrinket: 1 });
+
+  assert.equal(crafted.crafted, true);
+  assert.deepEqual(crafted.inventory, { iron: 0, wood: 0, goblinTrinket: 0 });
+  assert.equal(crafted.item.weaponType, "dagger");
+  assert.deepEqual(crafted.item.hiddenTrait, {
+    id: "loot-sense",
+    activated: true,
+    discovered: false,
+    trigger: "crafted-with-material"
+  });
+
+  const discovery = discoverActivatedTrait(crafted.item);
+  assert.equal(discovery.item.hiddenTrait.discovered, true);
+  assert.equal(discovery.trait.name, "전리품 탐지");
+  assert.match(discovery.trait.description, /찾기 어려운 보상/);
+});
