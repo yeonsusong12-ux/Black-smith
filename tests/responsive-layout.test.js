@@ -11,6 +11,11 @@ test("800px 이하에서 게임 맵은 읽을 수 있는 크기로 가로 탐색
   assert.match(css, /@media \(max-width: 800px\)[\s\S]*#workshop \{[^}]*min-width: 800px;/);
 });
 
+test("800px 이하에서 하단 메뉴는 버튼을 축소하지 않고 가로 스크롤한다", () => {
+  assert.match(css, /@media \(max-width: 800px\)[\s\S]*\.game-menu \{[^}]*position: fixed;[^}]*overflow-x: auto;[^}]*translate: none;/);
+  assert.match(css, /\.game-menu button \{[^}]*flex: 0 0 auto;[^}]*min-height: 44px;[^}]*white-space: nowrap;/);
+});
+
 test("좁은 화면의 패널은 화면 안에서 스크롤되고 목록은 한 열로 표시된다", () => {
   assert.match(css, /@media \(max-width: 800px\)[\s\S]*\.workbench-panel, \.equipment-records,[\s\S]*position: fixed;[\s\S]*inset: 12px;[\s\S]*overflow-y: auto;/);
   assert.match(css, /\.quest-list, \.equipment-management-list, \.adventurer-status-list \{ grid-template-columns: 1fr; \}/);
