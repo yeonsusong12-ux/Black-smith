@@ -1,7 +1,7 @@
 import { movePlayer, PLAYER } from "./player.js";
 import { nearestInteractable } from "./interaction.js";
 import { NPCS } from "./data/npcs.js";
-import { MATERIALS } from "./data/materials.js";
+import { MATERIALS, receiveMaterials } from "./data/materials.js";
 import { RECIPES } from "./data/recipes.js";
 import { createVisitorElement, findVisitor } from "./visitor.js";
 import { dialogueStep } from "./dialogue.js";
@@ -48,6 +48,7 @@ const reportSummary = document.querySelector("#report-summary");
 const reportBattles = document.querySelector("#report-battles");
 const reportKills = document.querySelector("#report-kills");
 const reportInjuries = document.querySelector("#report-injuries");
+const reportLoot = document.querySelector("#report-loot");
 const equipmentHistory = document.querySelector("#equipment-history");
 const interactableElements = [...document.querySelectorAll("[data-interaction]")];
 const pressedKeys = new Set();
@@ -71,6 +72,9 @@ function renderExpeditionReport() {
   reportBattles.textContent = `${report.battles}회`;
   reportKills.textContent = `늑대 ${report.kills.wolf ?? 0}마리`;
   reportInjuries.textContent = `${report.injuries}회`;
+  reportLoot.textContent = Object.entries(report.loot ?? {})
+    .map(([materialId, quantity]) => `${MATERIALS[materialId]?.name ?? materialId} ${quantity}개`)
+    .join(", ");
   equipmentHistory.textContent = `철검 전투 기록 · ${latestRecord.description}`;
 }
 
@@ -90,6 +94,8 @@ advanceTimeButton.addEventListener("click", () => {
   visitorState = result.npc;
   interactionMessage.textContent = result.message;
   if (result.returned) {
+    inventory = receiveMaterials(inventory, result.npc.expedition.report.loot);
+    renderMaterials();
     workshopElement.append(visitorElement);
     visitorNotice.textContent = `${visitorState.name}가 ${visitorState.equipment.name}을 들고 원정에서 돌아왔습니다.`;
   } else if (visitorState.expedition?.status === "away") {

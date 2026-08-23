@@ -54,7 +54,8 @@ test("귀환 시 원정 결과를 만들고 철검에 전투 기록을 보존한
     summary: "숲 가장자리에서 늑대 무리와 조우했습니다.",
     battles: 1,
     kills: { wolf: 2 },
-    injuries: 0
+    injuries: 0,
+    loot: { wolfFang: 1 }
   });
   assert.equal(returned.npc.equipment.history.length, 2);
   assert.deepEqual(returned.npc.equipment.history[1], {
@@ -66,6 +67,7 @@ test("귀환 시 원정 결과를 만들고 철검에 전투 기록을 보존한
     description: "토마스가 늑대 2마리를 쓰러뜨렸습니다."
   });
   assert.equal(departed.equipment.history.length, 1);
+  assert.deepEqual(returned.npc.expedition.report.loot, { wolfFang: 1 });
 });
 
 test("원정 중이 아니면 시간을 진행해도 상태를 바꾸지 않는다", () => {

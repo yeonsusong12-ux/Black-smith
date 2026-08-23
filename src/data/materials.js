@@ -10,5 +10,19 @@ export const MATERIALS = Object.freeze({
     name: "나무",
     description: "무기의 손잡이를 만드는 질긴 목재",
     quantity: 2
+  }),
+  wolfFang: Object.freeze({
+    id: "wolfFang",
+    name: "늑대 송곳니",
+    description: "숲의 늑대에게서 얻은 날카로운 송곳니",
+    quantity: 0
   })
 });
+
+export function receiveMaterials(inventory, loot = {}) {
+  const nextInventory = { ...inventory };
+  for (const [materialId, quantity] of Object.entries(loot)) {
+    nextInventory[materialId] = (nextInventory[materialId] ?? 0) + Math.max(0, quantity);
+  }
+  return nextInventory;
+}

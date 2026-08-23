@@ -4,13 +4,15 @@ const FOREST_REPORT = Object.freeze({
   summary: "숲 가장자리에서 늑대 무리와 조우했습니다.",
   battles: 1,
   kills: Object.freeze({ wolf: 2 }),
-  injuries: 0
+  injuries: 0,
+  loot: Object.freeze({ wolfFang: 1 })
 });
 
 function recordExpeditionResult(npc, expedition) {
   const report = {
     ...FOREST_REPORT,
-    kills: { ...FOREST_REPORT.kills }
+    kills: { ...FOREST_REPORT.kills },
+    loot: { ...FOREST_REPORT.loot }
   };
   const combatRecord = {
     type: "combat",
