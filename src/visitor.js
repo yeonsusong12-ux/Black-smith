@@ -10,6 +10,6 @@ export function createVisitorElement(visitor, documentObject = document) {
   element.dataset.name = visitor.name;
   element.dataset.interaction = `${visitor.name}와 대화합니다.`;
   element.setAttribute("aria-label", `${visitor.name}, ${visitor.role}`);
-  element.innerHTML = `<span>${visitor.name}</span><small>${visitor.role}</small>`;
+  element.innerHTML = `<span>${visitor.name}</span><small>${visitor.role}</small><small class="npc-equipment">장비 없음</small>`;
   return element;
 }

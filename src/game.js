@@ -6,6 +6,7 @@ import { RECIPES } from "./data/recipes.js";
 import { createVisitorElement, findVisitor } from "./visitor.js";
 import { dialogueStep } from "./dialogue.js";
 import { craft, workbenchStep } from "./workbench.js";
+import { giveEquipment } from "./equipment.js";
 
 const workshopElement = document.querySelector("#workshop");
 const materialList = document.querySelector("#material-list");
@@ -46,6 +47,8 @@ let nearbyTarget = null;
 let dialogueIndex = -1;
 let workbenchOpen = false;
 let ironSword = null;
+let talkedToThomas = false;
+let visitorState = visitor;
 
 craftIronSwordButton.addEventListener("click", () => {
   const result = craft(RECIPES.ironSword, inventory);
@@ -68,6 +71,7 @@ function toggleWorkbench() {
 function advanceDialogue(npc) {
   const step = dialogueStep(npc.dialogue, dialogueIndex);
   dialogueIndex = step.index;
+  if (!step.open && npc.id === "thomas") talkedToThomas = true;
   dialogueElement.hidden = !step.open;
   dialogueSpeaker.textContent = step.open ? npc.name : "";
   dialogueLine.textContent = step.line ?? "";
@@ -132,7 +136,18 @@ window.addEventListener("keydown", (event) => {
       ? findVisitor(NPCS, nearbyTarget.element.dataset.npcId)
       : null;
     if (npc) {
-      advanceDialogue(npc);
+      if (npc.id === "thomas" && talkedToThomas && ironSword) {
+        const result = giveEquipment(ironSword, visitorState);
+        ironSword = result.item;
+        visitorState = result.npc;
+        interactionMessage.textContent = result.message;
+        dialogueIndex = -1;
+        dialogueElement.hidden = true;
+        const equipmentLabel = nearbyTarget.element.querySelector(".npc-equipment");
+        if (equipmentLabel) equipmentLabel.textContent = `장비: ${visitorState.equipment.name}`;
+      } else {
+        advanceDialogue(visitorState);
+      }
     } else if (nearbyTarget?.element.classList.contains("bench")) {
       dialogueIndex = -1;
       dialogueElement.hidden = true;
