@@ -1,0 +1,21 @@
+# Environment variables
+.env
+.env.*
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+
+# Test and coverage output
+coverage/
+
+# Runtime logs (keep the directory itself)
+logs/*
+!logs/.gitkeep
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
