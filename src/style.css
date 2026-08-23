@@ -172,10 +172,31 @@ header p { margin: 0; color: #aa9275; }
 #player span { position: absolute; top: 38px; white-space: nowrap; color: #f5e8d1; font: 700 11px system-ui; text-shadow: 0 2px 3px #000; }
 #interaction-prompt { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 8px 12px; color: #fff2d2; border: 1px solid #d29a52; border-radius: 5px; background: #17100de8; font: 700 13px system-ui; }
 .dialogue { position: absolute; z-index: 2; left: 50%; bottom: 18px; width: min(620px, calc(100% - 36px)); translate: -50% 0; padding: 16px 18px; border: 2px solid #a77946; border-radius: 7px; background: #17100df2; box-shadow: 0 10px 30px #000b; font-family: system-ui; }
+.dialogue[hidden], .workbench-panel[hidden] { display: none; }
+.dialogue.is-opening { animation: panel-enter-from-bottom 220ms cubic-bezier(.2, .8, .2, 1) both; }
+.dialogue.is-closing { pointer-events: none; animation: panel-exit-to-bottom 180ms ease-in both; }
 .dialogue strong { color: #f1c46f; }
 .dialogue p { min-height: 2.6em; margin: 8px 0 5px; color: #f5e8d1; line-height: 1.45; }
 .dialogue small { display: block; color: #aa9275; text-align: right; }
 .workbench-panel { position: absolute; z-index: 3; left: 50%; top: 50%; width: min(430px, calc(100% - 36px)); max-height: calc(100% - 36px); overflow-y: auto; translate: -50% -50%; padding: 20px; border: 2px solid #c28a4b; border-radius: 7px; background: #1d140ff5; box-shadow: 0 14px 40px #000c; font-family: system-ui; }
+.workbench-panel.is-opening, .equipment-records.is-opening, .quest-board.is-opening { animation: panel-enter 220ms cubic-bezier(.2, .8, .2, 1) both; }
+.workbench-panel.is-closing, .equipment-records.is-closing, .quest-board.is-closing { pointer-events: none; animation: panel-exit 180ms ease-in both; }
+@keyframes panel-enter {
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes panel-exit {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(8px) scale(.985); }
+}
+@keyframes panel-enter-from-bottom {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes panel-exit-to-bottom {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(12px); }
+}
 .workbench-panel strong { color: #f1c46f; font-size: 18px; }
 .workbench-panel p { color: #e4d1b5; }
 .workbench-panel small { display: block; color: #aa9275; text-align: right; }

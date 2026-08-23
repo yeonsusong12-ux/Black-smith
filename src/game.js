@@ -15,6 +15,7 @@ import { QUESTS } from "./data/quests.js";
 import { availableQuests, selectQuest } from "./quest.js";
 import { trustAfterDialogue } from "./trust.js";
 import { loadGame, saveGame } from "./persistence.js";
+import { closePanel, openPanel, panelIsOpen } from "./panel-transition.js";
 
 const workshopElement = document.querySelector("#workshop");
 const titleScreen = document.querySelector("#title-screen");
@@ -175,14 +176,13 @@ function renderQuestBoard() {
 
 openQuestBoardButton.addEventListener("click", () => {
   renderQuestBoard();
-  questBoard.hidden = false;
+  openPanel(questBoard);
   pressedKeys.clear();
   closeQuestBoardButton.focus();
 });
 
 closeQuestBoardButton.addEventListener("click", () => {
-  questBoard.hidden = true;
-  openQuestBoardButton.focus();
+  closePanel(questBoard, () => openQuestBoardButton.focus());
 });
 
 function renderRepairOption() {
@@ -266,13 +266,12 @@ function renderEquipmentRecords() {
 
 openEquipmentRecordsButton.addEventListener("click", () => {
   renderEquipmentRecords();
-  equipmentRecords.hidden = false;
+  openPanel(equipmentRecords);
   closeEquipmentRecordsButton.focus();
 });
 
 closeEquipmentRecordsButton.addEventListener("click", () => {
-  equipmentRecords.hidden = true;
-  openEquipmentRecordsButton.focus();
+  closePanel(equipmentRecords, () => openEquipmentRecordsButton.focus());
 });
 
 function renderObjective() {
@@ -492,7 +491,8 @@ closeTraitDiscoveryButton.addEventListener("click", () => {
 function toggleWorkbench() {
   const step = workbenchStep(workbenchOpen);
   workbenchOpen = step.open;
-  workbenchPanel.hidden = !workbenchOpen;
+  if (workbenchOpen) openPanel(workbenchPanel);
+  else closePanel(workbenchPanel);
   interactionMessage.textContent = step.message;
   pressedKeys.clear();
 }
@@ -511,7 +511,8 @@ function advanceDialogue(npc) {
     }
     renderNpcTrust(nextNpc);
   }
-  dialogueElement.hidden = !step.open;
+  if (step.open) openPanel(dialogueElement);
+  else closePanel(dialogueElement);
   dialogueSpeaker.textContent = step.open ? npc.name : "";
   dialogueLine.textContent = step.line ?? "";
   interactionMessage.textContent = step.open ? `${npc.name}와 대화 중입니다.` : `${npc.name}와 대화를 마쳤습니다.`;
@@ -525,10 +526,10 @@ function advanceDialogue(npc) {
 function gameplayInputBlocked() {
   if (!titleScreen.hidden) return true;
   return isGameplayInputBlocked({
-    dialogueOpen: !dialogueElement.hidden,
+    dialogueOpen: panelIsOpen(dialogueElement),
     workbenchOpen,
     traitDiscoveryOpen: !traitDiscovery.hidden,
-    questBoardOpen: !questBoard.hidden
+    questBoardOpen: panelIsOpen(questBoard)
   });
 }
 
@@ -610,7 +611,7 @@ window.addEventListener("keydown", (event) => {
       toggleWorkbench();
       return;
     }
-    if (!dialogueElement.hidden) {
+    if (panelIsOpen(dialogueElement)) {
       advanceDialogue(activeDialogueNpc ?? visitorState);
       return;
     }
@@ -643,7 +644,7 @@ window.addEventListener("keydown", (event) => {
         else lukeState = result.npc;
         interactionMessage.textContent = result.message;
         dialogueIndex = -1;
-        dialogueElement.hidden = true;
+        closePanel(dialogueElement);
         const equipmentLabel = nearbyTarget.element.querySelector(".npc-equipment");
         if (equipmentLabel) equipmentLabel.textContent = `장비: ${result.npc.equipment.name}`;
         renderRepairOption();
@@ -654,14 +655,14 @@ window.addEventListener("keydown", (event) => {
     } else if (nearbyTarget?.element.classList.contains("bench")) {
       dialogueIndex = -1;
       activeDialogueNpc = null;
-      dialogueElement.hidden = true;
+      closePanel(dialogueElement);
       visitorElement?.classList.remove("is-talking");
       lukeElement?.classList.remove("is-talking");
       toggleWorkbench();
     } else {
       dialogueIndex = -1;
       activeDialogueNpc = null;
-      dialogueElement.hidden = true;
+      closePanel(dialogueElement);
       visitorElement?.classList.remove("is-talking");
       lukeElement?.classList.remove("is-talking");
       interactionMessage.textContent = nearbyTarget?.message ?? "상호작용할 대상이 가까이에 없습니다.";
