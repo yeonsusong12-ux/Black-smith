@@ -76,6 +76,8 @@ export const QUESTS = Object.freeze({
     title: "숲길 흔적 정찰",
     type: "story",
     repeatable: false,
+    prerequisiteQuestId: "wolfSurvey",
+    prerequisiteQuestTitle: "늘어난 늑대 조사",
     purpose: "멧돼지와 고블린이 남긴 흔적을 따라 안전한 숲길을 찾는다.",
     risk: Object.freeze({
       level: "높음",
@@ -93,6 +95,8 @@ export const QUESTS = Object.freeze({
     title: "멧돼지 추적",
     type: "story",
     repeatable: false,
+    prerequisiteQuestId: "forestTrailRecon",
+    prerequisiteQuestTitle: "숲길 흔적 정찰",
     purpose: "숲길을 파헤치는 멧돼지를 추적해 돌진 경로를 확인한다.",
     risk: Object.freeze({
       level: "높음",
@@ -110,6 +114,8 @@ export const QUESTS = Object.freeze({
     title: "고블린 정찰병 추적",
     type: "story",
     repeatable: false,
+    prerequisiteQuestId: "boarTracking",
+    prerequisiteQuestTitle: "멧돼지 추적",
     purpose: "숲길에 매복한 고블린 정찰병을 찾아 퇴로를 확보한다.",
     risk: Object.freeze({
       level: "높음",

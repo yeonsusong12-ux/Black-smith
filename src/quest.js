@@ -31,7 +31,19 @@ export function reRegisterCompletedQuest(quests, selectedQuest, completedQuestId
   return null;
 }
 
-export function questAvailability(quest, inventory = {}) {
+export function questAvailability(quest, inventory = {}, progress = null) {
+  const completedCount = progress?.[quest?.id]?.completedCount ?? 0;
+  if (progress && quest?.type === "story" && completedCount > 0) {
+    return { available: false, reason: "이야기 의뢰 완료" };
+  }
+
+  if (progress && quest?.prerequisiteQuestId && (progress[quest.prerequisiteQuestId]?.completedCount ?? 0) < 1) {
+    return {
+      available: false,
+      reason: `선행 의뢰 '${quest.prerequisiteQuestTitle ?? quest.prerequisiteQuestId}' 완료 필요`
+    };
+  }
+
   if (quest?.availability === "emptyCoreMaterials") {
     const available = (inventory.iron ?? 0) < 1 && (inventory.wood ?? 0) < 1;
     return {
@@ -53,7 +65,7 @@ export function availableQuests(quests, npcs, rankId = "gold") {
   });
 }
 
-export function questBoardEntries(quests, npcs, rankId = "apprentice", inventory = {}) {
+export function questBoardEntries(quests, npcs, rankId = "apprentice", inventory = {}, progress = null) {
   return Object.values(quests).flatMap((quest) => {
     const npc = npcs[quest.npcId];
     if (!npc) return [];
@@ -62,7 +74,7 @@ export function questBoardEntries(quests, npcs, rankId = "apprentice", inventory
       rank.id === quest.requiredGuildRank || rank.id === npc.requiredGuildRank
     ) ?? GUILD_RANKS[0];
 
-    const availability = questAvailability(quest, inventory);
+    const availability = questAvailability(quest, inventory, progress);
     return [{
       quest,
       npc,
@@ -74,9 +86,9 @@ export function questBoardEntries(quests, npcs, rankId = "apprentice", inventory
   });
 }
 
-export function selectQuest(quests, questId, rankId = "gold", inventory = {}) {
+export function selectQuest(quests, questId, rankId = "gold", inventory = {}, progress = null) {
   const quest = quests[questId];
-  if (!quest || !rankMeetsRequirement(rankId, quest.requiredGuildRank) || !questAvailability(quest, inventory).available) {
+  if (!quest || !rankMeetsRequirement(rankId, quest.requiredGuildRank) || !questAvailability(quest, inventory, progress).available) {
     return { selectedQuest: null, message: "선택할 수 없는 의뢰입니다." };
   }
 

@@ -82,6 +82,26 @@ test("의뢰판은 잠긴 의뢰와 실제 해금에 필요한 등급을 함께 
   assert.equal(entries.find(({ quest }) => quest.id === "wolfSurvey").unlocked, true);
 });
 
+test("첫 장 이야기 의뢰는 선행 의뢰를 완료한 순서대로 하나씩 열린다", () => {
+  const initial = initialQuestProgress(QUESTS);
+  const initialEntries = questBoardEntries(QUESTS, NPCS, "gold", {}, initial);
+
+  assert.equal(initialEntries.find(({ quest }) => quest.id === "wolfSurvey").available, true);
+  assert.match(initialEntries.find(({ quest }) => quest.id === "forestTrailRecon").availabilityReason, /늘어난 늑대 조사.*완료 필요/);
+  assert.equal(selectQuest(QUESTS, "forestTrailRecon", "gold", {}, initial).selectedQuest, null);
+
+  const afterWolf = completeQuest(QUESTS, initial, "wolfSurvey");
+  assert.equal(selectQuest(QUESTS, "wolfSurvey", "gold", {}, afterWolf).selectedQuest, null);
+  assert.equal(selectQuest(QUESTS, "forestTrailRecon", "gold", {}, afterWolf).selectedQuest.id, "forestTrailRecon");
+  assert.equal(selectQuest(QUESTS, "boarTracking", "gold", {}, afterWolf).selectedQuest, null);
+
+  const afterRecon = completeQuest(QUESTS, afterWolf, "forestTrailRecon");
+  const afterBoar = completeQuest(QUESTS, afterRecon, "boarTracking");
+  assert.equal(selectQuest(QUESTS, "boarTracking", "gold", {}, afterRecon).selectedQuest.id, "boarTracking");
+  assert.equal(selectQuest(QUESTS, "goblinScoutTracking", "gold", {}, afterRecon).selectedQuest, null);
+  assert.equal(selectQuest(QUESTS, "goblinScoutTracking", "gold", {}, afterBoar).selectedQuest.id, "goblinScoutTracking");
+});
+
 test("광석 운송 의뢰는 반복 가능하며 철을 안정적으로 보상한다", () => {
   const result = selectQuest(QUESTS, "oreSupply");
 

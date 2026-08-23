@@ -348,7 +348,7 @@ function restoreGameView() {
 function renderQuestBoard() {
   questList.replaceChildren();
   const rankId = guildOverview(guildState).rank.id;
-  for (const { quest, npc, requiredRank, unlocked, available, availabilityReason } of questBoardEntries(QUESTS, NPCS, rankId, inventory)) {
+  for (const { quest, npc, requiredRank, unlocked, available, availabilityReason } of questBoardEntries(QUESTS, NPCS, rankId, inventory, questProgress)) {
     const article = document.createElement("article");
     article.classList.toggle("is-selected", selectedQuest?.id === quest.id);
     article.classList.toggle("is-locked", !unlocked);
@@ -359,7 +359,7 @@ function renderQuestBoard() {
     const availability = unlocked ? availabilityReason : `${requiredRank.name}에서 해금`;
     article.innerHTML = `<h3>${quest.title}</h3><p class="quest-npc">${npc.name} · ${npc.role}</p><p>${questKind} · 완료 ${completedCount}회</p><p class="quest-unlock">${availability}</p><dl><div><dt>목적</dt><dd>${quest.purpose}</dd></div><div><dt>위험도</dt><dd><strong>${quest.risk.level}</strong> · ${quest.risk.description}</dd></div><div class="quest-preview"><dt>출발 전 예상</dt><dd>추천 무기 <strong>${preview.recommendedWeapon}</strong> · 예상 위험 ${preview.expectedRisk} · 예상 내구도 손실 <strong>${preview.durabilityLoss}</strong></dd></div><div><dt>보상</dt><dd>${quest.reward.description}</dd></div></dl><button type="button" data-quest-id="${quest.id}" ${selectable ? "" : "disabled"}>${selectable ? (selectedQuest?.id === quest.id ? "선택됨" : "이 의뢰 선택") : (unlocked ? "조건 미충족" : "아직 잠김")}</button>`;
     article.querySelector("button").addEventListener("click", () => {
-      const result = selectQuest(QUESTS, quest.id, rankId, inventory);
+      const result = selectQuest(QUESTS, quest.id, rankId, inventory, questProgress);
       selectedQuest = result.selectedQuest;
       questSelectionResult.textContent = result.message;
       interactionMessage.textContent = result.message;
