@@ -1,0 +1,30 @@
+export const QUESTS = Object.freeze({
+  wolfSurvey: Object.freeze({
+    id: "wolfSurvey",
+    npcId: "thomas",
+    title: "늘어난 늑대 조사",
+    purpose: "숲에서 늑대가 늘어난 원인을 조사한다.",
+    risk: Object.freeze({
+      level: "보통",
+      description: "늑대 무리의 연속 공격을 받을 수 있다."
+    }),
+    reward: Object.freeze({
+      materials: Object.freeze({ wolfFang: 1 }),
+      description: "늑대 송곳니 1개"
+    })
+  }),
+  forestTrailRecon: Object.freeze({
+    id: "forestTrailRecon",
+    npcId: "luke",
+    title: "숲길 흔적 정찰",
+    purpose: "멧돼지와 고블린이 남긴 흔적을 따라 안전한 숲길을 찾는다.",
+    risk: Object.freeze({
+      level: "높음",
+      description: "매복을 만나거나 퇴로가 막힐 수 있다."
+    }),
+    reward: Object.freeze({
+      materials: Object.freeze({ wood: 2 }),
+      description: "나무 2개"
+    })
+  })
+});
