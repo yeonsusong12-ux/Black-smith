@@ -3,10 +3,11 @@ import { isGameplayInputBlocked, nearestInteractable } from "./interaction.js";
 import { NPCS } from "./data/npcs.js";
 import { MATERIALS, receiveMaterials } from "./data/materials.js";
 import { RECIPES } from "./data/recipes.js";
+import { REPAIR_RULES } from "./data/repairs.js";
 import { createVisitorElement, findVisitor } from "./visitor.js";
 import { dialogueStep } from "./dialogue.js";
 import { craft, discoverActivatedTrait, workbenchStep } from "./workbench.js";
-import { equipmentRecord, giveEquipment } from "./equipment.js";
+import { equipmentRecord, giveEquipment, repairEquipment } from "./equipment.js";
 import { advanceExpedition, EXPEDITION_DURATION_HOURS, startExpedition } from "./expedition.js";
 import { currentObjective } from "./objective.js";
 
@@ -42,6 +43,7 @@ const workbenchPanel = document.querySelector("#workbench-panel");
 const craftIronSwordButton = document.querySelector("#craft-iron-sword");
 const craftIronDaggerButton = document.querySelector("#craft-iron-dagger");
 const craftFangSwordButton = document.querySelector("#craft-fang-sword");
+const repairEquipmentButton = document.querySelector("#repair-equipment");
 const craftResult = document.querySelector("#craft-result");
 const visitorNotice = document.querySelector(".visitor-notice");
 const advanceTimeButton = document.querySelector("#advance-time");
@@ -76,6 +78,13 @@ let ironDagger = null;
 let fangSword = null;
 let talkedToThomas = false;
 let visitorState = visitor;
+
+function renderRepairOption() {
+  const equipment = visitorState?.equipment;
+  const durability = equipment?.durability ?? equipment?.maxDurability ?? 100;
+  const maxDurability = equipment?.maxDurability ?? 100;
+  repairEquipmentButton.disabled = !equipment || durability >= maxDurability || inventory.iron < 1;
+}
 
 function renderEquipmentRecords() {
   const items = [visitorState?.equipment, ironSword, ironDagger, fangSword]
@@ -175,7 +184,18 @@ advanceTimeButton.addEventListener("click", () => {
   }
   renderTime();
   renderExpeditionReport();
+  renderRepairOption();
   renderObjective();
+});
+
+repairEquipmentButton.addEventListener("click", () => {
+  const result = repairEquipment(visitorState?.equipment, inventory, REPAIR_RULES.fullRepair);
+  inventory = result.inventory;
+  if (result.repaired) visitorState = { ...visitorState, equipment: result.item };
+  craftResult.textContent = result.message;
+  interactionMessage.textContent = result.message;
+  renderMaterials();
+  renderRepairOption();
 });
 
 craftIronSwordButton.addEventListener("click", () => {
@@ -345,6 +365,7 @@ window.addEventListener("keydown", (event) => {
         dialogueElement.hidden = true;
         const equipmentLabel = nearbyTarget.element.querySelector(".npc-equipment");
         if (equipmentLabel) equipmentLabel.textContent = `장비: ${visitorState.equipment.name}`;
+        renderRepairOption();
         renderObjective();
       } else {
         advanceDialogue(visitorState);
@@ -367,5 +388,6 @@ window.addEventListener("blur", () => pressedKeys.clear());
 render();
 renderTime();
 renderExpeditionReport();
+renderRepairOption();
 renderObjective();
 requestAnimationFrame(frame);

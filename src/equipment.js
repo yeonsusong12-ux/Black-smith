@@ -47,6 +47,52 @@ export function giveEquipment(item, npc) {
   };
 }
 
+export function repairEquipment(item, inventory, rule, repairedAt = new Date().toISOString()) {
+  const unchanged = (message) => ({
+    repaired: false,
+    item,
+    inventory: { ...inventory },
+    message
+  });
+
+  if (!item) return unchanged("수리할 장비가 없습니다.");
+
+  const durabilityBefore = item.durability ?? item.maxDurability ?? 100;
+  const maxDurability = item.maxDurability ?? 100;
+  if (durabilityBefore >= maxDurability) return unchanged(`${item.name}의 내구도가 이미 최대입니다.`);
+
+  const missingMaterial = Object.entries(rule.costs).find(
+    ([materialId, required]) => (inventory[materialId] ?? 0) < required
+  );
+  if (missingMaterial) return unchanged(`${item.name} 수리에 필요한 재료가 부족합니다.`);
+
+  const nextInventory = { ...inventory };
+  for (const [materialId, required] of Object.entries(rule.costs)) {
+    nextInventory[materialId] -= required;
+  }
+
+  return {
+    repaired: true,
+    inventory: nextInventory,
+    item: {
+      ...item,
+      durability: maxDurability,
+      maxDurability,
+      history: [
+        ...(item.history ?? []),
+        {
+          type: "repair",
+          occurredAt: repairedAt,
+          durabilityBefore,
+          durabilityAfter: maxDurability,
+          description: `철 1개로 내구도를 ${durabilityBefore}에서 ${maxDurability}(으)로 회복했습니다.`
+        }
+      ]
+    },
+    message: `${item.name}을 수리했습니다. 내구도 ${durabilityBefore} → ${maxDurability}.`
+  };
+}
+
 export function equipmentRecord(item, userName = "사용자 없음") {
   if (!item) return null;
 

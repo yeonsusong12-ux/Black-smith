@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { giveEquipment } from "../src/equipment.js";
+import { giveEquipment, repairEquipment } from "../src/equipment.js";
+import { REPAIR_RULES } from "../src/data/repairs.js";
 
 test("철검을 토마스에게 지급한다", () => {
   const sword = { id: "iron-sword", name: "철검" };
@@ -33,4 +34,53 @@ test("이미 장비가 있는 NPC에게 중복 지급하지 않는다", () => {
   assert.equal(result.given, false);
   assert.equal(result.item, spareSword);
   assert.equal(result.npc, thomas);
+});
+
+test("철 1개를 소비해 장비 내구도를 모두 회복하고 수리 이력을 남긴다", () => {
+  const item = {
+    id: "iron-sword",
+    name: "철검",
+    durability: 88,
+    maxDurability: 100,
+    history: [{ type: "combat", description: "늑대와 싸웠습니다." }]
+  };
+
+  const result = repairEquipment(
+    item,
+    { iron: 1, wood: 1 },
+    REPAIR_RULES.fullRepair,
+    "2026-08-23T12:00:00.000Z"
+  );
+
+  assert.equal(result.repaired, true);
+  assert.deepEqual(result.inventory, { iron: 0, wood: 1 });
+  assert.equal(result.item.durability, 100);
+  assert.deepEqual(result.item.history[1], {
+    type: "repair",
+    occurredAt: "2026-08-23T12:00:00.000Z",
+    durabilityBefore: 88,
+    durabilityAfter: 100,
+    description: "철 1개로 내구도를 88에서 100(으)로 회복했습니다."
+  });
+  assert.equal(result.message, "철검을 수리했습니다. 내구도 88 → 100.");
+  assert.equal(item.durability, 88);
+});
+
+test("철이 부족하면 장비를 수리하지 않는다", () => {
+  const item = { id: "iron-sword", name: "철검", durability: 50, maxDurability: 100 };
+  const result = repairEquipment(item, { iron: 0 }, REPAIR_RULES.fullRepair);
+
+  assert.equal(result.repaired, false);
+  assert.equal(result.item, item);
+  assert.deepEqual(result.inventory, { iron: 0 });
+  assert.match(result.message, /재료가 부족/);
+});
+
+test("내구도가 최대인 장비에는 재료를 소비하지 않는다", () => {
+  const item = { id: "iron-sword", name: "철검", durability: 100, maxDurability: 100 };
+  const result = repairEquipment(item, { iron: 1 }, REPAIR_RULES.fullRepair);
+
+  assert.equal(result.repaired, false);
+  assert.deepEqual(result.inventory, { iron: 1 });
+  assert.match(result.message, /이미 최대/);
 });
