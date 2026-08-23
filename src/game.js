@@ -12,11 +12,12 @@ import { equipmentRecord, giveEquipment, modifyEquipment, nicknameEquipment, rep
 import { advanceExpedition, EXPEDITION_DURATION_HOURS, startExpedition } from "./expedition.js";
 import { currentObjective } from "./objective.js";
 import { QUESTS } from "./data/quests.js";
-import { availableQuests, completeQuest, normalizeQuestProgress, reRegisterCompletedQuest, selectQuest } from "./quest.js";
+import { availableQuests, normalizeQuestProgress, reRegisterCompletedQuest, selectQuest } from "./quest.js";
+import { claimQuestReport } from "./quest-reward.js";
 import { trustAfterDialogue } from "./trust.js";
 import { loadGame, saveGame } from "./persistence.js";
 import { closePanel, openPanel, panelIsOpen } from "./panel-transition.js";
-import { guildAfterQuest, guildOverview, INITIAL_GUILD_STATE } from "./guild.js";
+import { guildOverview, INITIAL_GUILD_STATE } from "./guild.js";
 import { rankMeetsRequirement } from "./guild-unlocks.js";
 
 const workshopElement = document.querySelector("#workshop");
@@ -404,10 +405,21 @@ advanceTimeButton.addEventListener("click", () => {
   if (result.returned) {
     latestReportNpcId = result.npc.id;
     const completedQuestId = result.npc.expedition.questId;
-    questProgress = completeQuest(QUESTS, questProgress, completedQuestId);
-    guildState = guildAfterQuest(guildState, result.npc.expedition.report).guild;
+    const reward = claimQuestReport({
+      quests: QUESTS,
+      progress: questProgress,
+      questId: completedQuestId,
+      inventory,
+      guild: guildState,
+      report: result.npc.expedition.report
+    });
+    questProgress = reward.progress;
+    guildState = reward.guild;
+    inventory = reward.inventory;
+    result.npc.expedition = { ...result.npc.expedition, report: reward.report };
+    if (result.npc.id === "thomas") visitorState = result.npc;
+    else lukeState = result.npc;
     renderGuildStatus();
-    inventory = receiveMaterials(inventory, result.npc.expedition.report.loot);
     const previousSelection = selectedQuest;
     selectedQuest = reRegisterCompletedQuest(QUESTS, selectedQuest, completedQuestId);
     if (previousSelection && !selectedQuest) {
